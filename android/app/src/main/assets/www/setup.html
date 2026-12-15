@@ -474,6 +474,10 @@
           const data = await res.json();
           allDriveSheets = Array.isArray(data.files) ? data.files : [];
           renderSheetList();
+          if (allDriveSheets.length === 0) {
+            setStatus('スプレッドシートが見つからないため「Study Shorts」を自動作成します…', true);
+            createSheetBtn.click();
+          }
         } catch (e) {
           sheetList.replaceChildren();
           const box = document.createElement('div');
