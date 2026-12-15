@@ -55,11 +55,18 @@ class AuthManager(private val activity: Activity) {
 
     fun signInIntent(): Intent = signInClient.signInIntent
 
+    var lastSignInError: String? = null
+        private set
+
     fun handleSignInResult(data: Intent?): Boolean {
         return try {
             val task = GoogleSignIn.getSignedInAccountFromIntent(data)
-            task.getResult(ApiException::class.java) != null
+            val ok = task.getResult(ApiException::class.java) != null
+            lastSignInError = null
+            ok
         } catch (e: ApiException) {
+            lastSignInError = "code=${e.statusCode} ${e.message ?: ""}".trim()
+            android.util.Log.w("AuthManager", "sign-in failed: $lastSignInError", e)
             false
         }
     }

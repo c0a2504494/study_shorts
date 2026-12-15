@@ -416,6 +416,9 @@ class MainActivity : Activity() {
         fun getAccountName(): String = auth.accountName()
 
         @JavascriptInterface
+        fun getLastSignInError(): String = auth.lastSignInError ?: ""
+
+        @JavascriptInterface
         fun requestSignIn() {
             mainHandler.post {
                 @Suppress("DEPRECATION")

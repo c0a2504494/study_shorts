@@ -573,6 +573,10 @@
           loadDriveSheets();
         } else {
           signInCard.hidden = false;
+          const err = typeof AndroidBridge.getLastSignInError === 'function' ? AndroidBridge.getLastSignInError() : '';
+          if (err) {
+            setStatus(`サインインに失敗しました（${err}）。Google Cloud コンソールで Android 用 OAuth クライアント（パッケージ名 com.studyshorts.app + このAPKの署名 SHA-1）が登録されているか確認してください。`);
+          }
         }
       }
 
