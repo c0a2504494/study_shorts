@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Study Shorts セットアップ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&display=swap">
+    <style>
+      :root {
+        --bg: #0c110f;
+        --surface: #131b18;
+        --surface-2: #192420;
+        --border: rgba(214, 238, 226, 0.11);
+        --border-strong: rgba(214, 238, 226, 0.22);
+        --text: #eef6f1;
+        --muted: #93aba0;
+        --accent: #2fa87a;
+        --accent-bright: #4fd19d;
+        --danger: #f87171;
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background: radial-gradient(circle at 50% -10%, rgba(47, 168, 122, 0.16), transparent 56%), var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+      }
+      h1, h2, .section-title {
+        font-family: 'Zen Kurenaido', 'Hannotate SC', 'Segoe Script', cursive;
+      }
+      .wrap {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: calc(24px + env(safe-area-inset-top, 0px)) 18px calc(28px + env(safe-area-inset-bottom, 0px));
+      }
+      .shell {
+        width: min(440px, 100%);
+        display: grid;
+        gap: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-logo {
+        width: 44px;
+        height: 44px;
+        padding: 7px;
+        border-radius: 14px;
+        background: linear-gradient(150deg, #1b362b, #10201a);
+        border: 1px solid rgba(79, 209, 157, 0.35);
+        fill: var(--accent-bright);
+        flex-shrink: 0;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 12.5px;
+        line-height: 1.5;
+        margin: 2px 0 0;
+      }
+      .back-btn {
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 16px;
+        display: grid;
+        gap: 12px;
+      }
+      .account-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+      .account-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .account-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: rgba(47, 168, 122, 0.22);
+        color: var(--accent-bright);
+        font-size: 14px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .account-meta { min-width: 0; }
+      .account-name {
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .account-email {
+        font-size: 11.5px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .account-actions {
+        display: flex;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .chip-btn {
+        padding: 7px 10px;
+        border-radius: 9px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .chip-btn:active, .btn:active, .sheet-item:active { transform: scale(0.985); }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .section-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: #c8dfd4;
+        margin: 0;
+      }
+      .search-input, .text-input {
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 12px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14px;
+        outline: none;
+      }
+      .search-input:focus, .text-input:focus {
+        border-color: var(--accent-bright);
+      }
+      .sheet-list {
+        display: grid;
+        gap: 8px;
+        max-height: 280px;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+      .sheet-item {
+        width: 100%;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 13px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .sheet-item.active {
+        border-color: rgba(79, 209, 157, 0.55);
+        background: rgba(47, 168, 122, 0.14);
+      }
+      .sheet-item-main {
+        min-width: 0;
+        display: grid;
+        gap: 2px;
+      }
+      .sheet-item-name {
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sheet-item-date {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .sheet-badge {
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(47, 168, 122, 0.25);
+        color: var(--accent-bright);
+        font-size: 11px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .sheet-empty {
+        padding: 18px 12px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+        display: grid;
+        gap: 10px;
+        justify-items: center;
+      }
+      .btn {
+        width: 100%;
+        padding: 13px 16px;
+        border: 0;
+        border-radius: 13px;
+        font-size: 15px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #052014;
+      }
+      .btn-secondary {
+        background: var(--surface-2);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+      }
+      .btn:disabled { opacity: 0.45; cursor: default; }
+      .create-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+      }
+      .create-row .btn { width: auto; padding: 0 16px; font-size: 14px; }
+      details.manual-box {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--surface);
+        padding: 12px 14px;
+      }
+      details.manual-box summary {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      details.manual-box summary::after {
+        content: "▾";
+        font-size: 12px;
+      }
+      details.manual-box[open] summary::after { content: "▴"; }
+      .manual-body {
+        margin-top: 12px;
+        display: grid;
+        gap: 10px;
+      }
+      .status {
+        font-size: 13px;
+        color: var(--danger);
+        min-height: 1.2em;
+        margin: 0;
+        line-height: 1.5;
+      }
+      .status.info { color: var(--accent-bright); }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="shell">
+        <div class="brand">
+          <div class="brand-left">
+            <svg class="brand-logo" viewBox="0 0 108 108" aria-hidden="true">
+              <path d="M54,88c-14.4,0 -24.5,-10.2 -24.5,-23.6 0,-8.8 5.2,-16.7 12.4,-23.6 -0.7,9.8 3.9,13.4 6.9,14.7 -0.3,-12.1 6.2,-20.9 15.4,-29.8 -0.7,13.4 4.9,19.3 10.8,27.2 3.1,-2.6 6.7,-6.9 8.5,-10.6C89.2,52.4 78.5,88 54,88ZM54,79c-7.2,0 -11.8,-4.9 -11.8,-11.1 0,-5.2 3.9,-9.5 9.2,-14.7 -0.3,6.5 3.6,8.2 5.9,9.2 -1,-4.6 -0.3,-8.2 1.6,-11.8 -7.9,5.6 -12.8,12.4 -12.8,17.3 0,6.2 4.3,11.1 11.9,11.1Z"/>
+            </svg>
+            <div>
+              <h1>Study Shorts</h1>
+              <p class="subtitle" id="description">Google アカウントでサインインして、学習用スプレッドシートに接続します。</p>
+            </div>
+          </div>
+          <button class="back-btn" id="backToAppBtn" type="button" hidden>戻る</button>
+        </div>
+
+        <div class="card" id="signInCard" hidden>
+          <p class="subtitle" style="margin:0;color:var(--text)">Google スプレッドシートの各シートが「本」になります。A列に問題・B列に答えを入れて学習できます。</p>
+          <button class="btn btn-primary" id="signInBtn" type="button">Google アカウントでサインイン</button>
+        </div>
+
+        <div id="sheetSetup" hidden style="display:grid;gap:12px;">
+          <div class="account-bar">
+            <div class="account-info">
+              <div class="account-avatar" id="accountAvatar">G</div>
+              <div class="account-meta">
+                <div class="account-name" id="accountName">Google アカウント</div>
+                <div class="account-email" id="accountEmail"></div>
+              </div>
+            </div>
+            <div class="account-actions">
+              <button class="chip-btn" id="switchAccountBtn" type="button">切替</button>
+              <button class="chip-btn" id="signOutBtn" type="button">ログアウト</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Google Drive のスプレッドシート</h2>
+              <button class="chip-btn" id="reloadSheetsBtn" type="button">更新</button>
+            </div>
+            <input class="search-input" id="sheetSearch" type="search" placeholder="スプレッドシート名で検索…" autocomplete="off">
+            <div class="sheet-list" id="sheetList">
+              <div class="sheet-empty">一覧を読み込み中…</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">新しく作成</h2>
+            <div class="create-row">
+              <input class="text-input" id="newSheetTitle" type="text" placeholder="Study Shorts" autocomplete="off">
+              <button class="btn btn-primary" id="createSheetBtn" type="button">作成</button>
+            </div>
+          </div>
+
+          <details class="manual-box">
+            <summary>URL または ID を直接入力する</summary>
+            <div class="manual-body">
+              <input class="text-input" id="sheetInput" type="text" inputmode="url"
+                     placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off">
+              <button class="btn btn-secondary" id="useSheetBtn" type="button">このシートを使う</button>
+            </div>
+          </details>
+        </div>
+
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <script>
+      const statusEl = document.getElementById('status');
+      const signInCard = document.getElementById('signInCard');
+      const signInBtn = document.getElementById('signInBtn');
+      const sheetSetup = document.getElementById('sheetSetup');
+      const backToAppBtn = document.getElementById('backToAppBtn');
+      const accountAvatar = document.getElementById('accountAvatar');
+      const accountName = document.getElementById('accountName');
+      const accountEmail = document.getElementById('accountEmail');
+      const switchAccountBtn = document.getElementById('switchAccountBtn');
+      const signOutBtn = document.getElementById('signOutBtn');
+      const reloadSheetsBtn = document.getElementById('reloadSheetsBtn');
+      const sheetSearch = document.getElementById('sheetSearch');
+      const sheetList = document.getElementById('sheetList');
+      const newSheetTitle = document.getElementById('newSheetTitle');
+      const createSheetBtn = document.getElementById('createSheetBtn');
+      const sheetInput = document.getElementById('sheetInput');
+      const useSheetBtn = document.getElementById('useSheetBtn');
+      const desc = document.getElementById('description');
+
+      let allDriveSheets = [];
+      let currentSheetId = '';
+
+      function setStatus(text, isInfo) {
+        statusEl.textContent = text || '';
+        statusEl.classList.toggle('info', Boolean(isInfo));
+      }
+
+      function formatUpdated(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 更新`;
+      }
+
+      async function authedFetch(url, opts, allowRetry = true) {
+        const token = AndroidBridge.getAccessToken();
+        if (!token) throw new Error('アクセストークンを取得できませんでした');
+        const headers = Object.assign({ Authorization: 'Bearer ' + token }, (opts && opts.headers) || {});
+        const res = await fetch(url, Object.assign({}, opts, { headers }));
+        if (res.status === 401 && allowRetry) {
+          AndroidBridge.refreshAccessToken();
+          return authedFetch(url, opts, false);
+        }
+        return res;
+      }
+
+      function renderSheetList() {
+        const q = String(sheetSearch.value || '').trim().toLowerCase();
+        const filtered = allDriveSheets.filter((f) => !q || String(f.name || '').toLowerCase().includes(q));
+        sheetList.replaceChildren();
+        if (!filtered.length) {
+          const empty = document.createElement('div');
+          empty.className = 'sheet-empty';
+          empty.textContent = allDriveSheets.length
+            ? '一致するスプレッドシートがありません'
+            : 'スプレッドシートが見つかりません。下から新しく作成するかURLを入力してください。';
+          sheetList.appendChild(empty);
+          return;
+        }
+        filtered.forEach((file) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sheet-item' + (file.id === currentSheetId ? ' active' : '');
+          const main = document.createElement('div');
+          main.className = 'sheet-item-main';
+          const name = document.createElement('div');
+          name.className = 'sheet-item-name';
+          name.textContent = file.name || '無題のスプレッドシート';
+          const date = document.createElement('div');
+          date.className = 'sheet-item-date';
+          date.textContent = formatUpdated(file.modifiedTime);
+          main.append(name, date);
+          btn.appendChild(main);
+          if (file.id === currentSheetId) {
+            const badge = document.createElement('span');
+            badge.className = 'sheet-badge';
+            badge.textContent = '使用中';
+            btn.appendChild(badge);
+          }
+          btn.addEventListener('click', () => connectSpreadsheet(file.id, file.name));
+          sheetList.appendChild(btn);
+        });
+      }
+
+      async function loadDriveSheets() {
+        reloadSheetsBtn.disabled = true;
+        sheetList.innerHTML = '<div class="sheet-empty">一覧を読み込み中…</div>';
+        setStatus('');
+        try {
+          if (!navigator.onLine) {
+            throw new Error('オフラインです。通信環境を確認してください。');
+          }
+          const q = "mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
+          const url = 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(q) +
+            '&orderBy=modifiedTime%20desc&pageSize=30' +
+            '&fields=' + encodeURIComponent('files(id,name,modifiedTime)') +
+            '&supportsAllDrives=true&includeItemsFromAllDrives=true';
+          const res = await authedFetch(url);
+          if (!res.ok) throw new Error('一覧の取得に失敗しました (' + res.status + ')');
+          const data = await res.json();
+          allDriveSheets = Array.isArray(data.files) ? data.files : [];
+          renderSheetList();
+        } catch (e) {
+          sheetList.replaceChildren();
+          const box = document.createElement('div');
+          box.className = 'sheet-empty';
+          const msg = document.createElement('div');
+          msg.textContent = (e && e.message) || '一覧を読み込めませんでした';
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'chip-btn';
+          retry.textContent = '再読み込み';
+          retry.addEventListener('click', loadDriveSheets);
+          box.append(msg, retry);
+          sheetList.appendChild(box);
+        } finally {
+          reloadSheetsBtn.disabled = false;
+        }
+      }
+
+      function saveRecent(id, title) {
+        try {
+          if (typeof AndroidBridge.getRecentSpreadsheets !== 'function') return;
+          const list = JSON.parse(AndroidBridge.getRecentSpreadsheets() || '[]');
+          const next = [{ id, title: title || id, updatedAt: Date.now() }]
+            .concat((Array.isArray(list) ? list : []).filter((x) => x && x.id !== id))
+            .slice(0, 10);
+          AndroidBridge.saveRecentSpreadsheets(JSON.stringify(next));
+        } catch (_) {}
+      }
+
+      async function connectSpreadsheet(id, knownTitle) {
+        setStatus('接続を確認しています…', true);
+        try {
+          const res = await authedFetch(
+            'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(id) + '?fields=properties.title'
+          );
+          if (!res.ok) {
+            setStatus(res.status === 404 ? 'スプレッドシートが見つかりません'
+              : res.status === 403 ? 'このスプレッドシートへのアクセス権がありません'
+              : '確認に失敗しました (' + res.status + ')');
+            return;
+          }
+          const data = await res.json();
+          const title = (data && data.properties && data.properties.title) || knownTitle || id;
+          saveRecent(id, title);
+          AndroidBridge.setSpreadsheetId(id);
+          AndroidBridge.reloadApp();
+        } catch (e) {
+          setStatus('接続エラー: ' + ((e && e.message) || e));
+        }
+      }
+
+      function init() {
+        if (!window.AndroidBridge) {
+          if (location.search.includes('preview=1')) {
+            desc.textContent = '学習に使うスプレッドシートを選択してください。';
+            sheetSetup.hidden = false;
+            backToAppBtn.hidden = false;
+            accountAvatar.textContent = 'S';
+            accountName.textContent = 'Demo User';
+            accountEmail.textContent = 'demo@example.com';
+            currentSheetId = 'demo-1';
+            allDriveSheets = [
+              { id: 'demo-1', name: 'Study Shorts（メイン単語帳）', modifiedTime: new Date().toISOString() },
+              { id: 'demo-2', name: 'TOEIC 頻出フレーズ集', modifiedTime: new Date(Date.now() - 86400000 * 2).toISOString() },
+              { id: 'demo-3', name: '資格試験・過去問まとめ', modifiedTime: new Date(Date.now() - 86400000 * 7).toISOString() },
+            ];
+            renderSheetList();
+            return;
+          }
+          signInCard.hidden = false;
+          setStatus('AndroidBridge が見つかりません（Androidアプリ内で開いてください）');
+          return;
+        }
+        if (AndroidBridge.isSignedIn()) {
+          desc.textContent = '学習に使うスプレッドシートを選択してください。';
+          sheetSetup.hidden = false;
+          currentSheetId = String(AndroidBridge.getSpreadsheetId() || '');
+          backToAppBtn.hidden = !currentSheetId;
+          const email = typeof AndroidBridge.getAccountEmail === 'function' ? AndroidBridge.getAccountEmail() : '';
+          const name = typeof AndroidBridge.getAccountName === 'function' ? AndroidBridge.getAccountName() : '';
+          accountName.textContent = name || 'Google アカウント';
+          accountEmail.textContent = email || 'サインイン済み';
+          accountAvatar.textContent = (name || email || 'G').trim().charAt(0).toUpperCase();
+          loadDriveSheets();
+        } else {
+          signInCard.hidden = false;
+        }
+      }
+
+      backToAppBtn.addEventListener('click', () => {
+        if (window.AndroidBridge) AndroidBridge.reloadApp();
+      });
+
+      signInBtn.addEventListener('click', () => {
+        setStatus('サインイン画面を開いています…', true);
+        if (window.AndroidBridge) AndroidBridge.requestSignIn();
+      });
+
+      switchAccountBtn.addEventListener('click', () => {
+        setStatus('アカウント選択を開いています…', true);
+        if (!window.AndroidBridge) return;
+        if (typeof AndroidBridge.switchAccount === 'function') AndroidBridge.switchAccount();
+        else AndroidBridge.signOut();
+      });
+
+      signOutBtn.addEventListener('click', () => {
+        if (window.AndroidBridge) AndroidBridge.signOut();
+      });
+
+      reloadSheetsBtn.addEventListener('click', loadDriveSheets);
+      sheetSearch.addEventListener('input', renderSheetList);
+
+      function extractSheetId(text) {
+        const t = String(text || '').trim();
+        const m = t.match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        if (m) return m[1];
+        return /^[a-zA-Z0-9-_]{20,}$/.test(t) ? t : '';
+      }
+
+      useSheetBtn.addEventListener('click', async () => {
+        const id = extractSheetId(sheetInput.value);
+        if (!id) { setStatus('スプレッドシートのURLまたはIDを確認してください'); return; }
+        useSheetBtn.disabled = true;
+        await connectSpreadsheet(id, '');
+        useSheetBtn.disabled = false;
+      });
+
+      createSheetBtn.addEventListener('click', async () => {
+        const title = String(newSheetTitle.value || '').trim() || 'Study Shorts';
+        createSheetBtn.disabled = true;
+        setStatus(`「${title}」を作成しています…`, true);
+        try {
+          const res = await authedFetch('https://sheets.googleapis.com/v4/spreadsheets', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              properties: { title },
+              sheets: [{ properties: { title: 'Book1' } }],
+            }),
+          });
+          if (!res.ok) {
+            const t = await res.text();
+            setStatus('作成できませんでした: ' + res.status + ' ' + t.slice(0, 120));
+            createSheetBtn.disabled = false;
+            return;
+          }
+          const data = await res.json();
+          saveRecent(data.spreadsheetId, title);
+          AndroidBridge.setSpreadsheetId(data.spreadsheetId);
+          AndroidBridge.reloadApp();
+        } catch (e) {
+          setStatus('エラー: ' + ((e && e.message) || e));
+          createSheetBtn.disabled = false;
+        }
+      });
+
+      init();
+    </script>
+  </body>
+</html>

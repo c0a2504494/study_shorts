@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Study Shorts</string>
+    <string name="reminder_channel_name">学習リマインダー</string>
+    <string name="reminder_text">今日の復習をはじめよう</string>
+</resources>
