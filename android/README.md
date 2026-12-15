@@ -61,7 +61,8 @@ https://developer.android.com/studio から。Android SDK（API 34）も一緒�
 - `android/` を Android Studio で開く → 実機を USB 接続（開発者オプション＋USBデバッグ ON）
   またはエミュレータ → ▶ Run
 
-初回起動: Google サインイン → スコープ許可 → スプレッドシート URL を貼る or 新規作成 → 完了。
+初回起動: Google サインイン → スコープ許可 → **「Study Shorts」スプレッドシートを自動作成/接続 → 完了**。
+（既存シートを使いたい場合は後からアプリ内の「スプレッドシート・アカウント」で切替可能。URL/ID の直接入力は折りたたみの予備手段）
 
 ## リリース（Play ストア公開時）
 

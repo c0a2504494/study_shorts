@@ -477,6 +477,15 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun openUrl(url: String) {
+            mainHandler.post {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
         fun ttsSpeak(text: String, lang: String, rate: Float, id: String) {
             mainHandler.post {
                 ensureTts()

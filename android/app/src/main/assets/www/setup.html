@@ -333,6 +333,7 @@
               </div>
             </div>
             <div class="account-actions">
+              <button class="chip-btn" id="openSheetBtn" type="button" hidden>シートを開く</button>
               <button class="chip-btn" id="switchAccountBtn" type="button">切替</button>
               <button class="chip-btn" id="signOutBtn" type="button">ログアウト</button>
             </div>
@@ -380,6 +381,7 @@
       const accountAvatar = document.getElementById('accountAvatar');
       const accountName = document.getElementById('accountName');
       const accountEmail = document.getElementById('accountEmail');
+      const openSheetBtn = document.getElementById('openSheetBtn');
       const switchAccountBtn = document.getElementById('switchAccountBtn');
       const signOutBtn = document.getElementById('signOutBtn');
       const reloadSheetsBtn = document.getElementById('reloadSheetsBtn');
@@ -474,9 +476,15 @@
           const data = await res.json();
           allDriveSheets = Array.isArray(data.files) ? data.files : [];
           renderSheetList();
-          if (allDriveSheets.length === 0) {
-            setStatus('スプレッドシートが見つからないため「Study Shorts」を自動作成します…', true);
-            createSheetBtn.click();
+          if (!currentSheetId) {
+            const existing = allDriveSheets.find((f) => f.name === 'Study Shorts');
+            if (existing) {
+              setStatus('「Study Shorts」に接続します…', true);
+              connectSpreadsheet(existing.id, existing.name);
+            } else {
+              setStatus('「Study Shorts」を自動作成します…', true);
+              createSheetBtn.click();
+            }
           }
         } catch (e) {
           sheetList.replaceChildren();
@@ -556,6 +564,7 @@
           sheetSetup.hidden = false;
           currentSheetId = String(AndroidBridge.getSpreadsheetId() || '');
           backToAppBtn.hidden = !currentSheetId;
+          openSheetBtn.hidden = !currentSheetId;
           const email = typeof AndroidBridge.getAccountEmail === 'function' ? AndroidBridge.getAccountEmail() : '';
           const name = typeof AndroidBridge.getAccountName === 'function' ? AndroidBridge.getAccountName() : '';
           accountName.textContent = name || 'Google アカウント';
@@ -566,6 +575,12 @@
           signInCard.hidden = false;
         }
       }
+
+      openSheetBtn.addEventListener('click', () => {
+        if (currentSheetId && window.AndroidBridge?.openUrl) {
+          AndroidBridge.openUrl(`https://docs.google.com/spreadsheets/d/${currentSheetId}/edit`);
+        }
+      });
 
       backToAppBtn.addEventListener('click', () => {
         if (window.AndroidBridge) AndroidBridge.reloadApp();

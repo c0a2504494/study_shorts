@@ -3063,6 +3063,7 @@
           <div class="sheet-account-info">
             <div class="sheet-account-name" id="sheetAccountName">読み込み中…</div>
             <div class="sheet-account-sub" id="sheetAccountSub"></div>
+            <button class="sheet-mini-btn" id="sheetOpenBtn" type="button" style="margin-top:8px" hidden>スプレッドシートを開く</button>
           </div>
           <div class="sheet-account-btns" id="sheetAccountBtns" hidden>
             <button class="sheet-mini-btn" id="sheetSwitchAccountBtn" type="button">切替</button>
@@ -3401,6 +3402,7 @@
       const bookCardMenuDelete = document.getElementById('bookCardMenuDelete');
       const bookCardMenuCancel = document.getElementById('bookCardMenuCancel');
       const bookSheetSwitchBtn = document.getElementById('bookSheetSwitchBtn');
+      const sheetOpenBtn = document.getElementById('sheetOpenBtn');
       const emptyActions = document.getElementById('emptyActions');
       const emptyRetryBtn = document.getElementById('emptyRetryBtn');
       const emptySheetBtn = document.getElementById('emptySheetBtn');
@@ -9150,11 +9152,23 @@
           sheetAccountSub.textContent = 'Web版（GAS）では開いているスプレッドシートを使用します';
           sheetPickerSection.hidden = true;
         }
+        const openSheetId = isAndroid
+          ? (typeof AndroidBridge.getSpreadsheetId === 'function' ? String(AndroidBridge.getSpreadsheetId() || '') : '')
+          : String(spreadsheetInfoCache?.id || '');
+        sheetOpenBtn.hidden = !openSheetId;
+        sheetOpenBtn.dataset.sheetId = openSheetId;
         spreadsheetDialog.showModal();
       }
 
       openSpreadsheetDialogBtn?.addEventListener('click', openSpreadsheetDialog);
       bookSheetSwitchBtn?.addEventListener('click', openSpreadsheetDialog);
+      sheetOpenBtn?.addEventListener('click', () => {
+        const id = sheetOpenBtn.dataset.sheetId || '';
+        if (!id) return;
+        const url = `https://docs.google.com/spreadsheets/d/${id}/edit`;
+        if (window.AndroidBridge && typeof AndroidBridge.openUrl === 'function') AndroidBridge.openUrl(url);
+        else window.open(url, '_blank', 'noopener');
+      });
       settingsSwitchAccount?.addEventListener('click', handleAccountSwitch);
       settingsSignOut?.addEventListener('click', handleSignOut);
       sheetSwitchAccountBtn?.addEventListener('click', handleAccountSwitch);
