@@ -14,16 +14,153 @@ function doPost(e) {
   return addShortcutItem_(parseShortcutParams_(e));
 }
 
+const CONFIG_SHEET_NAME_ = 'studyshorts_config';
+
 function getSheetNames() {
   return SpreadsheetApp
     .getActiveSpreadsheet()
     .getSheets()
-    .map((sheet) => sheet.getName());
+    .map((sheet) => sheet.getName())
+    .filter((name) => name !== CONFIG_SHEET_NAME_);
+}
+
+function createStudyBook(sheetName) {
+  const name = String(sheetName == null ? '' : sheetName).trim().slice(0, 100);
+  if (!name || name === CONFIG_SHEET_NAME_) {
+    throw new Error('本の名前を入力してください');
+  }
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  if (spreadsheet.getSheetByName(name)) {
+    throw new Error('同じ名前の本がすでにあります');
+  }
+  const sheet = spreadsheet.insertSheet(name);
+  ensureStatsLabels_(sheet);
+  return { ok: true, name, names: getSheetNames() };
+}
+
+function replaceSheetNameInLayout_(nodes, oldName, newName) {
+  return (Array.isArray(nodes) ? nodes : []).map((node) => {
+    if (!node) return node;
+    if (node.type === 'folder') {
+      return Object.assign({}, node, { children: replaceSheetNameInLayout_(node.children, oldName, newName) });
+    }
+    if (node.sheetName === oldName) {
+      return Object.assign({}, node, { id: `sheet-${newName}`, name: newName, sheetName: newName });
+    }
+    return node;
+  });
+}
+
+function renameStudyBook(oldName, newName) {
+  const prev = String(oldName == null ? '' : oldName).trim();
+  const next = String(newName == null ? '' : newName).trim().slice(0, 100);
+  if (!prev || !next || next === CONFIG_SHEET_NAME_) {
+    throw new Error('有効な本の名前を入力してください');
+  }
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  if (prev === next) {
+    return { ok: true, oldName: prev, name: next, names: getSheetNames(), layout: getBookTreeLayout() };
+  }
+  const sheet = spreadsheet.getSheetByName(prev);
+  if (!sheet || prev === CONFIG_SHEET_NAME_) {
+    throw new Error('対象の本が見つかりません');
+  }
+  if (spreadsheet.getSheetByName(next)) {
+    throw new Error('同じ名前の本がすでにあります');
+  }
+  sheet.setName(next);
+  const names = getSheetNames();
+  let layout = null;
+  try {
+    const raw = readBookTreeLayoutRaw_();
+    const parsed = raw ? JSON.parse(raw) : null;
+    const updated = parsed && Array.isArray(parsed.children)
+      ? { version: 1, children: replaceSheetNameInLayout_(parsed.children, prev, next) }
+      : null;
+    layout = normalizeBookTreeLayout_(updated, names);
+    writeConfigValue_('bookTreeLayout', JSON.stringify(layout));
+  } catch (error) {
+    layout = normalizeBookTreeLayout_(null, names);
+  }
+  return { ok: true, oldName: prev, name: next, names, layout };
+}
+
+function deleteStudyBook(sheetName) {
+  const targetName = String(sheetName == null ? '' : sheetName).trim();
+  if (!targetName || targetName === CONFIG_SHEET_NAME_) {
+    throw new Error('削除する本が見つかりません');
+  }
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const currentNames = getSheetNames();
+  if (currentNames.length <= 1) {
+    throw new Error('最後の1冊は削除できません');
+  }
+  const sheet = spreadsheet.getSheetByName(targetName);
+  if (!sheet) {
+    throw new Error('削除する本が見つかりません');
+  }
+  spreadsheet.deleteSheet(sheet);
+  const names = getSheetNames();
+  let layout = null;
+  try {
+    const raw = readBookTreeLayoutRaw_();
+    const parsed = raw ? JSON.parse(raw) : null;
+    layout = normalizeBookTreeLayout_(parsed, names);
+    writeConfigValue_('bookTreeLayout', JSON.stringify(layout));
+  } catch (error) {
+    layout = normalizeBookTreeLayout_(null, names);
+  }
+  return { ok: true, deleted: targetName, names, layout };
+}
+
+function getSpreadsheetInfo() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return { mode: 'gas', id: ss.getId(), title: ss.getName(), email: '', name: '' };
+}
+
+function ensureConfigSheet_() {
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = spreadsheet.getSheetByName(CONFIG_SHEET_NAME_);
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(CONFIG_SHEET_NAME_, spreadsheet.getNumSheets());
+  }
+  if (!sheet.isSheetHidden()) sheet.hideSheet();
+  return sheet;
+}
+
+function readConfigValue_(key) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG_SHEET_NAME_);
+  if (!sheet) return '';
+  const values = sheet.getRange(1, 1, 50, 2).getDisplayValues();
+  for (const row of values) {
+    if (String(row[0]).trim() === key) return String(row[1]);
+  }
+  return '';
+}
+
+function writeConfigValue_(key, value) {
+  const sheet = ensureConfigSheet_();
+  const values = sheet.getRange(1, 1, 50, 2).getDisplayValues();
+  let targetRow = 0;
+  let firstEmpty = 0;
+  values.forEach((row, index) => {
+    const cellKey = String(row[0]).trim();
+    if (!targetRow && cellKey === key) targetRow = index + 1;
+    if (!firstEmpty && !cellKey) firstEmpty = index + 1;
+  });
+  const row = targetRow || firstEmpty || (values.length + 1);
+  sheet.getRange(row, 1, 1, 2).setValues([[key, String(value)]]);
+}
+
+function readBookTreeLayoutRaw_() {
+  const stored = readConfigValue_('bookTreeLayout');
+  if (stored) return stored;
+  return PropertiesService.getDocumentProperties().getProperty('bookTreeLayout') || '';
 }
 
 function getBookTreeLayout() {
   const sheetNames = getSheetNames();
-  const raw = PropertiesService.getDocumentProperties().getProperty('bookTreeLayout') || '';
+  const raw = readBookTreeLayoutRaw_();
   let layout = null;
 
   try {
@@ -37,17 +174,88 @@ function getBookTreeLayout() {
 
 function getStartupData() {
   const names = getSheetNames();
-  const raw = PropertiesService.getDocumentProperties().getProperty('bookTreeLayout') || '';
+  resetRanksToCOnce_(names);
+  ensureStarterTemplate_(names);
+  const raw = readBookTreeLayoutRaw_();
   let layout = null;
   try { layout = raw ? JSON.parse(raw) : null; } catch (error) { layout = null; }
   return { names, layout: normalizeBookTreeLayout_(layout, names) };
 }
 
+// First-run starter template: when the spreadsheet has no cards at all,
+// seed the first sheet with tutorial cards so a brand-new spreadsheet is
+// usable immediately. Runs once per spreadsheet (flagged in config).
+const STARTER_TEMPLATE_ROWS_ = [
+  ['apple', 'りんご', 'サンプルカード（表→裏）', '', ''],
+  ['カードをタップ', '答えが表示されます', 'もう一度タップで表に戻る', '', ''],
+  ['上にスワイプ', '次のカードへ進みます', '下スワイプで前に戻る', '', ''],
+  ['知ってたらUPボタン', 'ランクが上がって出題が減ります', '忘れたらDOWNで増やす', '', ''],
+  ['本の ⋮ メニュー', 'カード追加・一括追加・一覧・改名・削除ができます', 'CSV: 表,裏,メモ の順で貼り付け', '', ''],
+];
+
+function ensureStarterTemplate_(sheetNames) {
+  if (readConfigValue_('starterTemplate')) return;
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  let hasCards = false;
+  for (const name of sheetNames) {
+    const sheet = spreadsheet.getSheetByName(name);
+    if (!sheet) continue;
+    const lastRow = Math.min(sheet.getLastRow(), 50);
+    if (lastRow < 1) continue;
+    const values = sheet.getRange(1, 1, lastRow, 2).getDisplayValues();
+    if (values.some((row) => String(row[0]).trim() || String(row[1]).trim())) {
+      hasCards = true;
+      break;
+    }
+  }
+  if (!hasCards && sheetNames[0]) {
+    const first = spreadsheet.getSheetByName(sheetNames[0]);
+    if (first) {
+      const today = studyToday_();
+      const rows = STARTER_TEMPLATE_ROWS_.map((r) => [r[0], r[1], today, 'C', r[2], r[3], r[4]]);
+      if (first.getMaxRows() < rows.length) {
+        first.insertRowsAfter(first.getMaxRows(), rows.length - first.getMaxRows());
+      }
+      first.getRange(1, 1, rows.length, 7).setValues(rows);
+      first.getRange(1, 16, rows.length, 2).setValues(rows.map(() => [0, 0]));
+      updateSheetStats_(first);
+    }
+  }
+  writeConfigValue_('starterTemplate', 'done');
+}
+
+// Cloud-synced app state (UI preferences + trophy progress) stored in the
+// hidden config sheet so it follows the spreadsheet across devices.
+function getAppCloudState() {
+  return {
+    uiPrefs: readConfigValue_('uiPrefs'),
+    trophies: readConfigValue_('trophies'),
+  };
+}
+
+function saveAppCloudState(key, value) {
+  if (key !== 'uiPrefs' && key !== 'trophies') throw new Error('不明なキーです');
+  writeConfigValue_(key, String(value || ''));
+  return { ok: true };
+}
+
+function resetRanksToCOnce_(sheetNames) {
+  if (readConfigValue_('rankResetToC')) return;
+  let allOk = true;
+  sheetNames.forEach((name) => {
+    try {
+      setAllStudyRanks('C', name);
+    } catch (error) {
+      allOk = false;
+    }
+  });
+  if (allOk) writeConfigValue_('rankResetToC', 'done');
+}
+
 function saveBookTreeLayout(layout) {
   const normalized = normalizeBookTreeLayout_(layout, getSheetNames());
-  PropertiesService
-    .getDocumentProperties()
-    .setProperty('bookTreeLayout', JSON.stringify(normalized));
+  writeConfigValue_('bookTreeLayout', JSON.stringify(normalized));
+  PropertiesService.getDocumentProperties().deleteProperty('bookTreeLayout');
   return normalized;
 }
 
@@ -71,6 +279,8 @@ function getStudyItems(sheetName) {
     const stats = { averageRank: '', todayPlayCount: 0, totalPlayCount: 0 };
     return {
       items: [],
+      playDate: studyToday_(),
+      playTimeZone: Session.getScriptTimeZone(),
       deckStats: [{
         sheetName: resolvedSheetName,
         cardCount: 0,
@@ -126,8 +336,8 @@ function getStudyItems(sheetName) {
         answerDriveUrl: answerDriveUrls[index] || '',
         backgroundUrl: rowBackgroundUrls[index] || '',
         comments: row.slice(4, 7).map((comment) => comment.trim()).filter(Boolean),
-        skip: Number(row[2]) || 0,
-        studyCount: Number(row[2]) || 0,
+        commentCells: row.slice(4, 7).map((comment) => comment.trim()),
+        registeredDate: row[2].trim(),
         rank: normalizeRank_(row[3]),
         promotionCount: Math.max(0, Math.floor(Number(row[15]) || 0)),
         promotionTarget: Math.max(0, Math.floor(Number(row[16]) || 0)),
@@ -145,12 +355,15 @@ function getStudyItems(sheetName) {
   });
   const stats = {
     averageRank: rankCount ? Math.round(rankSum / rankCount * 1e8) / 1e8 : '',
-    todayPlayCount: Number(values[1]?.[13]) || 0,
+    todayPlayCount: storedDateKey_(sheet.getRange('L2'), Session.getScriptTimeZone()) === studyToday_()
+      ? Number(values[1]?.[13]) || 0 : 0,
     totalPlayCount: Number(values[3]?.[13]) || 0,
   };
 
   return {
     items: sheetItems,
+    playDate: studyToday_(),
+    playTimeZone: Session.getScriptTimeZone(),
     deckStats: [{
       sheetName: resolvedSheetName,
       cardCount: sheetItems.length,
@@ -237,6 +450,8 @@ function getStudyItemsForSheets(sheetNames) {
   return {
     items,
     sheetNames: uniqueNames,
+    playDate: studyToday_(),
+    playTimeZone: Session.getScriptTimeZone(),
     deckStats,
     backgroundUrls,
     backgroundProbability: payloads[0] ? payloads[0].backgroundProbability : 1,
@@ -353,6 +568,49 @@ function deleteRankTwoRowsForSheets(sheetNames) {
   return { ok: true, deleted, compacted, sheetCount: names.length };
 }
 
+function deleteMasteredStudyCardsForSheets(sheetNames) {
+  const names = normalizeSheetNameList_(sheetNames);
+  let deleted = 0;
+  names.forEach((name) => {
+    const sheet = getTargetSheet_(name);
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 1) return;
+    const values = sheet.getRange(1, 1, lastRow, 4).getDisplayValues();
+    const ranges = [];
+    let rowCount = 0;
+    values.forEach((valuesRow, index) => {
+      const hasCard = Boolean(String(valuesRow[0] || valuesRow[1] || '').trim());
+      if (!hasCard || normalizeRank_(valuesRow[3]) !== 1) return;
+      const row = index + 1;
+      const previous = ranges[ranges.length - 1];
+      if (previous && previous.start + previous.count === row) {
+        previous.count += 1;
+      } else {
+        ranges.push({ start: row, count: 1 });
+      }
+      rowCount += 1;
+    });
+    if (!rowCount) return;
+    const controls = getSheetControlValues_(sheet);
+    // Keep control cells available even when every card row is deleted.
+    const maxRows = sheet.getMaxRows();
+    if (maxRows - rowCount < 4) {
+      sheet.insertRowsAfter(maxRows, 4 - (maxRows - rowCount));
+    }
+    try {
+      // Delete from the bottom so earlier row numbers stay valid.
+      ranges.reverse().forEach((range) => {
+        sheet.deleteRows(range.start, range.count);
+        deleted += range.count;
+      });
+    } finally {
+      restoreSheetControlValues_(sheet, controls);
+      updateSheetStats_(sheet);
+    }
+  });
+  return { ok: true, deleted, sheetCount: names.length };
+}
+
 function deleteStudyCard(row, sheetName) {
   const targetRow = Number(row);
 
@@ -368,6 +626,9 @@ function deleteStudyCard(row, sheetName) {
   }
 
   const controls = getSheetControlValues_(sheet);
+  if (sheet.getMaxRows() <= 4) {
+    sheet.insertRowsAfter(sheet.getMaxRows(), 5 - sheet.getMaxRows());
+  }
   sheet.deleteRow(targetRow);
   restoreSheetControlValues_(sheet, controls);
   const stats = updateSheetStats_(sheet);
@@ -634,7 +895,7 @@ function recordDailyLogin(sheetName) {
   return { ok: true, streak, today, stats };
 }
 
-function recordCardPlay(sheetName) {
+function recordCardPlay(sheetName, row) {
   const lock = LockService.getDocumentLock();
   lock.waitLock(5000);
   try {
@@ -643,6 +904,10 @@ function recordCardPlay(sheetName) {
     const today = Utilities.formatDate(new Date(), timezone, 'yyyy-MM-dd');
     const lastDate = storedDateKey_(sheet.getRange('L2'), timezone);
     if (lastDate !== today) recordDailyLogin(sheetName);
+    const targetRow = Number(row);
+    if (Number.isInteger(targetRow) && targetRow > 0 && targetRow <= sheet.getLastRow()) {
+      ensureStudyDate_(sheet, targetRow);
+    }
 
     // Read/write both counters together. Do not rewrite static headers,
     // today's date or rescan all ranks for each single card viewed.
@@ -653,59 +918,185 @@ function recordCardPlay(sheetName) {
     counters[0][0] = todayCount;
     counters[2][0] = totalCount;
     counterRange.setValues(counters);
-    return { ok: true, todayPlayCount: todayCount, totalPlayCount: totalCount };
+    return { ok: true, today, todayPlayCount: todayCount, totalPlayCount: totalCount };
   } finally {
     lock.releaseLock();
   }
 }
 
-function updateStudySkip(row, sheetName) {
-  const targetRow = Number(row);
-
-  if (!targetRow || targetRow < 1) {
-    return { ok: false, message: 'invalid row.' };
+function addStudyCard(sheetName, question, answer, comments) {
+  const nextQuestion = String(question == null ? '' : question).trim();
+  const nextAnswer = String(answer == null ? '' : answer).trim();
+  if (!nextQuestion || !Array.isArray(comments) || comments.length !== 3) {
+    throw new Error('問題と3件のコメント欄が必要です');
   }
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+  if (!sheet) throw new Error('追加先の教材が見つかりません');
+  const nextComments = comments.map((value) => String(value == null ? '' : value).trim());
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const lastRow = sheet.getLastRow();
+    const values = lastRow ? sheet.getRange(1, 1, lastRow, 7).getDisplayValues() : [];
+    let row = 1;
+    for (let index = values.length - 1; index >= 0; index -= 1) {
+      if (values[index].some((value) => String(value).trim())) {
+        row = index + 2;
+        break;
+      }
+    }
+    const requiredRows = Math.max(row, 4);
+    const maxRows = sheet.getMaxRows();
+    if (requiredRows > maxRows) sheet.insertRowsAfter(maxRows, requiredRows - maxRows);
+    const textValue = (text) => text.startsWith('=') ? "'" + text : text;
+    sheet.getRange(row, 1, 1, 7).setValues([[
+      textValue(nextQuestion), textValue(nextAnswer), studyToday_(), 'C', ...nextComments.map(textValue),
+    ]]);
+    sheet.getRange(row, 16, 1, 2).setValues([[0, 0]]);
+    updateSheetStats_(sheet);
+    return { ok: true, item: {
+      row, sheetName: sheet.getName(), question: nextQuestion, answer: nextAnswer, registeredDate: studyToday_(),
+      comments: nextComments.filter(Boolean), commentCells: nextComments, rank: 'C',
+    } };
+  } finally {
+    lock.releaseLock();
+  }
+}
 
+function bulkAddStudyCards(sheetName, entries) {
+  if (!Array.isArray(entries) || !entries.length) {
+    throw new Error('追加するカードを入力してください');
+  }
+  const cleaned = entries
+    .map((entry) => {
+      const q = String(entry && entry.question != null ? entry.question : '').trim();
+      const a = String(entry && entry.answer != null ? entry.answer : '').trim();
+      const rawComments = Array.isArray(entry && entry.comments) ? entry.comments : [];
+      const comments = [0, 1, 2].map((i) => String(rawComments[i] != null ? rawComments[i] : '').trim());
+      return { q, a, comments };
+    })
+    .filter((entry) => entry.q);
+  if (!cleaned.length) {
+    throw new Error('有効なカードが見つかりません（表が空の行は追加できません）');
+  }
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+  if (!sheet) throw new Error('追加先の教材が見つかりません');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const lastRow = sheet.getLastRow();
+    const values = lastRow ? sheet.getRange(1, 1, lastRow, 7).getDisplayValues() : [];
+    let startRow = 1;
+    for (let index = values.length - 1; index >= 0; index -= 1) {
+      if (values[index].some((value) => String(value).trim())) {
+        startRow = index + 2;
+        break;
+      }
+    }
+    const endRow = startRow + cleaned.length - 1;
+    const requiredRows = Math.max(endRow, 4);
+    const maxRows = sheet.getMaxRows();
+    if (requiredRows > maxRows) sheet.insertRowsAfter(maxRows, requiredRows - maxRows);
+    const today = studyToday_();
+    const textValue = (text) => text.startsWith('=') ? "'" + text : text;
+    const agValues = cleaned.map((c) => [
+      textValue(c.q), textValue(c.a), today, 'C', ...c.comments.map(textValue),
+    ]);
+    const pqValues = cleaned.map(() => [0, 0]);
+    sheet.getRange(startRow, 1, cleaned.length, 7).setValues(agValues);
+    sheet.getRange(startRow, 16, cleaned.length, 2).setValues(pqValues);
+    updateSheetStats_(sheet);
+    const items = cleaned.map((c, idx) => ({
+      row: startRow + idx,
+      sheetName: sheet.getName(),
+      question: c.q,
+      answer: c.a,
+      registeredDate: today,
+      comments: c.comments.filter(Boolean),
+      commentCells: c.comments,
+      rank: 'C',
+    }));
+    return { ok: true, added: items.length, items };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function updateStudyCardText(row, sheetName, question, answer, expectedQuestion, expectedAnswer, comments, expectedComments) {
+  const targetRow = Number(row);
+  const nextQuestion = String(question == null ? '' : question).trim();
+  const nextAnswer = String(answer == null ? '' : answer).trim();
+  if (!Number.isInteger(targetRow) || targetRow < 1 || !nextQuestion) {
+    throw new Error('問題のテキストと有効な行番号が必要です');
+  }
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+  if (!sheet || targetRow > sheet.getLastRow()) throw new Error('カードが見つかりません');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const range = sheet.getRange(targetRow, 1, 1, 2);
+    const current = range.getDisplayValues()[0];
+    if (current[0].trim() !== String(expectedQuestion).trim()
+      || current[1].trim() !== String(expectedAnswer).trim()) {
+      throw new Error('カードが変更されています。教材を開き直してください');
+    }
+    const commentRange = sheet.getRange(targetRow, 5, 1, 3);
+    let nextComments = null;
+    if (Array.isArray(comments)) {
+      if (comments.length !== 3 || !Array.isArray(expectedComments) || expectedComments.length !== 3) {
+        throw new Error('コメント欄は3件必要です');
+      }
+      const currentComments = commentRange.getDisplayValues()[0];
+      if (currentComments.some((text, index) => text.trim() !== String(expectedComments[index] || '').trim())) {
+        throw new Error('コメントが変更されています。教材を開き直してください');
+      }
+      nextComments = comments.map((text) => String(text == null ? '' : text).trim());
+    }
+    // Store user-entered content as text, including strings beginning with '='.
+    range.setValues([[nextQuestion, nextAnswer].map((text) => text.startsWith('=') ? "'" + text : text)]);
+    if (nextComments) {
+      commentRange.setValues([nextComments.map((text) => text.startsWith('=') ? "'" + text : text)]);
+    }
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// C列は初回学習日（登録日）。有効な既存日付を維持し、旧回数や不正な値だけ補完する。
+function studyToday_() {
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+
+function validStudyDate_(value) {
+  if (Object.prototype.toString.call(value) === '[object Date]') return !isNaN(value.getTime());
+  if (typeof value !== 'string') return false;
+  const match = value.trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  if (!match) return false;
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return year >= 1900 && year <= 9999 && date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+function ensureStudyDate_(sheet, row) {
+  // A:C in one read covers the card check and the date check.
+  const values = sheet.getRange(row, 1, 1, 3).getValues()[0];
+  if (!values.slice(0, 2).some((value) => String(value || '').trim()) && !rowHasStudyCard_(sheet, row)) return false;
+  if (!validStudyDate_(values[2])) sheet.getRange(row, 3).setValue(studyToday_());
+  return true;
+}
+
+// Compatibility for an older browser still calling the former counter API.
+function updateStudySkip(row, sheetName) {
   const sheet = getTargetSheet_(sheetName);
-  const cell = sheet.getRange(targetRow, 3);
-  const current = Number(cell.getValue()) || 0;
-  const next = current + 1;
-
-  cell.setValue(next);
-
-  return { ok: true, row: targetRow, skip: next };
+  const targetRow = Number(row);
+  if (!Number.isInteger(targetRow) || targetRow < 1 || targetRow > sheet.getLastRow()) return { ok: false };
+  return { ok: ensureStudyDate_(sheet, targetRow), row: targetRow };
 }
 
 function decrementAllStudyCounts(sheetName) {
-  const sheet = getTargetSheet_(sheetName);
-  const lastRow = sheet.getLastRow();
-
-  if (lastRow < 1) {
-    return { ok: true, updated: 0 };
-  }
-
-  const range = sheet.getRange(1, 3, lastRow, 1);
-  const values = range.getValues();
-  let updated = 0;
-
-  const nextValues = values.map((row) => {
-    if (row[0] === '' || row[0] === null) {
-      return [row[0]];
-    }
-
-    const current = Number(row[0]);
-    if (!Number.isFinite(current)) {
-      return [row[0]];
-    }
-
-    const next = Math.max(0, current - 1);
-    if (next !== current) updated += 1;
-    return [next];
-  });
-
-  range.setValues(nextValues);
-
-  return { ok: true, updated };
+  // Legacy clients must never decrement dates in C.
+  return { ok: true, updated: 0 };
 }
 
 function updateStudyRank(row, rank, sheetName, promotionCount, promotionTarget, gradeChanged) {
@@ -724,7 +1115,7 @@ function updateStudyRank(row, rank, sheetName, promotionCount, promotionTarget, 
   }
   sheet.getRange(targetRow, 16, 1, 2).setValues([[
     Math.max(0, Math.floor(Number(promotionCount) || 0)),
-    Math.max(0, Math.floor(Number(promotionTarget) || 0)),
+    targetRank <= 1 ? 0 : 1,
   ]]);
   if (gradeChanged === false) return { ok: true, row: targetRow, rank: targetRank };
   const stats = updateSheetStats_(sheet);
@@ -1010,6 +1401,8 @@ function appendAfterLastValueInColumnA_(sheet, rowValues) {
     }
   }
 
+  rowValues = rowValues.slice();
+  rowValues[2] = studyToday_();
   sheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);
   return targetRow;
 }
@@ -1080,14 +1473,13 @@ function storedDateKey_(range, timezone) {
   ].join('-');
 }
 
-// D列はS〜Eの文字ランクです。旧数値は読み込み時に文字ランクへ移行します。
-const RANK_GRADE_VALUES_ = { S: 1, A: 1.1, B: 1.5, C: 2, D: 2.5, E: 3 };
+// D列はA〜Cの文字ランクです。旧ランク（S〜E）は読み込み時にA〜Cへ移行します。
+const RANK_GRADE_VALUES_ = { S: 1, A: 1, B: 2, C: 3, D: 3, E: 3 };
 const RANK_NOTE_PREFIX_ = 'StudyShorts numeric rank: ';
 
 function gradeFromRank_(value) {
   const rank = normalizeRank_(value);
-  return rank <= 1 ? 'S' : rank < 1.5 ? 'A' : rank < 2 ? 'B'
-    : rank < 2.5 ? 'C' : rank < 3 ? 'D' : 'E';
+  return rank <= 1 ? 'A' : rank <= 2 ? 'B' : 'C';
 }
 
 function normalizeRank_(value, note) {
@@ -1098,13 +1490,12 @@ function normalizeRank_(value, note) {
   // Convert legacy numeric grades to the nearest defined letter band.
   const numeric = Number(value);
   const legacy = Number.isFinite(numeric) && numeric >= 1
-    ? Math.min(3, Math.max(1, numeric)) : 3;
+    ? Math.min(3, Math.max(1, Math.round(numeric))) : 3;
   return RANK_GRADE_VALUES_[gradeFromNumericRank_(legacy)];
 }
 
 function gradeFromNumericRank_(rank) {
-  return rank <= 1 ? 'S' : rank < 1.5 ? 'A' : rank < 2 ? 'B'
-    : rank < 2.5 ? 'C' : rank < 3 ? 'D' : 'E';
+  return rank <= 1 ? 'A' : rank <= 2 ? 'B' : 'C';
 }
 
 function rankNote_(oldNote, rank) {
@@ -1198,7 +1589,7 @@ function syncDriveFolderImagesToSheet_(sheet) {
         }
 
         const row = sheet.getLastRow() + 1;
-        sheet.getRange(row, 1, 1, 4).setValues([[name, name, '', 'E']]);
+        sheet.getRange(row, 1, 1, 4).setValues([[name, name, studyToday_(), 'C']]);
         setLinkedCell_(sheet.getRange(row, 1), name, imageUrl);
         setLinkedCell_(sheet.getRange(row, 2), name, imageUrl);
         existing.byFileId[fileId] = row;
@@ -1608,4 +1999,28 @@ function jsonResponse_(data) {
   return ContentService
     .createTextOutput(JSON.stringify(data))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+// ------------------------------------------------------------------
+// Card image upload (Web/GAS counterpart of api-bridge uploadStudyCardImage)
+// ------------------------------------------------------------------
+
+const SHARE_FOLDER_NAME_ = 'StudyShorts';
+
+function ensureShareFolder_() {
+  const it = DriveApp.getFoldersByName(SHARE_FOLDER_NAME_);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFolder(SHARE_FOLDER_NAME_);
+}
+
+function uploadStudyCardImage(mime, base64) {
+  const safeMime = String(mime || 'image/jpeg').indexOf('image/') === 0 ? String(mime) : 'image/jpeg';
+  const b64 = String(base64 || '').replace(/^data:[^;]+;base64,/, '');
+  if (!b64) throw new Error('画像データが空です');
+  if (b64.length > 13_000_000) throw new Error('画像が大きすぎます（10MB以下にしてください）');
+  const ext = safeMime === 'image/png' ? 'png' : safeMime === 'image/webp' ? 'webp' : 'jpg';
+  const blob = Utilities.newBlob(Utilities.base64Decode(b64), safeMime, 'card-' + Date.now() + '.' + ext);
+  const file = ensureShareFolder_().createFile(blob);
+  const fileId = file.getId();
+  return { ok: true, fileId, url: driveFileImageUrl_(fileId), driveUrl: driveFileOpenUrl_(fileId) };
 }
