@@ -42,7 +42,7 @@ class AuthManager(private val activity: Activity) {
     private val signInClient: GoogleSignInClient by lazy {
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
-            .requestScopes(*SCOPES)
+            .requestScopes(SCOPES[0], *SCOPES.drop(1).toTypedArray())
             .build()
         GoogleSignIn.getClient(activity, gso)
     }

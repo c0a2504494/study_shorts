@@ -17,7 +17,7 @@ import java.util.Calendar
  */
 object ReminderScheduler {
     private const val KEY_MINUTES = "reminderMinutes" // -1 = off
-    private const val CHANNEL_ID = "study_reminder"
+    const val CHANNEL_ID = "study_reminder"
     private const val REQ_CODE = 7001
     const val NOTIFY_ID = 7001
 

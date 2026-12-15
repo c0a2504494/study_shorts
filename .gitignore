@@ -1,1 +1,5 @@
 preview-*.html
+.gas-dist/
+android/local.properties
+android/.gradle/
+android/app/build/
