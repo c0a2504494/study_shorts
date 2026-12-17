@@ -93,7 +93,7 @@ function deleteStudyBook(sheetName) {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
   const currentNames = getSheetNames();
   if (currentNames.length <= 1) {
-    throw new Error('最後の1冊は削除できません');
+    throw new Error('棚の最後の1冊は削除できません。棚ごと削除する場合はGoogle Drive上でスプレッドシートを削除してください。');
   }
   const sheet = spreadsheet.getSheetByName(targetName);
   if (!sheet) {
@@ -230,11 +230,12 @@ function getAppCloudState() {
   return {
     uiPrefs: readConfigValue_('uiPrefs'),
     trophies: readConfigValue_('trophies'),
+    backgrounds: readConfigValue_('backgrounds'),
   };
 }
 
 function saveAppCloudState(key, value) {
-  if (key !== 'uiPrefs' && key !== 'trophies') throw new Error('不明なキーです');
+  if (key !== 'uiPrefs' && key !== 'trophies' && key !== 'backgrounds') throw new Error('不明なキーです');
   writeConfigValue_(key, String(value || ''));
   return { ok: true };
 }
@@ -658,43 +659,29 @@ function normalizeSheetNameList_(sheetNames) {
 function normalizeBookTreeLayout_(layout, sheetNames) {
   const validSheetNames = normalizeSheetNameList_(sheetNames);
   const usedSheets = {};
+  const rootChildren = [];
 
-  function cleanNode(node, fallbackIndex) {
-    const rawType = String(node && node.type || '').trim();
-    const type = rawType === 'folder' ? 'folder' : 'sheet';
-    const id = String(node && node.id || `${type}-${fallbackIndex}`).trim();
-
-    if (type === 'folder') {
-      return {
-        id,
-        type: 'folder',
-        name: String(node && node.name || 'Folder').trim() || 'Folder',
-        children: cleanNodes(node && node.children),
-      };
-    }
-
-    const sheetName = String(node && node.sheetName || '').trim();
-    if (!sheetName || !validSheetNames.includes(sheetName) || usedSheets[sheetName]) {
-      return null;
-    }
-
-    usedSheets[sheetName] = true;
-    return {
-      id,
-      type: 'sheet',
-      name: String(node && node.name || sheetName).trim() || sheetName,
-      sheetName,
-      children: [],
-    };
+  function collect(nodes) {
+    (Array.isArray(nodes) ? nodes : []).forEach((node) => {
+      if (!node) return;
+      if (node.type === 'folder') {
+        collect(node.children);
+        return;
+      }
+      const sheetName = String(node.sheetName || '').trim();
+      if (!sheetName || !validSheetNames.includes(sheetName) || usedSheets[sheetName]) return;
+      usedSheets[sheetName] = true;
+      rootChildren.push({
+        id: 'sheet-' + sheetName,
+        type: 'sheet',
+        name: sheetName,
+        sheetName: sheetName,
+        children: [],
+      });
+    });
   }
 
-  function cleanNodes(nodes) {
-    return (Array.isArray(nodes) ? nodes : [])
-      .map((node, index) => cleanNode(node, index))
-      .filter(Boolean);
-  }
-
-  const rootChildren = cleanNodes(layout && layout.children);
+  collect(layout && layout.children);
   validSheetNames.forEach((sheetName) => {
     if (!usedSheets[sheetName]) {
       rootChildren.push({
@@ -2006,6 +1993,8 @@ function jsonResponse_(data) {
 // ------------------------------------------------------------------
 
 const SHARE_FOLDER_NAME_ = 'StudyShorts';
+const DATA_FOLDER_NAME_ = 'study_shorts';
+const BG_FOLDER_NAME_ = '背景画像';
 
 function ensureShareFolder_() {
   const it = DriveApp.getFoldersByName(SHARE_FOLDER_NAME_);
@@ -2013,14 +2002,49 @@ function ensureShareFolder_() {
   return DriveApp.createFolder(SHARE_FOLDER_NAME_);
 }
 
-function uploadStudyCardImage(mime, base64) {
+function ensureDataFolder_() {
+  const it = DriveApp.getFoldersByName(DATA_FOLDER_NAME_);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFolder(DATA_FOLDER_NAME_);
+}
+
+function ensureBgFolder_() {
+  const parent = ensureDataFolder_();
+  const it = parent.getFoldersByName(BG_FOLDER_NAME_);
+  if (it.hasNext()) return it.next();
+  return parent.createFolder(BG_FOLDER_NAME_);
+}
+
+function uploadStudyCardImage(mime, base64, folderKey) {
   const safeMime = String(mime || 'image/jpeg').indexOf('image/') === 0 ? String(mime) : 'image/jpeg';
   const b64 = String(base64 || '').replace(/^data:[^;]+;base64,/, '');
   if (!b64) throw new Error('画像データが空です');
   if (b64.length > 13_000_000) throw new Error('画像が大きすぎます（10MB以下にしてください）');
   const ext = safeMime === 'image/png' ? 'png' : safeMime === 'image/webp' ? 'webp' : 'jpg';
   const blob = Utilities.newBlob(Utilities.base64Decode(b64), safeMime, 'card-' + Date.now() + '.' + ext);
-  const file = ensureShareFolder_().createFile(blob);
+  const folder = folderKey === 'background' ? ensureBgFolder_() : ensureShareFolder_();
+  const file = folder.createFile(blob);
+  const fileId = file.getId();
+  return { ok: true, fileId, url: driveFileImageUrl_(fileId), driveUrl: driveFileOpenUrl_(fileId) };
+}
+
+function importImageFromUrl(url, folderKey) {
+  const raw = String(url || '').trim();
+  if (!/^https?:\/\//i.test(raw)) throw new Error('画像URLを確認してください');
+  const driveId = extractDriveFileId_(raw);
+  if (driveId) {
+    return { ok: true, fileId: driveId, url: driveFileImageUrl_(driveId), driveUrl: driveFileOpenUrl_(driveId) };
+  }
+  const res = UrlFetchApp.fetch(raw, { muteHttpExceptions: true, followRedirects: true });
+  const code = res.getResponseCode();
+  if (code < 200 || code >= 300) throw new Error('画像を取得できませんでした（HTTP ' + code + '）');
+  const blob = res.getBlob();
+  const mime = String(blob.getContentType() || 'image/jpeg');
+  if (mime.indexOf('image/') !== 0) throw new Error('画像ファイルではありません');
+  if (blob.getBytes().length > 10 * 1024 * 1024) throw new Error('画像が大きすぎます（10MB以下にしてください）');
+  const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+  const folder = folderKey === 'background' ? ensureBgFolder_() : ensureShareFolder_();
+  const file = folder.createFile(blob.setName('net-' + Date.now() + '.' + ext));
   const fileId = file.getId();
   return { ok: true, fileId, url: driveFileImageUrl_(fileId), driveUrl: driveFileOpenUrl_(fileId) };
 }

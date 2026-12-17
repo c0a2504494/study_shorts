@@ -256,11 +256,15 @@
       .short.has-question-image .study-stage,
       .short.has-answer-image .study-stage {
         position: absolute;
-        inset: 0;
-        width: 100%;
+        inset: 0 calc(var(--safe-right) + 72px) 0 0;
+        width: auto;
         min-height: 100dvh;
         gap: 0;
         z-index: 0;
+      }
+      .app.left-hand-mode .short.has-question-image .study-stage,
+      .app.left-hand-mode .short.has-answer-image .study-stage {
+        inset: 0 0 0 calc(var(--safe-left) + 72px);
       }
       .short.has-question-image .flip-card,
       .short.has-answer-image .flip-card,
@@ -597,21 +601,6 @@
         font-weight: 750;
         line-height: 1.5;
       }
-      .book-root-drop {
-        margin: 8px 10px 10px;
-        padding: 12px;
-        border: 1.5px dashed rgb(255 255 255 / 28%);
-        border-radius: 10px;
-        color: rgb(255 255 255 / 55%);
-        font-size: 12px;
-        font-weight: 800;
-        text-align: center;
-      }
-      .book-root-drop.drop-target {
-        border-color: rgb(250 204 21 / 85%);
-        color: #facc15;
-        background: rgb(250 204 21 / 8%);
-      }
       .book-row {
         display: grid;
         grid-template-columns: 24px 1fr 28px auto;
@@ -619,9 +608,6 @@
         gap: 8px;
         min-height: 42px;
         padding: 0 10px 0 calc(10px + var(--depth, 0) * 16px);
-      }
-      .book-row.folder {
-        background: rgb(255 255 255 / 4%);
       }
       .book-indent { width: calc(var(--depth, 0) * 16px); }
       .book-toggle {
@@ -660,27 +646,6 @@
         color: inherit;
         text-align: left;
         font: inherit;
-      }
-      .folder-tools {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 5px;
-      }
-      .folder-tool {
-        min-width: 32px;
-        min-height: 28px;
-        padding: 0 8px;
-        border: 1px solid rgb(255 255 255 / 16%);
-        border-radius: 7px;
-        background: rgb(255 255 255 / 8%);
-        color: rgb(255 255 255 / 88%);
-        font-size: 11px;
-        font-weight: 900;
-      }
-      .folder-tool.danger {
-        border-color: rgb(251 113 133 / 42%);
-        color: #fb7185;
       }
       .book-meta { color: rgb(255 255 255 / 48%); font-size: 11px; font-weight: 850; }
       .book-actions .tool {
@@ -1303,6 +1268,98 @@
       }
       .title-start:active { transform: scale(.97); }
       .title-start:focus-visible { outline: 2px solid #d7e6d9; outline-offset: 4px; }
+      .title-bg-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 24px;
+        border: 1px solid rgb(255 255 255 / 22%);
+        border-radius: 999px;
+        background: rgb(255 255 255 / 8%);
+        color: #d5e6da;
+        font-size: 14px;
+        font-weight: 750;
+        letter-spacing: .05em;
+        cursor: pointer;
+        transition: background 180ms ease, transform 180ms ease;
+      }
+      .title-bg-btn:active { transform: scale(.97); }
+      .title-bg-btn .icon { width: 18px; height: 18px; }
+      .title-bg-row {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 10px;
+      }
+      .title-bg-list {
+        display: flex;
+        flex: 1;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 2px;
+        scrollbar-width: none;
+      }
+      .title-bg-list::-webkit-scrollbar { display: none; }
+      .title-bg-item {
+        position: relative;
+        flex: 0 0 auto;
+        width: 56px;
+        height: 56px;
+        overflow: hidden;
+        border: 1px solid rgb(255 255 255 / 16%);
+        border-radius: 10px;
+        background: #111715;
+      }
+      .title-bg-item img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .title-bg-del {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: rgb(0 0 0 / 72%);
+        color: #fff;
+        font-size: 11px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .title-bg-add {
+        flex: 0 0 auto;
+        width: 56px;
+        height: 56px;
+        border: 1px dashed rgb(255 255 255 / 34%);
+        border-radius: 10px;
+        background: transparent;
+        color: #93a89b;
+        font-size: 22px;
+        cursor: pointer;
+      }
+      .title-settings-btn {
+        position: absolute;
+        top: calc(var(--safe-top) + 14px);
+        right: calc(var(--safe-right) + 14px);
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 8%);
+        color: #cfe2d7;
+        cursor: pointer;
+      }
+      .title-settings-btn:active { transform: scale(.92); }
+      .title-settings-btn .icon { width: 22px; height: 22px; }
       @media (prefers-reduced-motion: reduce) {
         .title-screen, .title-start { transition: none; }
       }
@@ -1518,7 +1575,10 @@
         gap: 8px;
         margin-bottom: 16px;
       }
-      #bookPanel.is-editing .book-toolbar { display: none; }
+      #bookPanel.is-editing .book-toolbar .book-search-wrap,
+      #bookPanel.is-editing .book-toolbar .book-table-btn,
+      #bookPanel.is-editing .book-toolbar .book-sheet-btn { display: none; }
+      #bookPanel .book-toolbar .book-header-edit { min-height: 40px; border-radius: 12px; }
       #bookPanel .book-search-wrap {
         position: relative;
         flex: 1;
@@ -1659,11 +1719,6 @@
         flex-direction: column;
         gap: 10px;
       }
-      #bookList .shelf-section.nested {
-        margin-top: 8px;
-        padding-left: 10px;
-        border-left: 2px solid rgb(88 201 150 / 22%);
-      }
       #bookList .shelf-header {
         display: flex;
         align-items: center;
@@ -1701,30 +1756,6 @@
         font-weight: 700;
         color: #7c9487;
       }
-      #bookList .shelf-add-row {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        width: 100%;
-        min-height: 42px;
-        padding: 0 14px;
-        border-radius: 14px;
-        border: 1px dashed rgb(255 255 255 / 14%);
-        background: rgb(255 255 255 / 2.5%);
-        color: #8ea79a;
-        font-size: 12.5px;
-        font-weight: 750;
-        cursor: pointer;
-        transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
-      }
-      #bookList .shelf-add-row .icon { width: 15px; height: 15px; }
-      #bookList .shelf-add-row:hover {
-        border-color: rgb(88 201 150 / 40%);
-        background: rgb(47 168 122 / 8%);
-        color: #bcebd3;
-      }
-      #bookList .shelf-add-row:active { transform: scale(.985); }
       #bookList .shelf-bay {
         padding: 12px 0 14px;
         border-radius: 16px;
@@ -1893,14 +1924,6 @@
         font-size: 12.5px;
         font-weight: 750;
         cursor: pointer;
-      }
-      #bookList .shelf-empty {
-        margin: 0;
-        padding: 18px 8px;
-        text-align: center;
-        font-size: 12px;
-        font-weight: 650;
-        color: #70857a;
       }
       #bookList .book-cover {
         --cover-top: #26493c;
@@ -2088,6 +2111,17 @@
         visibility: hidden;
         padding: 0;
       }
+      #bookList .book-cover .book-remote-tag,
+      #bookList .book-add-slot .book-remote-tag {
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 14%);
+        color: rgb(255 255 255 / 70%);
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
       #bookList .book-check {
         position: static;
         flex: 0 0 24px;
@@ -2127,8 +2161,6 @@
       #bookList .book-mastery-fill.is-high { background: linear-gradient(90deg, #eab308, #fde047); }
       #bookList .book-mastery-fill.is-mid { background: linear-gradient(90deg, #2fa87a, #6ee7b7); }
       #bookList .book-mastery-fill.is-low { background: linear-gradient(90deg, #f43f5e, #fb923c); }
-      #bookList .folder { color: #d5dfda; background: #1a2520; border-color: #314239; }
-      #bookList .folder .book-name { color: #e2ece6; }
       #bookList .book-meta { color: #8da397; }
       /* Bottom sticky study dock */
       #bookPanel .book-dock {
@@ -2216,26 +2248,6 @@
         margin-top: 2px;
         color: #6ab995;
       }
-      #bookList.edit-mode .book-root-drop {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        margin: 0 0 4px;
-        padding: 11px 12px;
-        border: 1.5px dashed rgb(255 255 255 / 18%);
-        border-radius: 12px;
-        background: rgb(255 255 255 / 2%);
-        color: #8ea598;
-        font-size: 12px;
-        font-weight: 750;
-      }
-      #bookList.edit-mode .book-root-drop .icon { width: 15px; height: 15px; }
-      #bookList.edit-mode .book-root-drop.drop-target {
-        border-color: #eab308;
-        color: #fde047;
-        background: rgb(234 179 8 / 12%);
-      }
       #bookList.edit-mode .book-item {
         position: relative;
         color: #dce6e0;
@@ -2263,6 +2275,19 @@
         color: #6d8579;
       }
       #bookList.edit-mode .book-handle .icon { width: 16px; height: 16px; }
+      #bookList.edit-mode .shelf-item {
+        background: #182420;
+        border-color: rgb(124 217 175 / 22%);
+      }
+      #bookList.edit-mode .shelf-swatch {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        width: 20px;
+        height: 20px;
+        color: #7cd9af;
+      }
+      #bookList.edit-mode .shelf-swatch .icon { width: 20px; height: 20px; }
       #bookList.edit-mode .book-swatch {
         width: 14px;
         height: 20px;
@@ -2300,36 +2325,6 @@
         font-size: 10.5px;
         font-weight: 750;
       }
-      #bookList.edit-mode .folder {
-        background: #1a2721;
-        border-color: rgb(88 201 150 / 22%);
-      }
-      #bookList.edit-mode .folder-tools {
-        grid-column: 1 / -1;
-        flex-wrap: wrap;
-        justify-content: flex-start;
-        gap: 7px;
-        margin-top: 4px;
-        padding-top: 8px;
-        padding-left: 32px;
-        border-top: 1px solid rgb(255 255 255 / 6%);
-      }
-      #bookList.edit-mode .folder-tool {
-        min-height: 34px;
-        padding: 0 11px;
-        border-radius: 9px;
-        background: rgb(255 255 255 / 5%);
-        color: #d0ded6;
-        border: 1px solid rgb(255 255 255 / 11%);
-        font-size: 12px;
-        font-weight: 750;
-        cursor: pointer;
-      }
-      #bookList.edit-mode .folder-tool.danger {
-        color: #f0a4a4;
-        border-color: rgb(240 130 130 / 32%);
-        background: rgb(240 100 100 / 8%);
-      }
       #bookList.edit-mode .book-select {
         border-radius: 7px;
         border: 1.5px solid rgb(255 255 255 / 22%);
@@ -2359,6 +2354,24 @@
       .speak-action.is-reserved:disabled::after { content: '予約済み'; display: block; font-size: 10px; font-weight: 800; line-height: 1.1; color: #fff; }
       .celebration button { margin-top: 16px; padding: 13px 36px; border: 0; border-radius: 24px; background: #2fa87a; color: #052014; font-weight: 800; cursor: pointer; }
       @keyframes celebrate { 0% { transform: scale(.3) rotate(-18deg); } 60% { transform: scale(1.2) rotate(8deg); } 100% { transform: scale(1); } }
+      .tutorial-steps { display: grid; gap: 13px; margin: 14px 0 4px; }
+      .tutorial-step { display: flex; gap: 12px; align-items: flex-start; }
+      .tutorial-step .icon { flex: 0 0 24px; width: 24px; height: 24px; color: #7cd9af; margin-top: 1px; }
+      .tutorial-step strong { display: block; font-size: 14px; }
+      .tutorial-step small { display: block; margin-top: 3px; color: #91a299; font-size: 12px; line-height: 1.55; }
+      .tutorial-live { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+      .tutorial-live-bubble {
+        position: absolute; left: 50%; bottom: calc(var(--safe-bottom) + 128px);
+        transform: translateX(-50%); width: min(430px, calc(100vw - 36px));
+        padding: 14px 16px 12px; border-radius: 16px;
+        background: rgb(19 27 23 / 94%); border: 1px solid #40574a;
+        box-shadow: 0 14px 50px rgb(0 0 0 / 60%); pointer-events: none;
+        backdrop-filter: blur(10px);
+      }
+      .tutorial-live-bubble p { margin: 0; font-size: 14px; line-height: 1.65; color: #e8f2ec; }
+      .tutorial-live-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; pointer-events: auto; }
+      .tutorial-live-btns button { padding: 8px 18px; border-radius: 20px; border: 1px solid #46524b; background: transparent; color: #cfe2d7; font: inherit; font-size: 12px; cursor: pointer; }
+      .tutorial-live-btns #tutorialLiveNext { background: #2fa87a; border-color: #2fa87a; color: #052014; font-weight: 800; }
       @media (prefers-reduced-motion: reduce) {
         .celebration-icon { animation: none; }
         .sheet-panel, .drawer { transition: none; }
@@ -2733,6 +2746,10 @@
           <button class="settings-close" id="settingsClose" type="button" aria-label="設定を閉じる">×</button>
         </div>
         <div class="drawer-section">
+          <button class="tool" id="addCardFromSettings" type="button" style="width:100%">＋ カードを追加（画像も可）</button>
+          <button class="tool" id="tutorialFromSettings" type="button" style="width:100%;margin-top:8px">使い方を見る</button>
+        </div>
+        <div class="drawer-section">
           <p class="drawer-label">表示・操作</p>
           <div class="settings-row">
             <div><strong id="backgroundSwitchLabel">背景を表示</strong><small>カードの背景画像を表示します</small></div>
@@ -2749,21 +2766,21 @@
         </div>
         <div class="drawer-section">
           <p class="drawer-label">再生・読み上げ</p>
-          <div class="settings-row">
+          <div class="settings-row" id="speechRow">
             <div><strong id="speechSwitchLabel">音声読み上げ</strong><small>表示中の問題・答えを読み上げます</small></div>
             <button class="settings-switch" id="toggleSpeech" type="button" role="switch" aria-checked="false" aria-labelledby="speechSwitchLabel"></button>
           </div>
-          <div class="settings-row">
+          <div class="settings-row" id="autoScrollRow">
             <div><strong id="autoSwitchLabel">オートスクロール</strong><small>表 → 裏 → 次のカードの順に進みます</small></div>
             <button class="settings-switch" id="toggleAutoScroll" type="button" role="switch" aria-checked="false" aria-labelledby="autoSwitchLabel"></button>
           </div>
-          <div class="settings-row">
+          <div class="settings-row" id="autoScrollIntervalRow">
             <label for="autoScrollInterval"><strong>表・裏それぞれの表示時間</strong><small>読み上げ終了後も、この時間だけ表示します</small></label>
             <select class="settings-select" id="autoScrollInterval">
               <option value="0">0秒</option><option value="1000">1秒</option><option value="3000">3秒</option><option value="5000" selected>5秒</option><option value="8000">8秒</option><option value="10000">10秒</option>
             </select>
           </div>
-          <div class="settings-row">
+          <div class="settings-row" id="speechRateRow">
             <label for="speechRate"><strong>読み上げ速度</strong><small>カードを読み上げる速さ</small></label>
             <select class="settings-select" id="speechRate">
               <option value="0.5">ゆっくり</option><option value="0.82" selected>標準</option><option value="1">速め</option><option value="1.3">かなり速い</option>
@@ -2775,21 +2792,6 @@
               <option value="">なし</option><option value="07:00">7:00</option><option value="09:00">9:00</option><option value="12:00">12:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option><option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option>
             </select>
           </div>
-        </div>
-        <div class="drawer-section">
-          <p class="drawer-label">ブースト</p>
-          <div class="settings-row">
-            <label for="boostMode"><strong>ブースト方法</strong><small>自動では最初から全カードの2・4・8・16番後を予約します</small></label>
-            <select class="settings-select" id="boostMode">
-              <option value="manual">手動ブースト</option>
-              <option value="auto">自動ブースト</option>
-            </select>
-          </div>
-          <p class="settings-note">予約が重なった分は次の空き位置へずらします。教材が少ない場合も間隔を保つため復習を挟みます。切り替えると現在の位置から先の予約を変更します。</p>
-        </div>
-        <div class="drawer-section">
-          <p class="drawer-label">このカードを編集</p>
-          <button class="tool" id="editCurrentCard" type="button" style="width:100%">表・裏・コメントを編集</button>
         </div>
         <div class="drawer-section">
           <p class="drawer-label">ランクをまとめて変更</p>
@@ -2808,13 +2810,8 @@
           </div>
         </div>
         <div class="drawer-section">
-          <p class="drawer-label">アカウント・スプレッドシート</p>
-          <p class="settings-note" id="settingsSheetMeta">接続情報を確認中…</p>
-          <div class="drawer-grid" style="margin-top:8px">
-            <button class="tool" id="openSpreadsheetDialogBtn" type="button">スプレッドシートを切替・追加</button>
-            <button class="tool" id="settingsSwitchAccount" type="button" hidden>アカウントを切替</button>
-            <button class="tool delete-tool" id="settingsSignOut" type="button" hidden>ログアウト</button>
-          </div>
+          <p class="drawer-label">このカードを編集</p>
+          <button class="tool" id="editCurrentCard" type="button" style="width:100%">表・裏・コメントを編集</button>
         </div>
         <div class="drawer-section">
           <p class="drawer-label">削除</p>
@@ -2825,6 +2822,7 @@
             <button class="tool delete-tool delete-all" id="deleteMasteredCards" type="button">選択中の教材のAランクを全消去</button>
           </div>
         </div>
+        <p class="settings-note" id="appVersionLabel" style="margin:14px 0 0;text-align:center"></p>
       </div>
 
       <dialog class="card-editor" id="cardEditor" aria-labelledby="cardEditorTitle">
@@ -2868,8 +2866,7 @@
               <button class="editor-image-remove" id="cardBackImageRemove" type="button">外す</button>
             </div>
           </div>
-          <label class="comment-toggle"><input type="checkbox" id="cardCommentsEnabled" aria-controls="cardCommentGroup">コメントを入力する</label>
-          <div id="cardCommentGroup" hidden>
+          <div id="cardCommentGroup">
           <label for="cardComment1">コメント1</label>
           <textarea id="cardComment1"></textarea>
           <label for="cardComment2">コメント2</label>
@@ -2917,11 +2914,6 @@
             <span id="bookTitle">本棚</span>
             <span class="book-header-badge" id="bookCountBadge"></span>
           </div>
-          <button class="book-header-edit" id="toggleBookEdit" type="button">
-            <svg class="icon icon-sort" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18"/><path d="M6 12h12"/><path d="M10 17h4"/></svg>
-            <svg class="icon icon-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-            <span class="label">並べ替え</span>
-          </button>
         </div>
         <div class="panel-body">
           <button id="addCardFromBooks" type="button" hidden></button>
@@ -2931,12 +2923,20 @@
               <input class="book-search-input" id="bookSearchInput" type="search" placeholder="本・棚・カードを検索…" autocomplete="off" aria-label="本・棚・カードを検索">
               <button class="book-search-clear" id="bookSearchClear" type="button" hidden aria-label="検索をクリア">×</button>
             </div>
+            <button class="book-header-edit" id="toggleBookEdit" type="button">
+              <svg class="icon icon-sort" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18"/><path d="M6 12h12"/><path d="M10 17h4"/></svg>
+              <svg class="icon icon-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span class="label">並べ替え</span>
+            </button>
             <button class="book-table-btn" id="showCardTable" type="button">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 10v10"/></svg>
               <span>一覧</span>
             </button>
             <button class="book-sheet-btn" id="bookSheetSwitchBtn" type="button" aria-label="スプレッドシート・アカウント設定" title="スプレッドシート・アカウント設定">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+            </button>
+            <button class="book-sheet-btn" id="bookReloadBtn" type="button" aria-label="再読み込み" title="スプレッドシートを再読み込み">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
             </button>
           </div>
           <div class="book-list" id="bookList"></div>
@@ -3073,13 +3073,13 @@
         </div>
         <div id="sheetPickerSection">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-            <span class="settings-note" style="margin:0;color:#cfe2d7;font-weight:750">Google Drive のスプレッドシート</span>
+            <span class="settings-note" style="margin:0;color:#cfe2d7;font-weight:750">棚（study_shortsフォルダのスプレッドシート）</span>
             <button class="sheet-mini-btn" id="sheetPickerReload" type="button">更新</button>
           </div>
-          <input class="card-table-search" id="sheetPickerSearch" type="search" placeholder="スプレッドシート名で検索…" autocomplete="off">
+          <input class="card-table-search" id="sheetPickerSearch" type="search" placeholder="棚の名前で検索…" autocomplete="off">
           <div class="sheet-picker-list" id="sheetPickerList"></div>
           <div class="sheet-create-row">
-            <input id="sheetCreateName" type="text" placeholder="新しいスプレッドシート名" autocomplete="off">
+            <input id="sheetCreateName" type="text" placeholder="新しい棚の名前" autocomplete="off">
             <button id="sheetCreateBtn" type="button">新規作成</button>
           </div>
           <details class="sheet-manual-details">
@@ -3093,6 +3093,74 @@
         <p class="editor-status" id="spreadsheetDialogStatus" role="status" aria-live="polite"></p>
         <div class="editor-actions"><button type="button" id="spreadsheetDialogClose">閉じる</button></div>
       </dialog>
+      <dialog class="card-editor" id="bgManageDialog" aria-labelledby="bgManageTitle">
+        <h2 id="bgManageTitle">背景画像</h2>
+        <p class="settings-note">すべての本で共通の背景になります。＋で端末から追加、×で削除できます（複数選択OK）</p>
+        <div class="title-bg-row" style="margin-top:10px">
+          <div class="title-bg-list" id="titleBgList"></div>
+          <button class="title-bg-add" id="titleBgAddBtn" type="button" aria-label="背景画像を追加">＋</button>
+        </div>
+        <button class="sheet-mini-btn" id="bgMigrateBtn" type="button" style="width:100%;margin-top:8px" hidden>登録済みの外部URLをDriveに取り込む</button>
+        <div id="bgFolderSection" hidden>
+          <p class="settings-note" style="margin-top:12px">「背景画像」フォルダ内の画像（タップで背景に追加）</p>
+          <div class="title-bg-list" id="bgFolderList" style="margin-top:8px"></div>
+        </div>
+        <p class="editor-status" id="bgAddStatus" role="status" aria-live="polite"></p>
+        <div class="editor-actions"><button type="button" id="bgManageClose">閉じる</button></div>
+        <input id="bgAddFileInput" type="file" accept="image/*" multiple hidden>
+      </dialog>
+      <dialog class="card-editor" id="titleSettingsDialog" aria-labelledby="titleSettingsTitle">
+        <h2 id="titleSettingsTitle">設定</h2>
+        <div class="settings-row">
+          <div><strong id="featureSpeechLabel">音声読み上げ</strong><small>設定メニューに読み上げ項目を表示します</small></div>
+          <button class="settings-switch" id="toggleFeatureSpeech" type="button" role="switch" aria-checked="true" aria-labelledby="featureSpeechLabel"></button>
+        </div>
+        <div class="settings-row">
+          <div><strong id="featureAutoScrollLabel">オートスクロール</strong><small>設定メニューにオートスクロール項目を表示します</small></div>
+          <button class="settings-switch" id="toggleFeatureAutoScroll" type="button" role="switch" aria-checked="true" aria-labelledby="featureAutoScrollLabel"></button>
+        </div>
+        <button class="tool" id="titleTutorialBtn" type="button" style="width:100%;margin-top:14px">使い方を見る</button>
+        <div class="editor-actions"><button type="button" id="titleSettingsClose">閉じる</button></div>
+      </dialog>
+      <dialog class="card-editor tutorial-dialog" id="tutorialDialog" aria-labelledby="tutorialTitle">
+        <h2 id="tutorialTitle">使い方</h2>
+        <div class="tutorial-steps">
+          <div class="tutorial-step">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V6a1.6 1.6 0 0 1 3.2 0v5"/><path d="M12.2 11.5l4.9 1.3a2 2 0 0 1 1.5 2l.2 2.9a3.3 3.3 0 0 1-3.3 3.5h-4.1a4 4 0 0 1-3-1.4l-2.9-3.5c-.7-.8-.2-2 .8-2.3.6-.2 1.3-.1 1.8.3l1 .9"/></svg>
+            <div><strong>カードをタップ</strong><small>答えが表示されます。もう一度タップで次へも進めます</small></div>
+          </div>
+          <div class="tutorial-step">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6"/><path d="m6 12 6-6 6 6"/></svg>
+            <div><strong>上にスワイプ</strong><small>次のカードへ進みます。下にスワイプで前のカードに戻ります</small></div>
+          </div>
+          <div class="tutorial-step">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+            <div><strong>UP / DOWN</strong><small>知ってたらUPでランクアップ。ランクが上がるほど出題が減ります</small></div>
+          </div>
+          <div class="tutorial-step">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-3.9 0-6.6-2.8-6.6-6.4 0-2.4 1.4-4.5 3.4-6.4-.2 2.7 1 3.6 1.9 4-.1-3.3 1.7-5.7 4.2-8.1-.2 3.6 1.3 5.2 2.9 7.3.8-.7 1.8-1.9 2.3-2.9C21.4 11.4 18.6 22 12 22Z"/></svg>
+            <div><strong>ブースト</strong><small>同じカードをもう一度出題します</small></div>
+          </div>
+          <div class="tutorial-step">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <div><strong>本棚</strong><small>本をタップで学習開始。チェックで複数の本をまとめて学習できます</small></div>
+          </div>
+          <div class="tutorial-step">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.2 2.2m9.8 9.8 2.2 2.2m0-14.2-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg>
+            <div><strong>設定</strong><small>右上のメニューから読み上げ・オートスクロールなどを設定できます</small></div>
+          </div>
+        </div>
+        <div class="editor-actions"><button type="button" id="tutorialClose">はじめる</button></div>
+      </dialog>
+      <div class="tutorial-live" id="tutorialLive" hidden>
+        <div class="tutorial-live-bubble" id="tutorialLiveBubble" role="status">
+          <p id="tutorialLiveText"></p>
+          <div class="tutorial-live-btns">
+            <button type="button" id="tutorialLiveNext" hidden>次へ</button>
+            <button type="button" id="tutorialLiveSkip">スキップ</button>
+          </div>
+        </div>
+      </div>
       <section class="title-screen" id="titleScreen" aria-label="タイトル画面">
         <svg class="title-logo" viewBox="0 0 108 108" aria-hidden="true">
           <path d="M54,88c-14.4,0 -24.5,-10.2 -24.5,-23.6 0,-8.8 5.2,-16.7 12.4,-23.6 -0.7,9.8 3.9,13.4 6.9,14.7 -0.3,-12.1 6.2,-20.9 15.4,-29.8 -0.7,13.4 4.9,19.3 10.8,27.2 3.1,-2.6 6.7,-6.9 8.5,-10.6C89.2,52.4 78.5,88 54,88ZM54,79c-7.2,0 -11.8,-4.9 -11.8,-11.1 0,-5.2 3.9,-9.5 9.2,-14.7 -0.3,6.5 3.6,8.2 5.9,9.2 -1,-4.6 -0.3,-8.2 1.6,-11.8 -7.9,5.6 -12.8,12.4 -12.8,17.3 0,6.2 4.3,11.1 11.9,11.1Z"/>
@@ -3101,7 +3169,17 @@
           <h1>StudyShorts</h1>
           <p class="title-tagline">スワイプして覚える、ショート動画式単語帳</p>
         </div>
+        <button class="title-settings-btn" id="titleReloadBtn" type="button" aria-label="再読み込み" title="スプレッドシートを再読み込み" style="right:auto;left:calc(var(--safe-left) + 14px)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button class="title-settings-btn" id="titleSettingsBtn" type="button" aria-label="設定" title="設定">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+        </button>
         <button class="title-start" id="titleStart" type="button">始める</button>
+        <button class="title-bg-btn" id="titleBgManageBtn" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5" fill="currentColor" stroke="none"/><path d="m21 15-5-5L5 19"/></svg>
+          背景画像
+        </button>
       </section>
 
       <div class="empty" id="empty">
@@ -3188,6 +3266,31 @@
       const loadingScreen = document.getElementById('loadingScreen');
       const titleScreen = document.getElementById('titleScreen');
       const titleStart = document.getElementById('titleStart');
+      const titleBgManageBtn = document.getElementById('titleBgManageBtn');
+      const bgManageDialog = document.getElementById('bgManageDialog');
+      const bgManageClose = document.getElementById('bgManageClose');
+      const titleBgList = document.getElementById('titleBgList');
+      const titleBgAddBtn = document.getElementById('titleBgAddBtn');
+      const bgAddStatus = document.getElementById('bgAddStatus');
+      const bgAddFileInput = document.getElementById('bgAddFileInput');
+      const bgMigrateBtn = document.getElementById('bgMigrateBtn');
+      const bgFolderSection = document.getElementById('bgFolderSection');
+      const bgFolderList = document.getElementById('bgFolderList');
+      const titleSettingsBtn = document.getElementById('titleSettingsBtn');
+      const titleReloadBtn = document.getElementById('titleReloadBtn');
+      const bookReloadBtn = document.getElementById('bookReloadBtn');
+      const titleSettingsDialog = document.getElementById('titleSettingsDialog');
+      const toggleFeatureSpeech = document.getElementById('toggleFeatureSpeech');
+      const toggleFeatureAutoScroll = document.getElementById('toggleFeatureAutoScroll');
+      const titleSettingsClose = document.getElementById('titleSettingsClose');
+      const tutorialDialog = document.getElementById('tutorialDialog');
+      const tutorialClose = document.getElementById('tutorialClose');
+      const titleTutorialBtn = document.getElementById('titleTutorialBtn');
+      const tutorialFromSettings = document.getElementById('tutorialFromSettings');
+      const tutorialLive = document.getElementById('tutorialLive');
+      const tutorialLiveText = document.getElementById('tutorialLiveText');
+      const tutorialLiveNext = document.getElementById('tutorialLiveNext');
+      const tutorialLiveSkip = document.getElementById('tutorialLiveSkip');
       const toast = document.getElementById('toast');
       const drawer = document.getElementById('drawer');
       // Scroll inside Settings; swipes on the underlying cards can dismiss it.
@@ -3392,6 +3495,7 @@
       const studySelectedBooks = document.getElementById('studySelectedBooks');
       const studySelectedCount = document.getElementById('studySelectedCount');
       const addCardFromBooks = document.getElementById('addCardFromBooks');
+      const addCardFromSettings = document.getElementById('addCardFromSettings');
       const toggleBookEdit = document.getElementById('toggleBookEdit');
       const clearSelectedBooks = document.getElementById('clearSelectedBooks');
       const bookCardMenu = document.getElementById('bookCardMenu');
@@ -3549,9 +3653,6 @@
       const cardTargetBookField = document.getElementById('cardTargetBookField');
       const cardTargetBook = document.getElementById('cardTargetBook');
       let cardEditContext = null;
-      const cardCommentsEnabled = document.getElementById('cardCommentsEnabled');
-      const cardCommentGroup = document.getElementById('cardCommentGroup');
-      cardCommentsEnabled.addEventListener('change', () => { cardCommentGroup.hidden = !cardCommentsEnabled.checked; });
       const rankFilterTools = [...document.querySelectorAll('.rank-filter-tool')];
       const rankFilterPresets = [...document.querySelectorAll('.rank-filter-preset')];
       const deleteMasteredCards = document.getElementById('deleteMasteredCards');
@@ -3596,8 +3697,10 @@
         sheetNames: [],
         currentSheet: '',
         selectedSheetNames: [],
-        expandedBookPaths: new Set(),
         bookTreeLayout: { version: 1, children: [] },
+        otherShelves: [],
+        pendingOpenSheet: '',
+        pendingShelfAction: '',
         bookEditMode: false,
         draggedBookId: '',
         index: 0,
@@ -3617,10 +3720,13 @@
         autoScrollInterval: 5000,
         speechRate: 0.82,
         reminderTime: '',
-        boostMode: 'manual',
         cardDeletionPending: false,
         playTimeZone: 'Asia/Tokyo',
         fixedBackground: true,
+        globalBackgrounds: [],
+        globalBackgroundsUpdatedAt: 0,
+        featureSpeech: true,
+        featureAutoScroll: true,
         reviewOnly: false,
         rankFilters: ['all'],
         progress: {},
@@ -3654,6 +3760,10 @@
         initializedStudyDates: new Set(),
         shownItemId: '',
         cardShownAt: 0,
+        tutorialChecked: false,
+        tutorialStep: -1,
+        tutorialTimer: 0,
+        tutorialBaseIndex: 0,
       };
 
       function normalizeRank(value) {
@@ -3831,9 +3941,10 @@
 
       function applyUiPrefsObject(prefs) {
         state.leftHandMode = Boolean(prefs.leftHandMode);
-        state.speechEnabled = Boolean(prefs.speechEnabled) && Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
-        state.auto = Boolean(prefs.auto);
-        state.boostMode = prefs.boostMode === 'auto' ? 'auto' : 'manual';
+        state.featureSpeech = prefs.featureSpeech !== false;
+        state.featureAutoScroll = prefs.featureAutoScroll !== false;
+        state.speechEnabled = Boolean(prefs.speechEnabled) && state.featureSpeech && Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+        state.auto = Boolean(prefs.auto) && state.featureAutoScroll;
         state.autoScrollInterval = [0, 1000, 3000, 5000, 8000, 10000].includes(Number(prefs.autoScrollInterval)) ? Number(prefs.autoScrollInterval) : 5000;
         state.speechRate = [0.5, 0.82, 1, 1.3].includes(Number(prefs.speechRate)) ? Number(prefs.speechRate) : 0.82;
         state.reminderTime = /^\d{1,2}:\d{2}$/.test(String(prefs.reminderTime || '')) ? String(prefs.reminderTime) : '';
@@ -3861,10 +3972,11 @@
           leftHandMode: state.leftHandMode,
           speechEnabled: state.speechEnabled,
           auto: state.auto,
-          boostMode: state.boostMode,
           autoScrollInterval: state.autoScrollInterval,
           speechRate: state.speechRate,
           reminderTime: state.reminderTime,
+          featureSpeech: state.featureSpeech,
+          featureAutoScroll: state.featureAutoScroll,
         };
       }
 
@@ -3948,6 +4060,104 @@
         renderTrophies();
       }
 
+      // ------------------------------------------------------------------
+      // Global background list (title screen) — one pool for all books.
+      // ------------------------------------------------------------------
+      const BG_PREFS_KEY = 'study-shorts-backgrounds-v1';
+
+      function normalizeBackgroundUrls(urls) {
+        const seen = new Set();
+        return (urls || [])
+          .map((url) => String(url || '').trim())
+          .filter((url) => {
+            if (!(/^https?:\/\//i.test(url) || /^data:image\//i.test(url)) || seen.has(url)) return false;
+            seen.add(url);
+            return true;
+          });
+      }
+
+      function renderTitleBackgrounds() {
+        if (!titleBgList) return;
+        titleBgList.replaceChildren();
+        state.globalBackgrounds.forEach((url) => {
+          const item = document.createElement('div');
+          item.className = 'title-bg-item';
+          const img = document.createElement('img');
+          img.alt = '背景画像';
+          img.loading = 'lazy';
+          img.referrerPolicy = 'no-referrer';
+          img.src = url;
+          const del = document.createElement('button');
+          del.className = 'title-bg-del';
+          del.type = 'button';
+          del.textContent = '×';
+          del.setAttribute('aria-label', '背景画像を削除');
+          del.addEventListener('click', () => {
+            setGlobalBackgrounds(state.globalBackgrounds.filter((u) => u !== url));
+          });
+          item.append(img, del);
+          titleBgList.appendChild(item);
+        });
+        if (bgMigrateBtn) {
+          bgMigrateBtn.hidden = !state.globalBackgrounds.some((u) => !isDriveHostedBgUrl(u));
+        }
+      }
+
+      function isDriveHostedBgUrl(url) {
+        return /drive\.google\.com/i.test(String(url || ''));
+      }
+
+      function setGlobalBackgrounds(urls) {
+        state.globalBackgrounds = normalizeBackgroundUrls(urls);
+        state.globalBackgroundsUpdatedAt = Date.now();
+        try {
+          localStorage.setItem(BG_PREFS_KEY, JSON.stringify({
+            updatedAt: state.globalBackgroundsUpdatedAt,
+            urls: state.globalBackgrounds,
+          }));
+        } catch (e) {}
+        renderTitleBackgrounds();
+        pushCloudState('backgrounds', {
+          updatedAt: state.globalBackgroundsUpdatedAt,
+          urls: state.globalBackgrounds,
+        });
+      }
+
+      function applyCloudBackgrounds(raw) {
+        let remote = null;
+        try { remote = raw ? JSON.parse(raw) : null; } catch (e) { remote = null; }
+        if (Array.isArray(remote)) remote = { updatedAt: 0, urls: remote };
+        const remoteAt = Number(remote?.updatedAt) || 0;
+        const localAt = state.globalBackgroundsUpdatedAt;
+        if (remote && remoteAt > localAt && Array.isArray(remote.urls)) {
+          state.globalBackgroundsUpdatedAt = remoteAt;
+          state.globalBackgrounds = normalizeBackgroundUrls(remote.urls);
+          try { localStorage.setItem(BG_PREFS_KEY, JSON.stringify(remote)); } catch (e) {}
+        } else if (!state.globalBackgrounds.length && remote && Array.isArray(remote.urls) && remote.urls.length) {
+          state.globalBackgrounds = normalizeBackgroundUrls(remote.urls);
+          try {
+            localStorage.setItem(BG_PREFS_KEY, JSON.stringify({
+              updatedAt: state.globalBackgroundsUpdatedAt,
+              urls: state.globalBackgrounds,
+            }));
+          } catch (e) {}
+        } else if (localAt > remoteAt) {
+          pushCloudState('backgrounds', { updatedAt: localAt, urls: state.globalBackgrounds });
+        }
+        renderTitleBackgrounds();
+      }
+
+      function loadGlobalBackgrounds() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(BG_PREFS_KEY) || 'null');
+          if (saved && Array.isArray(saved.urls)) {
+            state.globalBackgrounds = normalizeBackgroundUrls(saved.urls);
+            state.globalBackgroundsUpdatedAt = Number(saved.updatedAt) || 0;
+          }
+        } catch (e) {}
+        renderTitleBackgrounds();
+      }
+
       function initCloudSync() {
         if (!cloudApiReady()) return;
         google.script.run
@@ -3955,6 +4165,7 @@
             cloudSyncReady = true;
             applyCloudUiPrefs(res && res.uiPrefs);
             applyCloudTrophies(res && res.trophies);
+            applyCloudBackgrounds(res && res.backgrounds);
           })
           .withFailureHandler(() => {})
           .getAppCloudState();
@@ -4109,7 +4320,7 @@
           deck.push(candidates.splice(selected, 1)[0]);
         }
 
-        return state.boostMode === 'auto' ? automaticBoostDeck(deck) : deck;
+        return deck;
       }
 
       const BOOST_OFFSETS = [2, 4, 8, 16];
@@ -4118,35 +4329,6 @@
         const candidates = pool.filter((item) => baseItemId(item) !== baseItemId(previous));
         const source = (candidates.length ? candidates : pool)[position % (candidates.length || pool.length)];
         return repeatCopy(source, 'gap');
-      }
-
-      function automaticBoostDeck(pool, current = null) {
-        const deck = current ? [current] : [];
-        const reservations = new Map();
-        const reserve = (item, start) => {
-          BOOST_OFFSETS.forEach((offset) => {
-            let position = start + offset;
-            while (reservations.has(position)) position += 1;
-            reservations.set(position, repeatCopy(item, offset));
-          });
-        };
-        if (current) reserve(current, 0);
-        let next = 0;
-        const reviewPool = current ? [sourceItemFor(current), ...pool] : pool;
-        while (next < pool.length || reservations.size) {
-          const position = deck.length;
-          if (reservations.has(position)) {
-            deck.push(reservations.get(position));
-            reservations.delete(position);
-          } else if (next < pool.length) {
-            const item = pool[next++];
-            deck.push(item);
-            reserve(item, position);
-          } else {
-            deck.push(gapReview(reviewPool, deck[position - 1], position));
-          }
-        }
-        return deck;
       }
 
       function showToast(message) {
@@ -4171,6 +4353,7 @@
       }
 
       loadUiPreferences();
+      loadGlobalBackgrounds();
 
       function showDoubleEffect(text) {
         doubleEffect.textContent = text;
@@ -4235,9 +4418,13 @@
         const value = String(url || '').trim();
         if (!/^https?:\/\//i.test(value) || state.imagePreloadCache.has(value)) return;
 
-        if (state.imagePreloadCache.size > 48) {
+        if (state.imagePreloadCache.size > 20) {
           const firstKey = state.imagePreloadCache.keys().next().value;
-          if (firstKey) state.imagePreloadCache.delete(firstKey);
+          if (firstKey) {
+            const evicted = state.imagePreloadCache.get(firstKey);
+            if (evicted) evicted.src = '';
+            state.imagePreloadCache.delete(firstKey);
+          }
         }
 
         const image = new Image();
@@ -4247,6 +4434,16 @@
         state.imagePreloadCache.set(value, image);
         image.src = value;
       }
+
+      // Android calls this from onTrimMemory so decoded Drive images held by
+      // the preload cache can be dropped before the OS kills the renderer.
+      window.__ssReleaseImages = function () {
+        try {
+          window.clearTimeout(state.preloadQueueTimer);
+          state.imagePreloadCache.forEach((img) => { if (img) img.src = ''; });
+          state.imagePreloadCache.clear();
+        } catch (_) {}
+      };
 
       function preloadAroundIndex(center = state.index) {
         if (state.items.length === 0) return;
@@ -4332,13 +4529,15 @@
         state.playTimeZone = payload.playTimeZone || 'Asia/Tokyo';
         state.totalPlayCount = Number(payload.totalPlayCount || 0);
         state.deckStats = Array.isArray(payload.deckStats) ? payload.deckStats : [];
-        state.backgroundUrls = uniqueHttpUrls(payload.backgroundUrls);
+        state.backgroundUrls = state.globalBackgrounds.length > 0
+          ? [...state.globalBackgrounds]
+          : uniqueHttpUrls(payload.backgroundUrls);
         state.backgroundOrder = shuffledBackgroundOrder('');
         state.backgroundAssignments = {};
         state.failedBackgroundUrls.clear();
         state.backgroundCursor = 0;
         state.lastBackgroundUrl = '';
-        state.fixedBackground = true;
+        state.fixedBackground = state.globalBackgrounds.length === 0;
         const rawProbability = payload.backgroundProbability;
         state.backgroundProbability = rawProbability === 0 || rawProbability === '0' ? 0 : 1;
         const rawMasteredProbability = payload.masteredProbability;
@@ -4364,6 +4563,7 @@
           showToast(`背景画像 ${state.backgroundUrls.length}件`);
         }
         hideLoading();
+        maybeStartTutorial();
       }
 
       function emptyMessage() {
@@ -4607,42 +4807,33 @@
       function normalizeBookTreeLayout(layout, names = state.sheetNames) {
         const validNames = new Set(names);
         const used = new Set();
-        const cleanNode = (node) => {
-          const type = node?.type === 'folder' ? 'folder' : 'sheet';
-          if (type === 'folder') {
-            return {
-              id: String(node.id || `folder-${Date.now()}-${Math.random().toString(36).slice(2)}`),
-              type: 'folder',
-              name: String(node.name || '棚を追加').trim() || '棚を追加',
-              children: cleanNodes(node.children),
-            };
-          }
-
-          const sheetName = String(node?.sheetName || '').trim();
-          if (!validNames.has(sheetName) || used.has(sheetName)) return null;
-          used.add(sheetName);
-          return {
-            id: String(node.id || `sheet-${sheetName}`),
-            type: 'sheet',
-            name: String(node.name || sheetName).trim() || sheetName,
-            sheetName,
-            children: [],
-          };
+        const children = [];
+        const collect = (nodes) => {
+          (Array.isArray(nodes) ? nodes : []).forEach((node) => {
+            if (!node) return;
+            if (node.type === 'folder') {
+              collect(node.children);
+              return;
+            }
+            const sheetName = String(node.sheetName || '').trim();
+            if (!validNames.has(sheetName) || used.has(sheetName)) return;
+            used.add(sheetName);
+            children.push({
+              id: `sheet-${sheetName}`,
+              type: 'sheet',
+              name: sheetName,
+              sheetName,
+              children: [],
+            });
+          });
         };
-        const cleanNodes = (nodes) => (Array.isArray(nodes) ? nodes : []).map(cleanNode).filter(Boolean);
-        const children = cleanNodes(layout?.children);
+        collect(layout?.children);
         names.forEach((sheetName) => {
           if (!used.has(sheetName)) {
             children.push({ id: `sheet-${sheetName}`, type: 'sheet', name: sheetName, sheetName, children: [] });
           }
         });
         return { version: 1, children };
-      }
-
-      function sheetsUnderNode(node) {
-        if (!node) return [];
-        if (node.type === 'sheet') return [node.sheetName];
-        return (node.children || []).flatMap(sheetsUnderNode);
       }
 
       function selectedSheetSet() {
@@ -4663,20 +4854,6 @@
         } else {
           set.add(sheetName);
         }
-        setSelectedSheets([...set]);
-      }
-
-      function toggleFolderSelection(node) {
-        const descendants = sheetsUnderNode(node);
-        const set = selectedSheetSet();
-        const allSelected = descendants.length > 0 && descendants.every((sheetName) => set.has(sheetName));
-        descendants.forEach((sheetName) => {
-          if (allSelected) {
-            set.delete(sheetName);
-          } else {
-            set.add(sheetName);
-          }
-        });
         setSelectedSheets([...set]);
       }
 
@@ -4703,41 +4880,13 @@
         const target = findBookNode(targetId);
         if (!dragged || !target) return false;
 
-        let ancestor = target.node;
-        while (ancestor) {
-          if (ancestor.id === draggedId) return false;
-          ancestor = findBookNode(ancestor.id)?.parent || null;
-        }
-
-        if (dragged.node.type === 'folder' && target.node.type === 'folder' && mode === 'inside') {
-          return false;
-        }
-        if (dragged.node.type === 'folder' && target.parent) {
-          return false;
-        }
-
         const [node] = dragged.siblings.splice(dragged.index, 1);
-        if (target.node.type === 'folder' && mode === 'inside') {
-          target.node.children = target.node.children || [];
-          target.node.children.push(node);
-          state.expandedBookPaths.add(target.node.id);
+        const refreshedTarget = findBookNode(targetId);
+        if (!refreshedTarget) {
+          state.bookTreeLayout.children.push(node);
         } else {
-          const refreshedTarget = findBookNode(targetId);
-          if (!refreshedTarget) {
-            state.bookTreeLayout.children.push(node);
-          } else {
-            refreshedTarget.siblings.splice(refreshedTarget.index + (mode === 'after' ? 1 : 0), 0, node);
-          }
+          refreshedTarget.siblings.splice(refreshedTarget.index + (mode === 'after' ? 1 : 0), 0, node);
         }
-        return true;
-      }
-
-      function moveBookNodeToRoot(draggedId) {
-        if (!draggedId) return false;
-        const dragged = findBookNode(draggedId);
-        if (!dragged) return false;
-        const [node] = dragged.siblings.splice(dragged.index, 1);
-        state.bookTreeLayout.children.push(node);
         return true;
       }
 
@@ -4755,7 +4904,7 @@
           .saveBookTreeLayout(layout);
       }
 
-      async function addBookToShelf(targetFolder = null) {
+      async function addBookToShelf() {
         const raw = await appPrompt({
           title: '新しい本を追加',
           message: 'スプレッドシートに新しいシート（本）を作成します。',
@@ -4782,17 +4931,7 @@
             sheetName: bookName,
             children: [],
           };
-          if (targetFolder) {
-            const found = findBookNode(targetFolder.id);
-            if (found?.node?.type === 'folder') {
-              found.node.children = found.node.children || [];
-              found.node.children.push(newNode);
-            } else {
-              state.bookTreeLayout.children.push(newNode);
-            }
-          } else {
-            state.bookTreeLayout.children.push(newNode);
-          }
+          state.bookTreeLayout.children.push(newNode);
           renderBooks();
           saveBookTreeLayout();
           showToast(`本「${bookName}」を追加しました`);
@@ -4883,7 +5022,39 @@
       async function deleteBookInShelf(targetName) {
         if (!targetName || !state.sheetNames.includes(targetName)) return;
         if (state.sheetNames.length <= 1) {
-          showToast('最後の1冊は削除できません');
+          const shelfTitle = spreadsheetInfoCache?.title || 'この棚';
+          const ok = await appConfirm({
+            title: 'この棚を削除',
+            message: `「${targetName}」は棚「${shelfTitle}」の最後の本です。\n削除すると棚ごと（スプレッドシート）Google Driveのゴミ箱に移動します。30日以内なら復元できます。`,
+            confirmText: '棚ごと削除する',
+            danger: true,
+          });
+          if (!ok) return;
+          showToast('棚を削除中…');
+          google.script.run
+            .withSuccessHandler((res) => {
+              if (!res?.shelfDeleted) {
+                loadBooks();
+                return;
+              }
+              showToast(`棚「${shelfTitle}」を削除しました`);
+              delete bookProgressCache[targetName];
+              saveBookProgressCache();
+              state.deckStats = state.deckStats.filter((d) => d.sheetName !== targetName);
+              state.otherShelves = [];
+              if (res.nextShelfId) {
+                state.pendingShelfAction = 'bookshelf';
+                if (empty) {
+                  empty.querySelector('p').textContent = '別の棚を読み込み中…';
+                  empty.classList.add('visible');
+                }
+                loadBooks();
+              } else if (window.AndroidBridge?.openSetup) {
+                window.AndroidBridge.openSetup();
+              }
+            })
+            .withFailureHandler((err) => showToast(describeNetworkError(err, '棚を削除できませんでした')))
+            .deleteStudyBook(targetName);
           return;
         }
         const ok = await appConfirm({
@@ -4928,86 +5099,6 @@
           .deleteStudyBook(targetName);
       }
 
-      async function addFolderToBookTree() {
-        const name = await appPrompt({
-          title: '棚を追加',
-          defaultValue: '新しい棚',
-          placeholder: '例：英語、資格試験',
-          confirmText: '追加',
-          validate: (val) => (val ? '' : '棚の名前を入力してください'),
-        });
-        if (!name) return;
-        state.bookTreeLayout.children.push({
-          id: `folder-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-          type: 'folder',
-          name: name.trim() || '新しい棚',
-          children: [],
-        });
-        renderBooks();
-        saveBookTreeLayout();
-      }
-
-      async function renameBookFolder(folder) {
-        const name = await appPrompt({
-          title: '棚の名前を変更',
-          defaultValue: folder.name,
-          placeholder: '棚の名前',
-          confirmText: '変更',
-          validate: (val) => (val ? '' : '棚の名前を入力してください'),
-        });
-        if (!name) return;
-        folder.name = name.trim() || folder.name;
-        renderBooks();
-        saveBookTreeLayout();
-      }
-
-      async function deleteBookFolder(folder) {
-        const found = findBookNode(folder.id);
-        if (!found || folder.type !== 'folder') return;
-        const count = sheetsUnderNode(folder).length;
-        const message = count > 0
-          ? `棚「${folder.name}」を削除しますか？\n中の${count}件は上の階層に移動します。`
-          : `棚「${folder.name}」を削除しますか？`;
-        if (!(await appConfirm({ title: '棚を削除', message, confirmText: '削除', danger: true }))) return;
-        found.siblings.splice(found.index, 1, ...(folder.children || []));
-        state.expandedBookPaths.delete(folder.id);
-        renderBooks();
-        saveBookTreeLayout();
-      }
-
-      function folderToolsNode(folder) {
-        if (!state.bookEditMode) {
-          const meta = document.createElement('span');
-          meta.className = 'book-meta';
-          meta.textContent = `${sheetsUnderNode(folder).length}`;
-          return meta;
-        }
-
-        const tools = document.createElement('div');
-        const rename = document.createElement('button');
-        const remove = document.createElement('button');
-
-        tools.className = 'folder-tools';
-        rename.className = 'folder-tool';
-        rename.type = 'button';
-        rename.textContent = '名前変更';
-        remove.className = 'folder-tool danger';
-        remove.type = 'button';
-        remove.textContent = '削除';
-
-        rename.addEventListener('click', (event) => {
-          event.stopPropagation();
-          renameBookFolder(folder);
-        });
-        remove.addEventListener('click', (event) => {
-          event.stopPropagation();
-          deleteBookFolder(folder);
-        });
-
-        tools.append(rename, remove);
-        return tools;
-      }
-
       let bookRowDrag = null;
 
       function attachBookDrag(row, node) {
@@ -5023,7 +5114,7 @@
       }
 
       function beginBookRowDrag(row, node, event) {
-        if (!state.bookEditMode || bookRowDrag) return;
+        if (!state.bookEditMode || bookRowDrag || shelfRowDrag) return;
         event.preventDefault();
         event.stopPropagation();
         const handle = event.currentTarget;
@@ -5045,22 +5136,11 @@
       }
 
       function bookDropInfo(x, y) {
-        const rootZone = bookList.querySelector('.book-root-drop');
-        if (rootZone) {
-          const rz = rootZone.getBoundingClientRect();
-          if (y >= rz.top && y <= rz.bottom) return { root: true, el: rootZone };
-        }
         const rows = [...bookList.querySelectorAll('.book-item[data-book-id]')]
           .filter((r) => r.dataset.bookId !== bookRowDrag.nodeId);
-        const draggedFound = bookRowDrag ? findBookNode(bookRowDrag.nodeId) : null;
-        const draggingFolder = draggedFound?.node?.type === 'folder';
         for (const r of rows) {
           const rect = r.getBoundingClientRect();
           if (y < rect.top || y > rect.bottom) continue;
-          const isFolder = r.classList.contains('folder');
-          if (!draggingFolder && isFolder && y > rect.top + rect.height * 0.3 && y < rect.top + rect.height * 0.7) {
-            return { id: r.dataset.bookId, position: 'inside', el: r };
-          }
           return { id: r.dataset.bookId, position: y < rect.top + rect.height / 2 ? 'before' : 'after', el: r };
         }
         const last = rows[rows.length - 1];
@@ -5078,9 +5158,7 @@
         bookList.querySelectorAll('.drop-target, .drop-before, .drop-after')
           .forEach((el) => el.classList.remove('drop-target', 'drop-before', 'drop-after'));
         if (!info) return;
-        if (info.root) { info.el.classList.add('drop-target'); return; }
-        if (info.position === 'inside') info.el.classList.add('drop-target');
-        else info.el.classList.add(info.position === 'before' ? 'drop-before' : 'drop-after');
+        info.el.classList.add(info.position === 'before' ? 'drop-before' : 'drop-after');
       }
 
       function autoScrollBookPanel(y) {
@@ -5106,9 +5184,7 @@
         row.classList.remove('dragging');
         updateBookDropIndicators(null);
         if (!drag || cancelled || !drag.target) return;
-        const moved = drag.target.root
-          ? moveBookNodeToRoot(drag.nodeId)
-          : moveBookNode(drag.nodeId, drag.target.id, drag.target.position);
+        const moved = moveBookNode(drag.nodeId, drag.target.id, drag.target.position);
         if (moved) {
           renderBooks();
           saveBookTreeLayout();
@@ -5126,66 +5202,7 @@
 
       function renderBookNode(nodes, depth = 0) {
         nodes.forEach((node) => {
-          if (node.type === 'folder') {
-            const descendants = sheetsUnderNode(node);
-            const selected = selectedSheetSet();
-            const checked = descendants.length > 0 && descendants.every((sheetName) => selected.has(sheetName));
-            const expanded = state.expandedBookPaths.has(node.id);
-            const row = document.createElement('div');
-            const toggle = document.createElement('button');
-            const labelCol = document.createElement('div');
-            const label = document.createElement('button');
-            const meta = document.createElement('span');
-            const check = bookCheckNode(checked);
-            const tools = folderToolsNode(node);
-
-            row.className = 'book-item book-row folder';
-            row.style.setProperty('--depth', depth);
-            row.dataset.depth = String(Math.min(depth, 3));
-            row.dataset.bookId = node.id;
-            toggle.className = 'book-toggle';
-            toggle.type = 'button';
-            toggle.setAttribute('aria-label', expanded ? `${node.name}を閉じる` : `${node.name}を開く`);
-            toggle.innerHTML = expanded
-              ? '<svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
-              : '<svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
-            labelCol.className = 'book-label-col';
-            label.className = 'book-name book-name-button';
-            label.type = 'button';
-            label.textContent = node.name;
-            meta.className = 'book-row-meta';
-            meta.textContent = `${descendants.length}冊`;
-            labelCol.append(label, meta);
-
-            toggle.addEventListener('click', () => {
-              if (expanded) {
-                state.expandedBookPaths.delete(node.id);
-              } else {
-                state.expandedBookPaths.add(node.id);
-              }
-              renderBooks();
-            });
-            label.addEventListener('click', () => {
-              if (state.bookEditMode) {
-                renameBookFolder(node);
-              } else {
-                toggleFolderSelection(node);
-              }
-            });
-            check.setAttribute('role', 'checkbox');
-            check.setAttribute('aria-checked', String(checked));
-            check.setAttribute('aria-label', `棚「${node.name}」の本をすべて選択`);
-            check.addEventListener('click', (event) => {
-              event.stopPropagation();
-              toggleFolderSelection(node);
-            });
-            row.append(toggle, labelCol, check, tools);
-            attachBookDrag(row, node);
-            bookList.appendChild(row);
-
-            if (expanded) renderBookNode(node.children || [], depth + 1);
-            return;
-          }
+          if (node.type === 'folder') return;
 
             const button = document.createElement('button');
             const swatch = document.createElement('span');
@@ -5239,28 +5256,24 @@
       }
 
       let bookSearchQuery = '';
+      function normalizeSearchText(value) {
+        return String(value || '')
+          .trim()
+          .toLowerCase()
+          .normalize('NFKC')
+          .replace(/[\u3041-\u3096]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+      }
       function filterBookTreeNodes(nodes, rawQuery) {
-        const q = String(rawQuery || '').trim().toLowerCase();
+        const q = normalizeSearchText(rawQuery);
         if (!q) return nodes;
-        const result = [];
-        (nodes || []).forEach((node) => {
-          if (node.type === 'folder') {
-            const folderMatches = String(node.name || '').toLowerCase().includes(q);
-            const children = folderMatches ? (node.children || []) : filterBookTreeNodes(node.children || [], q);
-            if (children.length > 0) {
-              result.push({ ...node, children });
-            }
-            return;
-          }
-          if (String(node.name || '').toLowerCase().includes(q) || String(node.sheetName || '').toLowerCase().includes(q)) {
-            result.push(node);
-          }
-        });
-        return result;
+        return (nodes || []).filter((node) =>
+          node.type !== 'folder' &&
+          (normalizeSearchText(node.name).includes(q) || normalizeSearchText(node.sheetName).includes(q)),
+        );
       }
 
       function searchShelfCards(query) {
-        const q = String(query || '').trim().toLowerCase();
+        const q = normalizeSearchText(query);
         if (!q) return [];
         const seen = new Set();
         const pool = [];
@@ -5274,9 +5287,9 @@
         }
         const matches = [];
         for (const item of pool) {
-          const front = String(item.questionText ?? item.question ?? item.word ?? '').toLowerCase();
-          const back = String(item.answerText ?? item.answer ?? '').toLowerCase();
-          const comments = (item.comments || item.commentCells || []).join(' ').toLowerCase();
+          const front = normalizeSearchText(item.questionText ?? item.question ?? item.word ?? '');
+          const back = normalizeSearchText(item.answerText ?? item.answer ?? '');
+          const comments = normalizeSearchText((item.comments || item.commentCells || []).join(' '));
           if (front.includes(q) || back.includes(q) || comments.includes(q)) {
             matches.push({
               sheetName: sheetNameForItem(item),
@@ -5360,7 +5373,10 @@
         const selectedCount = selectedNames.length;
         const totalCount = state.sheetNames.length;
         bookPanel.classList.toggle('is-editing', state.bookEditMode);
-        bookTitle.textContent = state.bookEditMode ? '本棚の整理' : '本棚';
+        const shelfName = spreadsheetInfoCache?.title;
+        bookTitle.textContent = state.bookEditMode
+          ? '本棚の整理'
+          : `本棚${shelfName ? `：${shelfName}` : ''}`;
         if (bookCountBadge) {
           if (state.bookEditMode) {
             bookCountBadge.textContent = totalCount > 0 ? `${totalCount}冊` : '';
@@ -5396,11 +5412,12 @@
         bookList.replaceChildren();
         bookList.classList.toggle('edit-mode', state.bookEditMode);
         if (bookSearchClear) bookSearchClear.hidden = !bookSearchQuery;
-        if (!state.bookEditMode && state.sheetNames.length) {
+        if (!state.bookEditMode && (state.sheetNames.length || state.otherShelves.length)) {
           const isSearching = Boolean(bookSearchQuery.trim());
           const visibleNodes = filterBookTreeNodes(state.bookTreeLayout.children || [], bookSearchQuery);
           const cardMatches = isSearching ? searchShelfCards(bookSearchQuery) : [];
-          if (isSearching && visibleNodes.length === 0 && !cardMatches.length) {
+          const remoteShelves = filterOtherShelves(bookSearchQuery);
+          if (isSearching && visibleNodes.length === 0 && !cardMatches.length && !remoteShelves.length) {
             const empty = document.createElement('div');
             empty.className = 'book-search-empty';
             const msg = document.createElement('span');
@@ -5419,18 +5436,21 @@
             return;
           }
           const fragment = document.createDocumentFragment();
-          renderBookshelf(visibleNodes, new Set(selectedNames), fragment, 0, isSearching);
+          const orderedShelves = orderedShelfEntries(remoteShelves);
+          const shelfLabel = spreadsheetInfoCache?.title || 'この棚';
+          orderedShelves.forEach((entry) => {
+            if (entry.current) {
+              if (visibleNodes.length || !isSearching) {
+                renderBookshelf(visibleNodes, new Set(selectedNames), fragment, 0, isSearching, shelfLabel);
+              }
+            } else {
+              appendShelfSection(fragment, entry);
+            }
+          });
           if (isSearching && cardMatches.length) {
             fragment.appendChild(createCardSearchSection(cardMatches));
           }
-          if (!isSearching) {
-            const addShelfBtn = document.createElement('button');
-            addShelfBtn.type = 'button';
-            addShelfBtn.className = 'shelf-add-row';
-            addShelfBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v6"/><path d="M9 14h6"/></svg><span>棚を追加</span>';
-            addShelfBtn.addEventListener('click', addFolderToBookTree);
-            fragment.appendChild(addShelfBtn);
-          }
+          if (!isSearching) appendShelfAddSection(fragment);
           bookList.appendChild(fragment);
           return;
         }
@@ -5474,15 +5494,124 @@
         if (state.bookEditMode) {
           const hint = document.createElement('p');
           hint.className = 'book-edit-hint';
-          hint.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span>左のハンドルをドラッグして並べ替え。棚の中央に重ねると中に入ります。</span>';
+          hint.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span>左のハンドルをドラッグして並べ替え。棚・本どちらも入れ替えられます。</span>';
           bookList.appendChild(hint);
-          const rootDrop = document.createElement('div');
-          rootDrop.className = 'book-root-drop';
-          rootDrop.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span>ここにドロップで最上階（棚の外）へ移動</span>';
-          bookList.appendChild(rootDrop);
         }
 
-        renderBookNode(state.bookTreeLayout.children || []);
+        if (state.bookEditMode) {
+          renderShelfEditList();
+        } else {
+          renderBookNode(state.bookTreeLayout.children || []);
+        }
+      }
+
+      function renderShelfEditList() {
+        const entries = orderedShelfEntries(state.otherShelves);
+        entries.forEach((entry) => {
+          bookList.appendChild(createShelfEditRow(entry));
+          if (entry.current) renderBookNode(state.bookTreeLayout.children || [], 1);
+        });
+      }
+
+      function createShelfEditRow(entry) {
+        const row = document.createElement('div');
+        row.className = 'book-item book-row shelf-item';
+        row.dataset.shelfId = entry.id;
+        row.dataset.depth = '0';
+        const swatch = document.createElement('span');
+        swatch.className = 'book-swatch shelf-swatch';
+        swatch.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>';
+        const labelCol = document.createElement('span');
+        labelCol.className = 'book-label-col';
+        const label = document.createElement('span');
+        label.className = 'book-name';
+        label.textContent = entry.title || '棚';
+        const meta = document.createElement('span');
+        meta.className = 'book-row-meta';
+        const n = (entry.sheets || []).length;
+        meta.textContent = entry.current ? `使用中・${n}冊` : `${n}冊`;
+        labelCol.append(label, meta);
+        row.append(swatch, labelCol);
+        if (entry.current) row.classList.add('active');
+        attachShelfDrag(row, entry);
+        return row;
+      }
+
+      let shelfRowDrag = null;
+
+      function attachShelfDrag(row, entry) {
+        row.classList.add('editing');
+        const handle = document.createElement('span');
+        handle.className = 'book-handle';
+        handle.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>';
+        handle.setAttribute('aria-hidden', 'true');
+        handle.addEventListener('click', (event) => event.stopPropagation());
+        handle.addEventListener('pointerdown', (event) => beginShelfRowDrag(row, entry, event));
+        row.prepend(handle);
+      }
+
+      function beginShelfRowDrag(row, entry, event) {
+        if (!state.bookEditMode || shelfRowDrag || bookRowDrag) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const handle = event.currentTarget;
+        shelfRowDrag = { pointerId: event.pointerId, shelfId: entry.id, target: null };
+        try { handle.setPointerCapture(event.pointerId); } catch (_) {}
+        row.classList.add('dragging');
+        const move = (ev) => onShelfRowDragMove(row, ev);
+        const finish = () => { cleanup(); finishShelfRowDrag(row); };
+        const abort = () => { cleanup(); finishShelfRowDrag(row, true); };
+        function cleanup() {
+          handle.removeEventListener('pointermove', move);
+          handle.removeEventListener('pointerup', finish);
+          handle.removeEventListener('pointercancel', abort);
+        }
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', finish);
+        handle.addEventListener('pointercancel', abort);
+      }
+
+      function shelfDropInfo(x, y) {
+        const rows = [...bookList.querySelectorAll('.shelf-item[data-shelf-id]')]
+          .filter((r) => r.dataset.shelfId !== shelfRowDrag.shelfId);
+        for (const r of rows) {
+          const rect = r.getBoundingClientRect();
+          if (y < rect.top || y > rect.bottom) continue;
+          return { id: r.dataset.shelfId, position: y < rect.top + rect.height / 2 ? 'before' : 'after', el: r };
+        }
+        const last = rows[rows.length - 1];
+        if (last && y > last.getBoundingClientRect().bottom) {
+          return { id: last.dataset.shelfId, position: 'after', el: last };
+        }
+        const first = rows[0];
+        if (first && y < first.getBoundingClientRect().top) {
+          return { id: first.dataset.shelfId, position: 'before', el: first };
+        }
+        return null;
+      }
+
+      function onShelfRowDragMove(row, event) {
+        if (!shelfRowDrag || event.pointerId !== shelfRowDrag.pointerId) return;
+        const info = shelfDropInfo(event.clientX, event.clientY);
+        shelfRowDrag.target = info;
+        updateBookDropIndicators(info);
+        autoScrollBookPanel(event.clientY);
+      }
+
+      function finishShelfRowDrag(row, cancelled = false) {
+        const drag = shelfRowDrag;
+        shelfRowDrag = null;
+        row.classList.remove('dragging');
+        updateBookDropIndicators(null);
+        if (!drag || cancelled || !drag.target) return;
+        const ids = [...bookList.querySelectorAll('.shelf-item[data-shelf-id]')]
+          .map((r) => r.dataset.shelfId)
+          .filter((id) => id !== drag.shelfId);
+        const at = ids.indexOf(drag.target.id);
+        if (at < 0) return;
+        ids.splice(drag.target.position === 'before' ? at : at + 1, 0, drag.shelfId);
+        saveShelfOrder(ids.filter((id) => id !== '__current__'));
+        renderBooks();
       }
 
       function openBooks(instant = false) {
@@ -5506,6 +5635,10 @@
 
       function showTitleScreen() {
         stopSpeech();
+        if (state.bookEditMode) {
+          state.bookEditMode = false;
+          renderBooks();
+        }
         drawer.classList.remove('visible');
         commentsPanel.classList.remove('visible');
         masteryPanel.classList.remove('visible');
@@ -5659,8 +5792,6 @@
           ui.up.title = promotion.target
             ? `UP：${promotion.count}/${promotion.target}` : 'Aランク';
           const againButton = ui.again;
-          againButton.hidden = state.boostMode === 'auto';
-          againButton.style.display = state.boostMode === 'auto' ? 'none' : '';
           const isReserved = state.againPressedItemIds.has(item.id);
           const isMasteredBlocked = isMastered && rankFilterIsAll();
           againButton.disabled = isReserved || isMasteredBlocked;
@@ -5792,7 +5923,11 @@
         });
 
         const keep = new Set(desired);
-        [...feed.children].forEach((node) => { if (!keep.has(node)) node.remove(); });
+        [...feed.children].forEach((node) => {
+          if (keep.has(node)) return;
+          node.querySelectorAll('img').forEach((img) => img.removeAttribute('src'));
+          node.remove();
+        });
         desired.forEach((node, index) => {
           if (feed.children[index] !== node) feed.insertBefore(node, feed.children[index] || null);
         });
@@ -5988,6 +6123,9 @@
         if (!(await appConfirm({ title: '背景を削除', message: 'この背景を削除しますか？', confirmText: '削除', danger: true }))) return;
         state.backgroundUrls = state.backgroundUrls.filter((candidate) => candidate !== url);
         state.backgroundOrder = state.backgroundOrder.filter((candidate) => candidate !== url);
+        if (state.globalBackgrounds.includes(url)) {
+          setGlobalBackgrounds(state.globalBackgrounds.filter((candidate) => candidate !== url));
+        }
         state.sourceItems.forEach((item) => {
           if (item.backgroundUrl === url) item.backgroundUrl = '';
         });
@@ -6423,7 +6561,6 @@
       }
 
       function scheduleRepeats() {
-        if (state.boostMode !== 'manual') return;
         const item = activeItem();
         if (!item) return;
         if (normalizeRank(sourceItemFor(item)?.rank ?? item.rank) <= 1 && rankFilterIsAll()) {
@@ -6467,7 +6604,16 @@
       }
 
       function syncPlaybackSettings() {
-        document.getElementById('boostMode').value = state.boostMode;
+        const speechRow = document.getElementById('speechRow');
+        const speechRateRow = document.getElementById('speechRateRow');
+        const autoScrollRow = document.getElementById('autoScrollRow');
+        const autoScrollIntervalRow = document.getElementById('autoScrollIntervalRow');
+        if (speechRow) speechRow.hidden = !state.featureSpeech;
+        if (speechRateRow) speechRateRow.hidden = !state.featureSpeech;
+        if (autoScrollRow) autoScrollRow.hidden = !state.featureAutoScroll;
+        if (autoScrollIntervalRow) autoScrollIntervalRow.hidden = !state.featureAutoScroll;
+        toggleFeatureSpeech?.setAttribute('aria-checked', String(state.featureSpeech));
+        toggleFeatureAutoScroll?.setAttribute('aria-checked', String(state.featureAutoScroll));
         toggleSpeech.setAttribute('aria-checked', String(state.speechEnabled));
         toggleAutoScroll.setAttribute('aria-checked', String(state.auto));
         autoScrollInterval.value = String(state.autoScrollInterval);
@@ -6977,13 +7123,17 @@
         const key = `${sheetNameForItem(source)}:${source.row}`;
         if (state.initializedStudyDates.has(key)) return;
         state.initializedStudyDates.add(key);
-        google.script.run
-          .withSuccessHandler((result) => { if (!result?.ok) state.initializedStudyDates.delete(key); })
-          .withFailureHandler(() => {
-            state.initializedStudyDates.delete(key);
-            showToast('初回学習日を保存できませんでした');
-          })
-          .updateStudySkip(source.row, sheetNameForItem(source));
+        const send = (attempt) => {
+          google.script.run
+            .withSuccessHandler((result) => { if (!result?.ok) state.initializedStudyDates.delete(key); })
+            .withFailureHandler(() => {
+              if (attempt === 1) { window.setTimeout(() => send(2), 1500); return; }
+              state.initializedStudyDates.delete(key);
+              showToast('初回学習日を保存できませんでした');
+            })
+            .updateStudySkip(source.row, sheetNameForItem(source));
+        };
+        send(1);
       }
 
       function scheduleAuto() {
@@ -7263,6 +7413,135 @@
         });
       });
 
+      titleBgManageBtn?.addEventListener('click', () => {
+        if (bgAddStatus) bgAddStatus.textContent = '';
+        bgManageDialog?.showModal();
+        initCloudSync();
+        loadBgFolderCandidates();
+      });
+
+      function loadBgFolderCandidates() {
+        if (!bgFolderSection || !bgFolderList) return;
+        if (!cloudApiReady() || typeof google.script.run.listBackgroundImages !== 'function') {
+          bgFolderSection.hidden = true;
+          return;
+        }
+        google.script.run
+          .withSuccessHandler((res) => renderBgFolderCandidates(res && res.files))
+          .withFailureHandler(() => { bgFolderSection.hidden = true; })
+          .listBackgroundImages();
+      }
+
+      function renderBgFolderCandidates(files) {
+        if (!bgFolderSection || !bgFolderList) return;
+        const candidates = (files || []).filter((f) => f && f.url && !state.globalBackgrounds.includes(f.url));
+        bgFolderList.replaceChildren();
+        candidates.forEach((f) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'title-bg-item';
+          item.style.cursor = 'pointer';
+          item.title = f.name || '';
+          const img = document.createElement('img');
+          img.alt = f.name || '背景候補';
+          img.loading = 'lazy';
+          img.referrerPolicy = 'no-referrer';
+          img.src = f.url;
+          item.appendChild(img);
+          item.addEventListener('click', () => {
+            setGlobalBackgrounds([...state.globalBackgrounds, f.url]);
+            item.remove();
+            if (!bgFolderList.children.length) bgFolderSection.hidden = true;
+          });
+          bgFolderList.appendChild(item);
+        });
+        bgFolderSection.hidden = !candidates.length;
+      }
+      bgManageClose?.addEventListener('click', () => bgManageDialog?.close());
+      titleBgAddBtn?.addEventListener('click', () => {
+        if (!bgAddFileInput) return;
+        bgAddFileInput.value = '';
+        bgAddFileInput.click();
+      });
+      bgAddFileInput?.addEventListener('change', async () => {
+        const files = Array.from(bgAddFileInput.files || []);
+        bgAddFileInput.value = '';
+        if (!files.length) return;
+        const added = [];
+        let failed = 0;
+        for (let i = 0; i < files.length; i += 1) {
+          const file = files[i];
+          if (bgAddStatus) bgAddStatus.textContent = `画像を処理中…（${i + 1}/${files.length}）`;
+          try {
+            const { mime, dataUrl } = await compressImageFile(file);
+            if (window.google?.script?.run && typeof google.script.run.uploadStudyCardImage === 'function') {
+              if (bgAddStatus) bgAddStatus.textContent = `Google Drive へアップロード中…（${i + 1}/${files.length}）`;
+              const uploaded = await new Promise((resolve, reject) => {
+                google.script.run
+                  .withSuccessHandler(resolve)
+                  .withFailureHandler((err) => reject(err || new Error('アップロードに失敗しました')))
+                  .uploadStudyCardImage(mime, dataUrl, 'background');
+              });
+              if (uploaded?.url) added.push(uploaded.url);
+              else failed += 1;
+            } else {
+              added.push(dataUrl);
+            }
+          } catch (err) {
+            failed += 1;
+          }
+        }
+        if (added.length) setGlobalBackgrounds([...state.globalBackgrounds, ...added]);
+        if (bgAddStatus) {
+          bgAddStatus.textContent = failed
+            ? `${added.length}件追加${failed ? `・${failed}件失敗` : ''}`
+            : `${added.length}件追加しました`;
+        }
+      });
+
+      bgMigrateBtn?.addEventListener('click', async () => {
+        if (!window.google?.script?.run) return;
+        const urls = [...state.globalBackgrounds];
+        const total = urls.filter((u) => !isDriveHostedBgUrl(u)).length;
+        if (!total) return;
+        bgMigrateBtn.disabled = true;
+        let migrated = 0;
+        let failed = 0;
+        let done = 0;
+        for (let i = 0; i < urls.length; i += 1) {
+          const u = urls[i];
+          if (isDriveHostedBgUrl(u)) continue;
+          done += 1;
+          if (bgAddStatus) bgAddStatus.textContent = `Driveへ取り込み中…（${done}/${total}）`;
+          try {
+            if (/^data:image\//i.test(u)) {
+              const mime = (u.match(/^data:([^;,]+)/i)?.[1]) || 'image/jpeg';
+              const res = await new Promise((resolve, reject) => {
+                google.script.run.withSuccessHandler(resolve)
+                  .withFailureHandler((err) => reject(err))
+                  .uploadStudyCardImage(mime, u, 'background');
+              });
+              if (res?.url) { urls[i] = res.url; migrated += 1; } else failed += 1;
+            } else {
+              const res = await new Promise((resolve, reject) => {
+                google.script.run.withSuccessHandler(resolve)
+                  .withFailureHandler((err) => reject(err))
+                  .importImageFromUrl(u, 'background');
+              });
+              if (res?.url) { urls[i] = res.url; migrated += 1; } else failed += 1;
+            }
+          } catch (err) {
+            failed += 1;
+          }
+        }
+        if (migrated) setGlobalBackgrounds(urls);
+        bgMigrateBtn.disabled = false;
+        bgMigrateBtn.hidden = !state.globalBackgrounds.some((u) => !isDriveHostedBgUrl(u));
+        if (bgAddStatus) {
+          bgAddStatus.textContent = `取り込み完了：${migrated}件をDriveに保存${failed ? `・${failed}件失敗（URLのまま）` : ''}`;
+        }
+      });
+
       function openCardEditorForSource(source, options = {}) {
         if (!source) {
           showToast('カードがありません');
@@ -7279,8 +7558,6 @@
           : '表示中のカードだけに反映されます';
         cardEditorSave.textContent = '保存';
         cardTargetBookField.hidden = true;
-        cardCommentsEnabled.checked = comments.some(Boolean);
-        cardCommentGroup.hidden = !cardCommentsEnabled.checked;
         cardEditContext = { source, question, answer, reversed, comments, fromTable, tableRaw: options.tableRaw || null };
         cardCommentFields.forEach((field, index) => { field.value = comments[index]; });
         cardFrontText.value = reversed ? answer : question;
@@ -7298,10 +7575,8 @@
       function openAddCardDialog(targetSheet = '') {
         if (!state.sheetNames.length || !state.startupReady) return;
         cardEditorForm.reset();
-        cardCommentsEnabled.checked = false;
-        cardCommentGroup.hidden = true;
         cardEditorTitle.textContent = 'カードを追加';
-        cardEditorDescription.textContent = '表・裏を入力してください。コメントは必要なときにオンにできます';
+        cardEditorDescription.textContent = '表・裏を入力してください。コメントは任意です';
         cardEditorSave.textContent = '追加';
         cardTargetBookField.hidden = false;
         cardTargetBook.replaceChildren();
@@ -7325,13 +7600,89 @@
         cardFrontText.focus();
       }
       addCardFromBooks.addEventListener('click', () => openAddCardDialog());
+      addCardFromSettings?.addEventListener('click', () => openAddCardDialog());
 
       let bookCardMenuSheet = '';
+      function openShelfBook(shelf, sheetName, action = '') {
+        if (!window.AndroidBridge || !window.google?.script?.run || typeof google.script.run.switchSpreadsheet !== 'function') return;
+        const beginSwitch = async () => {
+          if (shelf.hasConfig === false) {
+            const ok = await appConfirm({
+              title: 'スプレッドシートに接続',
+              message: `「${shelf.title}」はアプリ用のデータではない可能性があります。接続するとA列・B列をカードとして読み込み、設定用シートを追加します。接続しますか？`,
+              confirmText: '接続する',
+            });
+            if (!ok) return;
+          }
+          state.pendingOpenSheet = sheetName;
+          state.pendingShelfAction = action;
+          closeAllPanels();
+          empty.querySelector('p').textContent = sheetName
+            ? `「${sheetName}」を読み込み中…`
+            : `「${shelf.title || '棚'}」を読み込み中…`;
+          if (emptyActions) emptyActions.hidden = true;
+          empty.classList.add('visible');
+          google.script.run
+            .withSuccessHandler(() => {
+              refreshSpreadsheetMeta();
+              initCloudSync();
+              loadBooks();
+            })
+            .withFailureHandler((err) => {
+              state.pendingOpenSheet = '';
+              state.pendingShelfAction = '';
+              empty.classList.remove('visible');
+              showToast(describeNetworkError(err, '棚を切り替えできませんでした'));
+              if (!bookPanel.classList.contains('visible')) openBooks(true);
+            })
+            .switchSpreadsheet(shelf.id);
+        };
+        beginSwitch();
+      }
+
+      async function promptCreateShelf() {
+        if (!window.AndroidBridge || !window.google?.script?.run || typeof google.script.run.createAndSwitchSpreadsheet !== 'function') {
+          showToast('Androidアプリ版で棚を作成できます');
+          return;
+        }
+        const raw = await appPrompt({
+          title: '新しい棚を追加',
+          message: 'study_shortsフォルダに新しいスプレッドシート（棚）を作成します。',
+          placeholder: '例：英語',
+          confirmText: '作成',
+          validate: (val) => val ? '' : '棚の名前を入力してください',
+        });
+        if (!raw) return;
+        const title = raw.trim().slice(0, 100);
+        if (!title) return;
+        state.pendingShelfAction = 'addBook';
+        closeAllPanels();
+        empty.querySelector('p').textContent = `「${title}」を作成しています…`;
+        if (emptyActions) emptyActions.hidden = true;
+        empty.classList.add('visible');
+        google.script.run
+          .withSuccessHandler(() => {
+            showToast(`棚「${title}」を作成しました`);
+            initCloudSync();
+            loadBooks();
+          })
+          .withFailureHandler((err) => {
+            state.pendingShelfAction = '';
+            empty.classList.remove('visible');
+            showToast(describeNetworkError(err, '棚を作成できませんでした'));
+            if (!bookPanel.classList.contains('visible')) openBooks(true);
+          })
+          .createAndSwitchSpreadsheet(title);
+      }
+
       function openBookCardMenu(sheetName, displayName) {
         if (!bookCardMenu) return;
         bookCardMenuSheet = sheetName;
         if (bookCardMenuTitle) bookCardMenuTitle.textContent = displayName || sheetName;
-        if (bookCardMenuDelete) bookCardMenuDelete.disabled = state.sheetNames.length <= 1;
+        if (bookCardMenuDelete) {
+          const label = bookCardMenuDelete.querySelector('span');
+          if (label) label.textContent = state.sheetNames.length <= 1 ? 'この棚を削除' : 'この本を削除';
+        }
         bookCardMenu.showModal();
       }
       bookCardMenuAddCard?.addEventListener('click', () => {
@@ -7380,14 +7731,13 @@
         const context = cardEditContext;
         const question = (context.reversed ? cardBackText.value : cardFrontText.value).trim();
         const answer = (context.reversed ? cardFrontText.value : cardBackText.value).trim();
-        const comments = context.mode === 'add' && !cardCommentsEnabled.checked
-          ? ['', '', ''] : cardCommentFields.map((field) => field.value.trim());
+        const comments = cardCommentFields.map((field) => field.value.trim());
         if (!question) {
           cardEditorStatus.textContent = '表のテキストを入力してください';
           return;
         }
         const setSaving = (saving) => {
-          [cardFrontText, cardBackText, ...cardCommentFields, cardCommentsEnabled, cardTargetBook, cardEditorSave, cardEditorCancel].forEach((node) => { node.disabled = saving; });
+          [cardFrontText, cardBackText, ...cardCommentFields, cardTargetBook, cardEditorSave, cardEditorCancel].forEach((node) => { node.disabled = saving; });
           cardEditorSave.textContent = saving ? '保存中…' : context.mode === 'add' ? '追加' : '保存';
         };
         if (context.mode === 'add') {
@@ -7518,29 +7868,99 @@
           AndroidBridge.setReminder(state.reminderTime);
         }
       });
-      document.getElementById('boostMode').addEventListener('change', (event) => {
-        stopMotionWork();
-        state.boostMode = event.target.value;
-        saveUiPreferences();
-        const current = activeItem();
-        const filterMastered = (c) => !rankFilterIsAll() || normalizeRank(sourceItemFor(c)?.rank ?? c.rank) > 1;
-        const history = state.items.slice(0, state.index).filter(filterMastered);
-        const upcoming = state.items.slice(state.index + 1).filter((item) => !item.isRepeatCopy && filterMastered(item));
-        const boostCurrent = current && filterMastered(current) ? current : null;
-        state.againPressedItemIds.clear();
-        if (state.boostMode === 'auto') {
-          const autoDeck = boostCurrent
-            ? automaticBoostDeck(upcoming, boostCurrent)
-            : [...(current ? [current] : []), ...automaticBoostDeck(upcoming, null)];
-          state.items = [...history, ...autoDeck];
-        } else {
-          state.items = [...history, ...(current ? [current] : []), ...upcoming];
-        }
-        state.index = history.length;
-        state.targetIndex = state.index;
-        commitSlideWindow();
+      titleSettingsBtn?.addEventListener('click', () => {
         syncPlaybackSettings();
-        scheduleAuto();
+        titleSettingsDialog?.showModal();
+      });
+      titleSettingsClose?.addEventListener('click', () => titleSettingsDialog?.close());
+
+      // ---- Interactive tutorial: coach-mark steps advance when the user
+      // actually performs the action on the live cards. Always skippable.
+      const TUTORIAL_SEEN_KEY = 'study-shorts-tutorial-v1';
+      const tutorialLiveSteps = [
+        {
+          text: 'まずは基本操作から。カードをタップして、答えを表示してみましょう',
+          done: () => state.revealedIds.size > 0,
+        },
+        {
+          text: '知っていたら「UP」、あやしかったら「DOWN」で評価。ランクが上がるほど出題が減ります',
+          done: () => Boolean(state.lastRankChangeItemId),
+        },
+        {
+          text: '上にスワイプで次のカードへ進めます。下にスワイプで前のカードに戻れます',
+          done: () => state.index !== state.tutorialBaseIndex,
+        },
+        {
+          text: 'これで基本はOK。本棚では本を複数選んでまとめて学習もできます。さあ始めましょう！',
+          done: null,
+        },
+      ];
+      function tutorialSeen() {
+        try { return Boolean(localStorage.getItem(TUTORIAL_SEEN_KEY)); } catch (_) { return true; }
+      }
+      function markTutorialSeen() {
+        try { localStorage.setItem(TUTORIAL_SEEN_KEY, '1'); } catch (_) {}
+      }
+      function stopTutorial() {
+        window.clearInterval(state.tutorialTimer);
+        state.tutorialTimer = 0;
+        state.tutorialStep = -1;
+        if (tutorialLive) tutorialLive.hidden = true;
+      }
+      function advanceTutorial() {
+        state.tutorialStep += 1;
+        const step = tutorialLiveSteps[state.tutorialStep];
+        if (!step) { markTutorialSeen(); stopTutorial(); return; }
+        if (state.tutorialStep === 2) state.tutorialBaseIndex = state.index;
+        if (tutorialLiveText) tutorialLiveText.textContent = step.text;
+        if (tutorialLiveNext) {
+          tutorialLiveNext.hidden = Boolean(step.done);
+          tutorialLiveNext.textContent = state.tutorialStep === tutorialLiveSteps.length - 1 ? 'はじめる' : '次へ';
+        }
+      }
+      function startTutorial() {
+        if (!tutorialLive || state.tutorialStep >= 0) return;
+        state.tutorialStep = -1;
+        state.tutorialBaseIndex = state.index;
+        tutorialLive.hidden = false;
+        advanceTutorial();
+        state.tutorialTimer = window.setInterval(() => {
+          const step = tutorialLiveSteps[state.tutorialStep];
+          if (step?.done && step.done()) advanceTutorial();
+        }, 350);
+      }
+      function maybeStartTutorial() {
+        if (state.tutorialChecked) return;
+        state.tutorialChecked = true;
+        if (state.items.length === 0 || tutorialSeen()) return;
+        window.setTimeout(startTutorial, 600);
+      }
+      tutorialLiveSkip?.addEventListener('click', () => { markTutorialSeen(); stopTutorial(); });
+      tutorialLiveNext?.addEventListener('click', advanceTutorial);
+      tutorialClose?.addEventListener('click', () => { markTutorialSeen(); tutorialDialog?.close(); });
+      titleTutorialBtn?.addEventListener('click', () => {
+        titleSettingsDialog?.close();
+        tutorialDialog?.showModal();
+      });
+      tutorialFromSettings?.addEventListener('click', () => tutorialDialog?.showModal());
+      toggleFeatureSpeech?.addEventListener('click', () => {
+        state.featureSpeech = !state.featureSpeech;
+        if (!state.featureSpeech && state.speechEnabled) {
+          state.speechEnabled = false;
+          stopSpeech();
+        }
+        saveUiPreferences();
+        syncPlaybackSettings();
+      });
+      toggleFeatureAutoScroll?.addEventListener('click', () => {
+        state.featureAutoScroll = !state.featureAutoScroll;
+        if (!state.featureAutoScroll && state.auto) {
+          state.auto = false;
+          state.autoCardId = '';
+          window.clearTimeout(state.autoTimer);
+        }
+        saveUiPreferences();
+        syncPlaybackSettings();
       });
       toggleLeftHandMode.addEventListener('click', () => {
         state.leftHandMode = !state.leftHandMode;
@@ -7666,11 +8086,9 @@
             state.bookTreeLayout = normalizeBookTreeLayout({
               version: 1,
               children: [
-                { id: 'folder-demo', type: 'folder', name: '英語', children: [
-                  { id: 'sheet-Demo/Basic', type: 'sheet', name: 'Demo/Basic', sheetName: 'Demo/Basic', children: [] },
-                  { id: 'sheet-Demo/TOEIC', type: 'sheet', name: 'Demo/TOEIC', sheetName: 'Demo/TOEIC', children: [] },
-                  { id: 'sheet-Demo/英検1級', type: 'sheet', name: 'Demo/英検1級', sheetName: 'Demo/英検1級', children: [] },
-                ]},
+                { id: 'sheet-Demo/Basic', type: 'sheet', name: 'Demo/Basic', sheetName: 'Demo/Basic', children: [] },
+                { id: 'sheet-Demo/TOEIC', type: 'sheet', name: 'Demo/TOEIC', sheetName: 'Demo/TOEIC', children: [] },
+                { id: 'sheet-Demo/英検1級', type: 'sheet', name: 'Demo/英検1級', sheetName: 'Demo/英検1級', children: [] },
                 { id: 'sheet-Demo/数学公式', type: 'sheet', name: 'Demo/数学公式', sheetName: 'Demo/数学公式', children: [] },
               ],
             });
@@ -7713,10 +8131,36 @@
       }
 
       emptyRetryBtn?.addEventListener('click', () => {
+        if (state.startupFailed) {
+          empty.querySelector('p').textContent = '読み込み中…';
+          if (emptyActions) emptyActions.hidden = true;
+          loadBooks();
+          return;
+        }
         const targets = activeSheetNames();
         loadItems(targets.length ? targets : state.currentSheet);
       });
       emptySheetBtn?.addEventListener('click', () => openSpreadsheetDialog());
+
+      function loadShelfBooks() {
+        state.otherShelves = [];
+        if (!window.AndroidBridge || !window.google?.script?.run || typeof google.script.run.listShelfBooks !== 'function') {
+          if (bookPanel.classList.contains('visible')) renderBooks();
+          return;
+        }
+        google.script.run
+          .withSuccessHandler((res) => {
+            const currentId = String(res?.currentId || '');
+            state.otherShelves = (Array.isArray(res?.shelves) ? res.shelves : [])
+              .filter((s) => s && s.id && s.id !== currentId);
+            if (bookPanel.classList.contains('visible')) renderBooks();
+          })
+          .withFailureHandler(() => {
+            state.otherShelves = [];
+            if (bookPanel.classList.contains('visible')) renderBooks();
+          })
+          .listShelfBooks();
+      }
 
       function loadBooks() {
         if (!window.google || !google.script || !google.script.run) {
@@ -7728,6 +8172,7 @@
         state.startupFailed = false;
         state.startupError = '';
         if (bookPanel.classList.contains('visible')) renderBooks();
+        loadShelfBooks();
         google.script.run
           .withSuccessHandler((startup) => {
             state.sheetNames = startup?.names || [];
@@ -7739,6 +8184,22 @@
             state.bookTreeLayout = normalizeBookTreeLayout(startup?.layout);
             if (bookPanel.classList.contains('visible')) renderBooks();
             refreshSpreadsheetMeta();
+            if (state.pendingOpenSheet) {
+              const target = state.pendingOpenSheet;
+              state.pendingOpenSheet = '';
+              if (state.sheetNames.includes(target)) {
+                selectBook(target);
+              } else {
+                showToast(`本「${target}」が見つかりませんでした`);
+              }
+            }
+            const pendingShelfAction = state.pendingShelfAction;
+            state.pendingShelfAction = '';
+            if (pendingShelfAction === 'bookshelf' || pendingShelfAction === 'addBook') {
+              empty.classList.remove('visible');
+              if (!bookPanel.classList.contains('visible')) openBooks(true);
+              if (pendingShelfAction === 'addBook') addBookToShelf();
+            }
             // Warm the first book in the background without building Shorts or
             // downloading card images while the user is on the title/Books.
             prefetchInitialBook(state.currentSheet);
@@ -7747,6 +8208,14 @@
             state.startupReady = true;
             state.startupFailed = true;
             state.startupError = describeNetworkError(err, '本棚の読み込みに失敗しました。通信環境を確認してください。');
+            if (empty.classList.contains('visible') && !bookPanel.classList.contains('visible')) {
+              empty.querySelector('p').textContent = state.startupError;
+              if (emptyActions) emptyActions.hidden = false;
+              if (emptySheetBtn) emptySheetBtn.hidden = !window.AndroidBridge;
+            } else {
+              state.pendingOpenSheet = '';
+              state.pendingShelfAction = '';
+            }
             if (bookPanel.classList.contains('visible')) renderBooks();
             refreshSpreadsheetMeta();
           })
@@ -7756,6 +8225,20 @@
       window.addEventListener('online', () => {
         showToast('オンラインに復帰しました');
         if (state.startupFailed) loadBooks();
+      });
+
+      function reloadAll() {
+        showToast('スプレッドシートを再読み込み中…');
+        loadBooks();
+        initCloudSync();
+        const studying = titleScreen.classList.contains('hidden') && !bookPanel.classList.contains('visible');
+        if (studying && state.sheetNames.length) {
+          loadItems(activeSheetNames());
+        }
+      }
+
+      [bookReloadBtn, titleReloadBtn].forEach((btn) => {
+        btn?.addEventListener('click', reloadAll);
       });
 
       function rankMood(rank) {
@@ -7847,14 +8330,15 @@
         return { prefix: '', main: raw };
       }
 
-      function createBookCoverNode(node, selected) {
+      function createBookCoverNode(node, selected, remoteShelf = null) {
+        const isRemote = Boolean(remoteShelf);
         const book = document.createElement('button');
         book.type = 'button';
         book.className = 'book-cover';
         book.dataset.tone = String(bookToneIndex(node.sheetName));
-        const isSelected = selected.has(node.sheetName);
+        const isSelected = !isRemote && selected.has(node.sheetName);
         book.classList.toggle('active', isSelected);
-        book.setAttribute('aria-label', `${node.name}で学習`);
+        book.setAttribute('aria-label', isRemote ? `${remoteShelf.title}の${node.name}を開く` : `${node.name}で学習`);
 
         const { prefix, main } = splitBookName(node.name);
         const head = document.createElement('div');
@@ -7876,62 +8360,75 @@
 
         const foot = document.createElement('div');
         foot.className = 'book-cover-foot';
-        const count = document.createElement('span');
-        count.className = 'book-count';
-        const cardCount = cardCountForSheet(node.sheetName);
-        count.textContent = cardCount > 0 ? `${cardCount}枚` : '';
-        const select = bookCheckNode(isSelected);
-        select.classList.add('book-check');
-        select.setAttribute('role', 'checkbox');
-        select.setAttribute('tabindex', '0');
-        select.setAttribute('aria-label', `${node.name}を選択`);
-        select.setAttribute('aria-checked', String(isSelected));
-        select.addEventListener('click', (event) => { event.stopPropagation(); toggleSheetSelection(node.sheetName); });
-        select.addEventListener('keydown', (event) => {
-          if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); toggleSheetSelection(node.sheetName); }
-        });
-        foot.append(count, select);
+        if (isRemote) {
+          const tag = document.createElement('span');
+          tag.className = 'book-remote-tag';
+          tag.textContent = '棚を切替';
+          foot.appendChild(tag);
+        } else {
+          const count = document.createElement('span');
+          count.className = 'book-count';
+          const cardCount = cardCountForSheet(node.sheetName);
+          count.textContent = cardCount > 0 ? `${cardCount}枚` : '';
+          const select = bookCheckNode(isSelected);
+          select.classList.add('book-check');
+          select.setAttribute('role', 'checkbox');
+          select.setAttribute('tabindex', '0');
+          select.setAttribute('aria-label', `${node.name}を選択`);
+          select.setAttribute('aria-checked', String(isSelected));
+          select.addEventListener('click', (event) => { event.stopPropagation(); toggleSheetSelection(node.sheetName); });
+          select.addEventListener('keydown', (event) => {
+            if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); toggleSheetSelection(node.sheetName); }
+          });
+          foot.append(count, select);
+        }
 
-        const more = document.createElement('span');
-        more.className = 'book-more';
-        more.setAttribute('role', 'button');
-        more.setAttribute('tabindex', '0');
-        more.setAttribute('aria-label', `${node.name}のメニュー`);
-        more.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg>';
-        more.addEventListener('click', (event) => {
-          if (Date.now() < coverDragSuppressUntil) return;
-          event.stopPropagation();
-          openBookCardMenu(node.sheetName, node.name);
-        });
-        more.addEventListener('keydown', (event) => {
-          if (event.key === ' ' || event.key === 'Enter') {
-            event.preventDefault();
+        if (isRemote) {
+          book.append(head, foot);
+        } else {
+          const more = document.createElement('span');
+          more.className = 'book-more';
+          more.setAttribute('role', 'button');
+          more.setAttribute('tabindex', '0');
+          more.setAttribute('aria-label', `${node.name}のメニュー`);
+          more.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg>';
+          more.addEventListener('click', (event) => {
+            if (Date.now() < coverDragSuppressUntil) return;
             event.stopPropagation();
             openBookCardMenu(node.sheetName, node.name);
-          }
-        });
-
-        book.append(more, head, foot);
+          });
+          more.addEventListener('keydown', (event) => {
+            if (event.key === ' ' || event.key === 'Enter') {
+              event.preventDefault();
+              event.stopPropagation();
+              openBookCardMenu(node.sheetName, node.name);
+            }
+          });
+          book.append(more, head, foot);
+        }
         book.dataset.bookId = node.id;
-        const masteryRatio = masteryRatioForSheet(node.sheetName);
-        if (masteryRatio !== null) {
-          const pct = Math.round(masteryRatio * 100);
-          const bar = document.createElement('span');
-          bar.className = 'book-mastery-bar';
-          bar.setAttribute('aria-hidden', 'true');
-          const fill = document.createElement('span');
-          const level = pct >= 80 ? 'is-high' : pct >= 40 ? 'is-mid' : 'is-low';
-          fill.className = `book-mastery-fill ${level}`;
-          fill.style.setProperty('--mastery', `${Math.max(6, pct)}%`);
-          bar.appendChild(fill);
-          book.appendChild(bar);
-          book.setAttribute('aria-label', `${node.name}で学習（習得度 ${pct}%）`);
+        if (!isRemote) {
+          const masteryRatio = masteryRatioForSheet(node.sheetName);
+          if (masteryRatio !== null) {
+            const pct = Math.round(masteryRatio * 100);
+            const bar = document.createElement('span');
+            bar.className = 'book-mastery-bar';
+            bar.setAttribute('aria-hidden', 'true');
+            const fill = document.createElement('span');
+            const level = pct >= 80 ? 'is-high' : pct >= 40 ? 'is-mid' : 'is-low';
+            fill.className = `book-mastery-fill ${level}`;
+            fill.style.setProperty('--mastery', `${Math.max(6, pct)}%`);
+            bar.appendChild(fill);
+            book.appendChild(bar);
+            book.setAttribute('aria-label', `${node.name}で学習（習得度 ${pct}%）`);
+          }
         }
         book.addEventListener('click', () => {
           if (Date.now() < coverDragSuppressUntil) return;
-          selectBook(node.sheetName);
+          if (isRemote) openShelfBook(remoteShelf, node.sheetName);
+          else selectBook(node.sheetName);
         });
-        armCoverReorder(book);
+        if (!isRemote) armCoverReorder(book);
         return book;
       }
 
@@ -8012,9 +8509,6 @@
           if (covers.length) {
             grid.insertBefore(gap, addSlot || null);
             target = { id: covers[covers.length - 1].dataset.bookId, pos: 'after' };
-          } else if (grid.dataset.folderId) {
-            grid.insertBefore(gap, addSlot || null);
-            target = { id: grid.dataset.folderId, pos: 'inside' };
           }
         }
         return target;
@@ -8100,15 +8594,15 @@
         }, { passive: false });
       }
 
-      function createBookAddSlot(targetFolder = null) {
+      function createBookAddSlot() {
         const slot = document.createElement('button');
         slot.type = 'button';
         slot.className = 'book-add-slot';
-        slot.setAttribute('aria-label', targetFolder ? `棚「${targetFolder.name}」に本を追加` : '本を追加');
+        slot.setAttribute('aria-label', '本を追加');
         slot.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>本を追加</span>';
         slot.addEventListener('click', () => {
           if (Date.now() < coverDragSuppressUntil) return;
-          addBookToShelf(targetFolder);
+          addBookToShelf();
         });
         return slot;
       }
@@ -8133,68 +8627,116 @@
         return header;
       }
 
-      function renderBookshelf(nodes, selected = new Set(activeSheetNames()), target = bookList, depth = 0, isSearching = false, parentFolder = null) {
-        const hasFolders = nodes.some((n) => n.type === 'folder');
-        let looseSheets = [];
+      function renderBookshelf(nodes, selected = new Set(activeSheetNames()), target = bookList, depth = 0, isSearching = false, shelfTitle = '') {
+        const section = document.createElement('div');
+        section.className = 'shelf-section';
+        section.dataset.currentShelf = 'true';
+        if (shelfTitle) section.appendChild(createShelfHeader(shelfTitle, nodes, true));
+        const bay = document.createElement('div');
+        bay.className = 'shelf-bay';
+        const grid = document.createElement('div');
+        grid.className = 'shelf-grid';
+        armShelfScrollDrag(grid);
+        nodes.forEach((sheetNode) => grid.appendChild(createBookCoverNode(sheetNode, selected)));
+        if (!isSearching) grid.appendChild(createBookAddSlot());
+        bay.appendChild(grid);
+        section.appendChild(bay);
+        target.appendChild(section);
+      }
 
-        const flushLooseSheets = () => {
-          if (!looseSheets.length) return;
-          const batch = looseSheets;
-          looseSheets = [];
-          const section = document.createElement('div');
-          section.className = 'shelf-section';
-          if (depth === 0 && hasFolders) {
-            const batchNames = batch.map((n) => n.sheetName);
-            section.appendChild(createShelfHeader('その他の本', batchNames, false));
-          }
-          const bay = document.createElement('div');
-          bay.className = 'shelf-bay';
-          const grid = document.createElement('div');
-          grid.className = 'shelf-grid';
-          armShelfScrollDrag(grid);
-          grid.dataset.folderId = parentFolder ? parentFolder.id : '';
-          batch.forEach((sheetNode) => grid.appendChild(createBookCoverNode(sheetNode, selected)));
-          if (!isSearching) grid.appendChild(createBookAddSlot(parentFolder));
-          bay.appendChild(grid);
-          section.appendChild(bay);
-          target.appendChild(section);
-        };
+      const SHELF_ORDER_KEY = 'study-shorts-shelf-order-v1';
+      function loadShelfOrder() {
+        try {
+          const v = JSON.parse(localStorage.getItem(SHELF_ORDER_KEY) || '[]');
+          return Array.isArray(v) ? v.map(String) : [];
+        } catch (_) { return []; }
+      }
+      function saveShelfOrder(ids) {
+        try { localStorage.setItem(SHELF_ORDER_KEY, JSON.stringify(ids)); } catch (_) {}
+      }
+      function orderedShelfEntries(remoteShelves) {
+        const curId = spreadsheetInfoCache?.id ? String(spreadsheetInfoCache.id) : '';
+        const all = [{
+          id: curId || '__current__',
+          title: spreadsheetInfoCache?.title || 'この棚',
+          sheets: state.sheetNames || [],
+          current: true,
+        }].concat((remoteShelves || []).map((s) => ({ ...s, current: false })));
+        const rank = new Map(loadShelfOrder().map((id, i) => [id, i]));
+        const rankOf = (e) => (e.current && !curId) ? -1 : (rank.get(e.id) ?? 1e9);
+        return all.slice().sort((a, b) => rankOf(a) - rankOf(b));
+      }
 
-        nodes.forEach((node) => {
-          if (node.type === 'folder') {
-            flushLooseSheets();
-            const section = document.createElement('div');
-            section.className = `shelf-section${depth > 0 ? ' nested' : ''}`;
-            const descendants = sheetsUnderNode(node);
-            section.appendChild(createShelfHeader(node.name, descendants, true));
-            const children = node.children || [];
-            if (children.length === 0) {
-              const bay = document.createElement('div');
-              bay.className = 'shelf-bay';
-              if (!isSearching) {
-                const grid = document.createElement('div');
-                grid.className = 'shelf-grid';
-                armShelfScrollDrag(grid);
-                grid.dataset.folderId = node.id;
-                grid.appendChild(createBookAddSlot(node));
-                bay.appendChild(grid);
-              } else {
-                const empty = document.createElement('p');
-                empty.className = 'shelf-empty';
-                empty.textContent = 'この棚にはまだ本がありません';
-                bay.appendChild(empty);
-              }
-              section.appendChild(bay);
-            } else {
-              renderBookshelf(children, selected, section, depth + 1, isSearching, node);
-            }
-            target.appendChild(section);
-            return;
-          }
-          looseSheets.push(node);
+      function filterOtherShelves(query) {
+        const q = normalizeSearchText(query);
+        return (state.otherShelves || [])
+          .map((shelf) => {
+            const titleHit = q && normalizeSearchText(shelf.title).includes(q);
+            return {
+              ...shelf,
+              sheets: (shelf.sheets || []).filter((n) => !q || titleHit || normalizeSearchText(n).includes(q)),
+            };
+          })
+          .filter((shelf) => !q || shelf.sheets.length);
+      }
+
+      function createShelfAddSlot() {
+        const slot = document.createElement('button');
+        slot.type = 'button';
+        slot.className = 'book-add-slot';
+        slot.setAttribute('aria-label', '棚を追加');
+        slot.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>棚を追加</span>';
+        slot.addEventListener('click', promptCreateShelf);
+        return slot;
+      }
+
+      function createRemoteBookAddSlot(shelf) {
+        const slot = document.createElement('button');
+        slot.type = 'button';
+        slot.className = 'book-add-slot';
+        slot.setAttribute('aria-label', `「${shelf.title || '棚'}」に本を追加`);
+        slot.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>本を追加</span><span class="book-remote-tag">棚を切替</span>';
+        slot.addEventListener('click', () => openShelfBook(shelf, '', 'addBook'));
+        return slot;
+      }
+
+      function appendShelfSection(fragment, shelf) {
+        const section = document.createElement('div');
+        section.className = 'shelf-section shelf-remote';
+        section.appendChild(createShelfHeader(shelf.title || '無題の棚', shelf.sheets || [], true));
+        const bay = document.createElement('div');
+        bay.className = 'shelf-bay';
+        const grid = document.createElement('div');
+        grid.className = 'shelf-grid';
+        armShelfScrollDrag(grid);
+        (shelf.sheets || []).forEach((name) => {
+          const node = { id: `remote-${shelf.id}-${name}`, type: 'sheet', name, sheetName: name, children: [] };
+          grid.appendChild(createBookCoverNode(node, new Set(), shelf));
         });
+        grid.appendChild(createRemoteBookAddSlot(shelf));
+        if (!shelf.sheets || !shelf.sheets.length) {
+          const note = document.createElement('p');
+          note.className = 'settings-note';
+          note.style.padding = '6px 10px';
+          note.textContent = shelf.hasConfig === false ? 'この棚は読み込めませんでした' : '本がありません';
+          bay.appendChild(note);
+        }
+        bay.appendChild(grid);
+        section.appendChild(bay);
+        fragment.appendChild(section);
+      }
 
-        flushLooseSheets();
+      function appendShelfAddSection(fragment) {
+        const section = document.createElement('div');
+        section.className = 'shelf-section shelf-add';
+        const bay = document.createElement('div');
+        bay.className = 'shelf-bay';
+        const grid = document.createElement('div');
+        grid.className = 'shelf-grid';
+        grid.appendChild(createShelfAddSlot());
+        bay.appendChild(grid);
+        section.appendChild(bay);
+        fragment.appendChild(section);
       }
 
       const studySeek = document.getElementById('studySeek');
@@ -8530,12 +9072,12 @@
         cancelAnimationFrame(cardTableFrame);
         cardTableFrame = 0;
         cardTableBody.replaceChildren();
-        const q = String(cardTableSearch?.value || '').trim().toLowerCase();
+        const q = normalizeSearchText(cardTableSearch?.value);
         const filtered = cardTableItems.filter((raw) => {
           if (cardTableRankFilter !== 'all' && rankMood(raw.rank).face !== cardTableRankFilter) return false;
           if (!q) return true;
-          const front = String(raw.questionText ?? raw.question ?? raw.word ?? '').toLowerCase();
-          const back = String(raw.answerText ?? raw.answer ?? '').toLowerCase();
+          const front = normalizeSearchText(raw.questionText ?? raw.question ?? raw.word ?? '');
+          const back = normalizeSearchText(raw.answerText ?? raw.answer ?? '');
           return front.includes(q) || back.includes(q);
         });
         let offset = 0;
@@ -8967,6 +9509,14 @@
       const spreadsheetDialogClose = document.getElementById('spreadsheetDialogClose');
       let spreadsheetInfoCache = null;
       let driveSpreadsheetsCache = [];
+      let driveSpreadsheetsOther = [];
+
+      const appVersionLabel = document.getElementById('appVersionLabel');
+      if (appVersionLabel) {
+        const ver = (window.AndroidBridge && typeof AndroidBridge.getAppVersion === 'function')
+          ? AndroidBridge.getAppVersion() : '';
+        appVersionLabel.textContent = ver ? `Study Shorts v${ver}` : 'Study Shorts Web版';
+      }
 
       function updateSettingsSheetSummary() {
         const isAndroid = Boolean(window.AndroidBridge);
@@ -8991,6 +9541,12 @@
           .withSuccessHandler((info) => {
             spreadsheetInfoCache = info || null;
             updateSettingsSheetSummary();
+            if (bookPanel.classList.contains('visible') && !state.bookEditMode) {
+              const shelfName = spreadsheetInfoCache?.title;
+              bookTitle.textContent = `本棚${shelfName ? `：${shelfName}` : ''}`;
+              const curLabel = bookList?.querySelector('.shelf-section[data-current-shelf] .shelf-label');
+              if (curLabel) curLabel.textContent = shelfName || 'この棚';
+            }
           })
           .withFailureHandler(() => updateSettingsSheetSummary())
           .getSpreadsheetInfo();
@@ -9003,48 +9559,89 @@
         return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 更新`;
       }
 
+      function buildSheetPickerItem(file, currentId, onPick) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isCurrent = Boolean(currentId && file.id === currentId);
+        btn.className = 'sheet-picker-item' + (isCurrent ? ' active' : '');
+        const info = document.createElement('div');
+        info.style.minWidth = '0';
+        const title = document.createElement('div');
+        title.className = 'sheet-picker-title';
+        title.textContent = file.name || '無題のスプレッドシート';
+        const date = document.createElement('div');
+        date.className = 'sheet-picker-date';
+        date.textContent = formatSheetDate(file.modifiedTime);
+        info.append(title, date);
+        btn.appendChild(info);
+        if (isCurrent) {
+          const badge = document.createElement('span');
+          badge.className = 'sheet-picker-badge';
+          badge.textContent = '使用中';
+          btn.appendChild(badge);
+        }
+        btn.addEventListener('click', () => {
+          if (isCurrent) { spreadsheetDialog.close(); return; }
+          onPick(file);
+        });
+        return btn;
+      }
+
       function renderDriveSpreadsheetList(currentId = '') {
         if (!sheetPickerList) return;
         const q = String(sheetPickerSearch?.value || '').trim().toLowerCase();
-        const filtered = driveSpreadsheetsCache.filter((f) => !q || String(f.name || '').toLowerCase().includes(q));
+        const match = (f) => !q || String(f.name || '').toLowerCase().includes(q);
+        const filtered = driveSpreadsheetsCache.filter(match);
+        const filteredOther = driveSpreadsheetsOther.filter((f) => f.id !== currentId).filter(match);
         sheetPickerList.replaceChildren();
-        if (!filtered.length) {
+        if (!filtered.length && !filteredOther.length) {
           const emptyEl = document.createElement('div');
           emptyEl.className = 'settings-note';
           emptyEl.style.padding = '12px 4px';
-          emptyEl.textContent = driveSpreadsheetsCache.length
-            ? '一致するスプレッドシートがありません'
-            : 'スプレッドシートが見つかりません。下から新規作成できます。';
+          emptyEl.textContent = (driveSpreadsheetsCache.length || driveSpreadsheetsOther.length)
+            ? '一致する棚がありません'
+            : '棚が見つかりません。下から新規作成できます。';
           sheetPickerList.appendChild(emptyEl);
           return;
         }
         filtered.forEach((file) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          const isCurrent = Boolean(currentId && file.id === currentId);
-          btn.className = 'sheet-picker-item' + (isCurrent ? ' active' : '');
-          const info = document.createElement('div');
-          info.style.minWidth = '0';
-          const title = document.createElement('div');
-          title.className = 'sheet-picker-title';
-          title.textContent = file.name || '無題のスプレッドシート';
-          const date = document.createElement('div');
-          date.className = 'sheet-picker-date';
-          date.textContent = formatSheetDate(file.modifiedTime);
-          info.append(title, date);
-          btn.appendChild(info);
-          if (isCurrent) {
-            const badge = document.createElement('span');
-            badge.className = 'sheet-picker-badge';
-            badge.textContent = '使用中';
-            btn.appendChild(badge);
-          }
-          btn.addEventListener('click', () => {
-            if (isCurrent) { spreadsheetDialog.close(); return; }
-            switchToSpreadsheet(file.id);
-          });
-          sheetPickerList.appendChild(btn);
+          sheetPickerList.appendChild(buildSheetPickerItem(file, currentId, (f) => switchToSpreadsheet(f.id)));
         });
+        if (filteredOther.length) {
+          const header = document.createElement('div');
+          header.className = 'settings-note';
+          header.style.padding = '8px 2px 2px';
+          header.textContent = 'その他の棚（study_shortsフォルダ外）';
+          sheetPickerList.appendChild(header);
+          filteredOther.forEach((file) => {
+            sheetPickerList.appendChild(buildSheetPickerItem(file, '', pickExternalSpreadsheet));
+          });
+        }
+      }
+
+      async function pickExternalSpreadsheet(file) {
+        let needsConfirm = true;
+        if (typeof google.script.run.checkSpreadsheetCompatibility === 'function') {
+          try {
+            const res = await new Promise((resolve, reject) => {
+              google.script.run.withSuccessHandler(resolve)
+                .withFailureHandler((err) => reject(err))
+                .checkSpreadsheetCompatibility(file.id);
+            });
+            needsConfirm = !res || !res.hasConfig;
+          } catch (err) {
+            needsConfirm = true;
+          }
+        }
+        if (needsConfirm) {
+          const ok = await appConfirm({
+            title: 'スプレッドシートに接続',
+            message: `「${file.name || 'このスプレッドシート'}」はアプリ用のデータではない可能性があります。接続するとA列・B列をカードとして読み込み、設定用シートを追加します。接続しますか？`,
+            confirmText: '接続する',
+          });
+          if (!ok) return;
+        }
+        switchToSpreadsheet(file.id);
       }
 
       function loadDriveSpreadsheetList() {
@@ -9065,6 +9662,7 @@
           .withSuccessHandler((res) => {
             sheetPickerReload.disabled = false;
             driveSpreadsheetsCache = Array.isArray(res?.files) ? res.files : [];
+            driveSpreadsheetsOther = Array.isArray(res?.otherFiles) ? res.otherFiles : [];
             renderDriveSpreadsheetList(res?.currentId || (spreadsheetInfoCache && spreadsheetInfoCache.id) || '');
           })
           .withFailureHandler((err) => {
@@ -9095,7 +9693,8 @@
           .withSuccessHandler(() => {
             spreadsheetDialog.close();
             showToast('スプレッドシートを切り替えました');
-            AndroidBridge.reloadApp();
+            initCloudSync();
+            loadBooks();
           })
           .withFailureHandler((err) => {
             spreadsheetDialogStatus.textContent = describeNetworkError(err, 'スプレッドシートを切り替えできませんでした');
@@ -9189,7 +9788,8 @@
             sheetCreateBtn.disabled = false;
             spreadsheetDialog.close();
             showToast(`「${title}」を作成しました`);
-            AndroidBridge.reloadApp();
+            initCloudSync();
+            loadBooks();
           })
           .withFailureHandler((err) => {
             sheetCreateBtn.disabled = false;

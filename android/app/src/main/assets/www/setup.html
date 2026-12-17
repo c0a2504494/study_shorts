@@ -466,7 +466,16 @@
           if (!navigator.onLine) {
             throw new Error('オフラインです。通信環境を確認してください。');
           }
-          const q = "mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
+          const folderId = await ensureDataFolder();
+          if (currentSheetId) {
+            authedFetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(currentSheetId) +
+              '?addParents=' + encodeURIComponent(folderId), {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: '{}',
+            }).catch(() => {});
+          }
+          const q = "'" + folderId + "' in parents and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
           const url = 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(q) +
             '&orderBy=modifiedTime%20desc&pageSize=30' +
             '&fields=' + encodeURIComponent('files(id,name,modifiedTime)') +
@@ -477,14 +486,7 @@
           allDriveSheets = Array.isArray(data.files) ? data.files : [];
           renderSheetList();
           if (!currentSheetId) {
-            const existing = allDriveSheets.find((f) => f.name === 'Study Shorts');
-            if (existing) {
-              setStatus('「Study Shorts」に接続します…', true);
-              connectSpreadsheet(existing.id, existing.name);
-            } else {
-              setStatus('「Study Shorts」を自動作成します…', true);
-              createSheetBtn.click();
-            }
+            autoConnectBestSheet(allDriveSheets);
           }
         } catch (e) {
           sheetList.replaceChildren();
@@ -502,6 +504,93 @@
         } finally {
           reloadSheetsBtn.disabled = false;
         }
+      }
+
+      const DATA_FOLDER_NAME = 'study_shorts';
+      let dataFolderId = null;
+
+      async function ensureDataFolder() {
+        if (dataFolderId) return dataFolderId;
+        const q = "name='" + DATA_FOLDER_NAME + "' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+        const res = await authedFetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(q) +
+          '&fields=' + encodeURIComponent('files(id)') + '&pageSize=1');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.files && data.files.length) { dataFolderId = data.files[0].id; return dataFolderId; }
+        }
+        const created = await authedFetch('https://www.googleapis.com/drive/v3/files', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: DATA_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' }),
+        });
+        if (!created.ok) throw new Error('フォルダを作成できませんでした (' + created.status + ')');
+        const cd = await created.json();
+        dataFolderId = cd.id;
+        return dataFolderId;
+      }
+
+      async function sheetLooksCompatible(file) {
+        try {
+          const res = await authedFetch(
+            'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(file.id) +
+            '?fields=' + encodeURIComponent('sheets.properties(title,hidden)')
+          );
+          if (!res.ok) return false;
+          const data = await res.json();
+          const sheets = (data.sheets || []).map((s) => (s && s.properties) || {});
+          const titles = sheets.map((s) => String(s.title || ''));
+          if (titles.includes('studyshorts_config')) return true;
+          const visible = sheets
+            .filter((s) => !s.hidden && String(s.title || '').trim())
+            .map((s) => String(s.title));
+          for (const title of visible.slice(0, 3)) {
+            if (await sheetHasCardData(file.id, title)) return true;
+          }
+          return false;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // A列=問題・B列=答え が両方埋まった行が3行以上あれば学習用シートとみなす
+      async function sheetHasCardData(spreadsheetId, sheetTitle) {
+        try {
+          const range = "'" + sheetTitle.replace(/'/g, "''") + "'!A1:B30";
+          const res = await authedFetch(
+            'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(spreadsheetId) +
+            '/values/' + encodeURIComponent(range) + '?majorDimension=ROWS'
+          );
+          if (!res.ok) return false;
+          const data = await res.json();
+          const rows = Array.isArray(data.values) ? data.values : [];
+          const nonEmpty = rows.filter((r) => (r || []).some((c) => String(c || '').trim()));
+          if (nonEmpty.length < 3) return false;
+          const pairs = nonEmpty.filter((r) =>
+            String((r || [])[0] || '').trim() && String((r || [])[1] || '').trim()
+          );
+          return pairs.length >= 3 && pairs.length / nonEmpty.length >= 0.5;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function autoConnectBestSheet(files) {
+        const named = files.find((f) => f.name === 'Study Shorts');
+        if (named) {
+          setStatus('「Study Shorts」に接続します…', true);
+          connectSpreadsheet(named.id, named.name);
+          return;
+        }
+        setStatus('このアプリのデータを探しています…', true);
+        for (const file of files.slice(0, 8)) {
+          if (await sheetLooksCompatible(file)) {
+            setStatus('「' + (file.name || file.id) + '」に接続します…', true);
+            connectSpreadsheet(file.id, file.name);
+            return;
+          }
+        }
+        setStatus('「Study Shorts」を自動作成します…', true);
+        createSheetBtn.click();
       }
 
       function saveRecent(id, title) {
@@ -644,6 +733,15 @@
             return;
           }
           const data = await res.json();
+          try {
+            const folderId = await ensureDataFolder();
+            await authedFetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(data.spreadsheetId) +
+              '?addParents=' + encodeURIComponent(folderId), {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: '{}',
+            });
+          } catch (_) {}
           saveRecent(data.spreadsheetId, title);
           AndroidBridge.setSpreadsheetId(data.spreadsheetId);
           AndroidBridge.reloadApp();

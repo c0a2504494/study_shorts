@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.view.View
@@ -26,6 +27,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebViewClient
 import android.util.Base64
 import android.webkit.MimeTypeMap
+import android.webkit.RenderProcessGoneDetail
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -55,6 +57,8 @@ class MainActivity : Activity() {
     private var pendingReminderMinutes = -2
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var backCallback: OnBackInvokedCallback? = null
+    private var rendererDeathCount = 0
+    private var lastRendererDeathAt = 0L
 
     private data class PendingSpeech(val text: String, val lang: String, val rate: Float, val id: String)
 
@@ -141,6 +145,9 @@ class MainActivity : Activity() {
                 val picker = Intent(Intent.ACTION_GET_CONTENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "image/*"
+                    if (params?.mode == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    }
                 }
                 return try {
                     @Suppress("DEPRECATION")
@@ -162,7 +169,30 @@ class MainActivity : Activity() {
                 if (!isDriveImageUrl(url)) return null
                 return proxyDriveImage(url)
             }
+
+            override fun onRenderProcessGone(
+                view: WebView,
+                detail: RenderProcessGoneDetail,
+            ): Boolean {
+                val now = SystemClock.elapsedRealtime()
+                rendererDeathCount = if (now - lastRendererDeathAt < 60_000) rendererDeathCount + 1 else 1
+                lastRendererDeathAt = now
+                if (rendererDeathCount > 3) return false
+                rebuildWebView()
+                return true
+            }
         }
+    }
+
+    /** Recreate the WebView after its renderer crashed or was killed. */
+    private fun rebuildWebView() {
+        filePathCallback?.onReceiveValue(null)
+        filePathCallback = null
+        try { webView.destroy() } catch (_: Exception) { }
+        webView = WebView(this)
+        setContentView(webView)
+        configureWebView()
+        route()
     }
 
     /** Decide which local page to show: setup (sign-in / sheet pick) or the app. */
@@ -262,6 +292,17 @@ class MainActivity : Activity() {
         val id = utteranceId ?: return
         mainHandler.post {
             webView.evaluateJavascript("window.$callback && window.$callback('$id')", null)
+        }
+    }
+
+    // On OS memory pressure, release JS-side preloaded images so the renderer
+    // process shrinks before the OS decides to kill it — a renderer kill
+    // previously left the app unresponsive.
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (!::webView.isInitialized) return
+        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+            webView.evaluateJavascript("window.__ssReleaseImages && window.__ssReleaseImages()", null)
         }
     }
 
@@ -392,7 +433,18 @@ class MainActivity : Activity() {
             RC_RECOVERABLE_AUTH -> auth.onRecoverableAuthFinished()
             RC_FILE_CHOOSER -> {
                 val uris = if (resultCode == RESULT_OK) {
-                    data?.data?.let { arrayOf(it) }
+                    val clip = data?.clipData
+                    when {
+                        clip != null && clip.itemCount > 0 -> {
+                            val list = ArrayList<Uri>(clip.itemCount)
+                            for (i in 0 until clip.itemCount) {
+                                clip.getItemAt(i).uri?.let { list.add(it) }
+                            }
+                            if (list.isNotEmpty()) list.toTypedArray() else null
+                        }
+                        data?.data != null -> arrayOf(data!!.data!!)
+                        else -> null
+                    }
                 } else {
                     null
                 }
@@ -470,6 +522,9 @@ class MainActivity : Activity() {
         fun getSpreadsheetId(): String = spreadsheetId()
 
         @JavascriptInterface
+        fun getAppVersion(): String = BuildConfig.VERSION_NAME
+
+        @JavascriptInterface
         fun setSpreadsheetId(id: String) {
             prefs.edit().putString("spreadsheetId", id.trim()).apply()
         }
@@ -514,6 +569,36 @@ class MainActivity : Activity() {
             val raw = prefs.getString("pendingShare", "") ?: ""
             if (raw.isNotEmpty()) prefs.edit().remove("pendingShare").apply()
             return raw
+        }
+
+        @JavascriptInterface
+        fun fetchImageBase64(url: String): String {
+            return try {
+                val conn = URL(url).openConnection() as HttpURLConnection
+                conn.connectTimeout = 15000
+                conn.readTimeout = 20000
+                conn.instanceFollowRedirects = true
+                conn.setRequestProperty("User-Agent", "StudyShorts/1.0")
+                val code = conn.responseCode
+                if (code !in 200..299) {
+                    conn.disconnect()
+                    return "{\"ok\":false,\"error\":\"http_$code\"}"
+                }
+                val mime = (conn.contentType ?: "").substringBefore(';').trim()
+                if (!mime.startsWith("image/")) {
+                    conn.disconnect()
+                    return "{\"ok\":false,\"error\":\"not_image\"}"
+                }
+                val bytes = conn.inputStream.readBytes()
+                conn.disconnect()
+                if (bytes.isEmpty() || bytes.size > 10 * 1024 * 1024) {
+                    return "{\"ok\":false,\"error\":\"size\"}"
+                }
+                "{\"ok\":true,\"mime\":\"$mime\",\"base64\":\"" +
+                    Base64.encodeToString(bytes, Base64.NO_WRAP) + "\"}"
+            } catch (e: Exception) {
+                "{\"ok\":false,\"error\":\"fetch\"}"
+            }
         }
 
         @JavascriptInterface

@@ -498,22 +498,21 @@
   function normalizeBookTreeLayout(layout, sheetNames) {
     const valid = normalizeSheetNameList(sheetNames);
     const used = {};
-    function cleanNode(node, i) {
-      const rawType = String(node && node.type || '').trim();
-      const type = rawType === 'folder' ? 'folder' : 'sheet';
-      const id = String(node && node.id || `${type}-${i}`).trim();
-      if (type === 'folder') {
-        return { id, type: 'folder', name: String(node && node.name || 'Folder').trim() || 'Folder', children: cleanNodes(node && node.children) };
-      }
-      const sheetName = String(node && node.sheetName || '').trim();
-      if (!sheetName || !valid.includes(sheetName) || used[sheetName]) return null;
-      used[sheetName] = true;
-      return { id, type: 'sheet', name: String(node && node.name || sheetName).trim() || sheetName, sheetName, children: [] };
+    const rootChildren = [];
+    function collect(nodes) {
+      (Array.isArray(nodes) ? nodes : []).forEach((node) => {
+        if (!node) return;
+        if (node.type === 'folder') {
+          collect(node.children);
+          return;
+        }
+        const sheetName = String(node.sheetName || '').trim();
+        if (!sheetName || !valid.includes(sheetName) || used[sheetName]) return;
+        used[sheetName] = true;
+        rootChildren.push({ id: `sheet-${sheetName}`, type: 'sheet', name: sheetName, sheetName, children: [] });
+      });
     }
-    function cleanNodes(nodes) {
-      return (Array.isArray(nodes) ? nodes : []).map((n, i) => cleanNode(n, i)).filter(Boolean);
-    }
-    const rootChildren = cleanNodes(layout && layout.children);
+    collect(layout && layout.children);
     valid.forEach((name) => {
       if (!used[name]) rootChildren.push({ id: `sheet-${name}`, type: 'sheet', name, sheetName: name, children: [] });
     });
@@ -634,11 +633,39 @@
     }
     const meta = await getSheetMeta();
     const visible = meta.filter((s) => s.title !== CONFIG_SHEET);
-    if (visible.length <= 1) {
-      throw new Error('最後の1冊は削除できません');
-    }
     const target = visible.find((s) => s.title === targetName);
     if (!target) throw new Error('削除する本が見つかりません');
+    if (visible.length <= 1) {
+      // Last tab: a spreadsheet can't exist with zero tabs, so the whole
+      // spreadsheet (= the shelf) goes to Drive trash instead — recoverable
+      // for ~30 days via the Drive UI.
+      const oldId = spreadsheetId();
+      await http(DRIVE_API + '/' + encodeURIComponent(oldId), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trashed: true }),
+      });
+      invalidateMetaCache();
+      try {
+        const b = bridge();
+        const list = JSON.parse(b.getRecentSpreadsheets() || '[]');
+        const kept = (Array.isArray(list) ? list : []).filter((x) => x && x.id !== oldId);
+        b.saveRecentSpreadsheets(JSON.stringify(kept));
+      } catch (_) {}
+      let nextShelfId = '';
+      try {
+        const shelves = await Api.listShelfBooks();
+        const next = ((shelves && shelves.shelves) || []).find((s) => s.id !== oldId);
+        if (next) {
+          const sw = await Api.switchSpreadsheet(next.id);
+          nextShelfId = (sw && sw.id) || next.id;
+        }
+      } catch (_) {}
+      if (!nextShelfId) {
+        try { bridge().setSpreadsheetId(''); } catch (_) {}
+      }
+      return { ok: true, deleted: targetName, shelfDeleted: true, nextShelfId, names: [], layout: null };
+    }
     await batchUpdate([{
       deleteSheet: { sheetId: target.sheetId },
     }]);
@@ -670,18 +697,112 @@
     return { mode: 'android', id, title, email, name };
   };
 
+  const DATA_FOLDER_NAME = 'study_shorts';
+  let dataFolderId = null;
+
+  async function driveEnsureDataFolder() {
+    if (dataFolderId) return dataFolderId;
+    const q = "name='" + DATA_FOLDER_NAME + "' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+    const res = await http(DRIVE_API + '?q=' + encodeURIComponent(q) +
+      '&fields=' + encodeURIComponent('files(id,name)') + '&pageSize=1', { method: 'GET' });
+    const files = (res && res.files) || [];
+    if (files.length) { dataFolderId = files[0].id; return dataFolderId; }
+    const created = await http(DRIVE_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: DATA_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' }),
+    });
+    dataFolderId = created.id;
+    return dataFolderId;
+  }
+
+  async function driveMoveIntoDataFolder(fileId) {
+    if (!fileId) return;
+    try {
+      const folderId = await driveEnsureDataFolder();
+      await http(DRIVE_API + '/' + encodeURIComponent(fileId) +
+        '?addParents=' + encodeURIComponent(folderId), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+    } catch (_) {}
+  }
+
   Api.listSpreadsheets = async function () {
-    const q = "mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
-    const url = DRIVE_API + '?q=' + encodeURIComponent(q) +
-      '&orderBy=modifiedTime%20desc&pageSize=30' +
-      '&fields=' + encodeURIComponent('files(id,name,modifiedTime)') +
+    const folderId = await driveEnsureDataFolder();
+    driveMoveIntoDataFolder(spreadsheetId());
+    const fields = encodeURIComponent('files(id,name,modifiedTime)');
+    const common = '&orderBy=modifiedTime%20desc&fields=' + fields +
       '&supportsAllDrives=true&includeItemsFromAllDrives=true';
-    const data = await http(url);
+    const inQ = "'" + folderId + "' in parents and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
+    const outQ = "mimeType='application/vnd.google-apps.spreadsheet' and trashed=false and not '" + folderId + "' in parents";
+    const [inRes, outRes] = await Promise.all([
+      http(DRIVE_API + '?q=' + encodeURIComponent(inQ) + '&pageSize=50' + common),
+      http(DRIVE_API + '?q=' + encodeURIComponent(outQ) + '&pageSize=30' + common),
+    ]);
     return {
       ok: true,
       currentId: spreadsheetId(),
-      files: Array.isArray(data && data.files) ? data.files : [],
+      files: (inRes && inRes.files) || [],
+      otherFiles: (outRes && outRes.files) || [],
     };
+  };
+
+  // Bookshelf: every spreadsheet in the data folder is a shelf and each of
+  // its tabs is a book. Returns shelves with their tab names so the UI can
+  // render all shelves at once.
+  Api.listShelfBooks = async function () {
+    const folderId = await driveEnsureDataFolder();
+    const q = "'" + folderId + "' in parents and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
+    const res = await http(DRIVE_API + '?q=' + encodeURIComponent(q) +
+      '&orderBy=name&pageSize=100&fields=' + encodeURIComponent('files(id,name)') +
+      '&supportsAllDrives=true&includeItemsFromAllDrives=true');
+    const files = (res && res.files) || [];
+    const current = spreadsheetId();
+    const shelves = await Promise.all(files.map(async (f) => {
+      let sheets = [];
+      let hasConfig = false;
+      try {
+        const meta = await http(SHEETS_API + encodeURIComponent(f.id) +
+          '?fields=' + encodeURIComponent('sheets(properties(title,index,hidden))'));
+        const props = ((meta && meta.sheets) || [])
+          .map((s) => (s && s.properties) || {})
+          .sort((a, b) => (a.index || 0) - (b.index || 0));
+        hasConfig = props.some((p) => p.title === CONFIG_SHEET);
+        sheets = props
+          .filter((p) => p.title && p.title !== CONFIG_SHEET)
+          .map((p) => p.title);
+      } catch (_) {}
+      return { id: f.id, title: f.name || f.id, sheets, hasConfig };
+    }));
+    return { ok: true, currentId: current, shelves };
+  };
+
+  Api.checkSpreadsheetCompatibility = async function (fileId) {
+    const id = String(fileId || '').trim();
+    if (!id) throw new Error('IDが不正です');
+    const meta = await http(SHEETS_API + encodeURIComponent(id) +
+      '?fields=' + encodeURIComponent('sheets(properties(title))'));
+    const titles = ((meta && meta.sheets) || [])
+      .map((s) => s && s.properties && s.properties.title);
+    return { ok: true, hasConfig: titles.includes(CONFIG_SHEET) };
+  };
+
+  Api.listBackgroundImages = async function () {
+    const folderId = await driveEnsureBgFolder();
+    const q = "'" + folderId + "' in parents and mimeType contains 'image/' and trashed=false";
+    const res = await http(DRIVE_API + '?q=' + encodeURIComponent(q) +
+      '&orderBy=modifiedTime%20desc&pageSize=100' +
+      '&fields=' + encodeURIComponent('files(id,name,modifiedTime)') +
+      '&supportsAllDrives=true&includeItemsFromAllDrives=true');
+    const files = ((res && res.files) || []).map((f) => ({
+      id: f.id,
+      name: f.name,
+      modifiedTime: f.modifiedTime,
+      url: driveFileImageUrl(f.id),
+    }));
+    return { ok: true, files };
   };
 
   Api.switchSpreadsheet = async function (idOrUrl) {
@@ -691,6 +812,7 @@
     if (!id) throw new Error('スプレッドシートのURLまたはIDを確認してください');
     const data = await http(SHEETS_API + encodeURIComponent(id) + '?fields=properties.title');
     const title = (data && data.properties && data.properties.title) || id;
+    driveMoveIntoDataFolder(id);
     bridge().setSpreadsheetId(id);
     saveRecentSpreadsheet(id, title);
     invalidateMetaCache();
@@ -709,6 +831,7 @@
     });
     const id = created && created.spreadsheetId;
     if (!id) throw new Error('スプレッドシートを作成できませんでした');
+    await driveMoveIntoDataFolder(id);
     bridge().setSpreadsheetId(id);
     saveRecentSpreadsheet(id, title);
     invalidateMetaCache();
@@ -793,13 +916,15 @@
   Api.getAppCloudState = async function () {
     let uiPrefs = '';
     let trophies = '';
+    let backgrounds = '';
     try { uiPrefs = await readConfigValue('uiPrefs'); } catch (e) {}
     try { trophies = await readConfigValue('trophies'); } catch (e) {}
-    return { uiPrefs, trophies };
+    try { backgrounds = await readConfigValue('backgrounds'); } catch (e) {}
+    return { uiPrefs, trophies, backgrounds };
   };
 
   Api.saveAppCloudState = async function (key, value) {
-    if (key !== 'uiPrefs' && key !== 'trophies') throw new Error('不明なキーです');
+    if (key !== 'uiPrefs' && key !== 'trophies' && key !== 'backgrounds') throw new Error('不明なキーです');
     await writeConfigValue(key, String(value || ''));
     return { ok: true };
   };
@@ -1180,12 +1305,29 @@
     return { ok: true, added: items.length, items };
   };
 
-  Api.uploadStudyCardImage = async function (mime, base64) {
+  Api.uploadStudyCardImage = async function (mime, base64, folderKey) {
     const safeMime = String(mime || 'image/jpeg').startsWith('image/') ? String(mime) : 'image/jpeg';
     const b64 = String(base64 || '').replace(/^data:[^;]+;base64,/, '');
     if (!b64) throw new Error('画像データが空です');
-    const fileId = await driveUploadShareImage(safeMime, b64);
+    const folderId = folderKey === 'background' ? await driveEnsureBgFolder() : await driveEnsureShareFolder();
+    const fileId = await driveUploadShareImage(safeMime, b64, folderId);
     if (!fileId) throw new Error('Driveへのアップロードに失敗しました');
+    return { ok: true, fileId, url: driveFileImageUrl(fileId), driveUrl: driveFileOpenUrl(fileId) };
+  };
+
+  Api.importImageFromUrl = async function (url, folderKey) {
+    const raw = String(url || '').trim();
+    if (!/^https?:\/\//i.test(raw)) throw new Error('画像URLを確認してください');
+    const driveId = extractDriveFileId(raw);
+    if (driveId) {
+      return { ok: true, fileId: driveId, url: driveFileImageUrl(driveId), driveUrl: driveFileOpenUrl(driveId) };
+    }
+    if (typeof bridge().fetchImageBase64 !== 'function') throw new Error('画像の取得に対応していません');
+    const res = JSON.parse(bridge().fetchImageBase64(raw) || '{}');
+    if (!res.ok) throw new Error('画像を取得できませんでした（' + (res.error || 'fetch') + '）');
+    const folderId = folderKey === 'background' ? await driveEnsureBgFolder() : await driveEnsureShareFolder();
+    const fileId = await driveUploadShareImage(res.mime || 'image/jpeg', res.base64, folderId);
+    if (!fileId) throw new Error('Driveへの保存に失敗しました');
     return { ok: true, fileId, url: driveFileImageUrl(fileId), driveUrl: driveFileOpenUrl(fileId) };
   };
 
@@ -1545,7 +1687,9 @@
   // "StudyShorts" Drive folder, and open the add-card dialog prefilled.
   // ------------------------------------------------------------------
   const SHARE_FOLDER_NAME = 'StudyShorts';
+  const BG_FOLDER_NAME = '背景画像';
   let shareFolderId = null;
+  let bgFolderId = null;
   let shareHandling = false;
 
   async function driveEnsureShareFolder() {
@@ -1564,6 +1708,23 @@
     return shareFolderId;
   }
 
+  async function driveEnsureBgFolder() {
+    if (bgFolderId) return bgFolderId;
+    const parentId = await driveEnsureDataFolder();
+    const q = "name='" + BG_FOLDER_NAME + "' and mimeType='application/vnd.google-apps.folder' and '" + parentId + "' in parents and trashed=false";
+    const res = await http(DRIVE_API + '?q=' + encodeURIComponent(q) +
+      '&fields=' + encodeURIComponent('files(id,name)') + '&pageSize=1', { method: 'GET' });
+    const files = (res && res.files) || [];
+    if (files.length) { bgFolderId = files[0].id; return bgFolderId; }
+    const created = await http(DRIVE_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: BG_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder', parents: [parentId] }),
+    });
+    bgFolderId = created.id;
+    return bgFolderId;
+  }
+
   function base64ToBytes(b64) {
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
@@ -1571,10 +1732,10 @@
     return bytes;
   }
 
-  async function driveUploadShareImage(mime, base64) {
-    const folderId = await driveEnsureShareFolder();
+  async function driveUploadShareImage(mime, base64, folderId) {
+    const targetFolder = folderId || await driveEnsureShareFolder();
     const boundary = 'studyshorts-share-' + Date.now();
-    const meta = { name: 'shared-' + Date.now(), mimeType: mime, parents: [folderId] };
+    const meta = { name: 'shared-' + Date.now(), mimeType: mime, parents: [targetFolder] };
     const body = new Blob([
       '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
         JSON.stringify(meta) + '\r\n',
