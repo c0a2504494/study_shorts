@@ -1229,6 +1229,7 @@
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
+        transition: opacity .45s ease, visibility .45s;
       }
       .title-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
       .title-logo {
@@ -1360,8 +1361,51 @@
       }
       .title-settings-btn:active { transform: scale(.92); }
       .title-settings-btn .icon { width: 22px; height: 22px; }
+      .title-screen:not(.hidden) .title-logo {
+        animation: title-rise .7s cubic-bezier(.16, 1, .3, 1) backwards,
+                   flame-flicker 3.2s ease-in-out .8s infinite;
+      }
+      .title-screen:not(.hidden) .title-copy h1 {
+        animation: title-rise .7s cubic-bezier(.16, 1, .3, 1) .12s backwards;
+      }
+      .title-screen:not(.hidden) .title-tagline {
+        animation: title-rise .7s cubic-bezier(.16, 1, .3, 1) .22s backwards;
+      }
+      .title-screen:not(.hidden) .title-start {
+        animation: title-rise .7s cubic-bezier(.16, 1, .3, 1) .32s backwards,
+                   start-breathe 2.6s ease-in-out 1.1s infinite;
+      }
+      .title-screen:not(.hidden) .title-bg-btn {
+        animation: title-rise .7s cubic-bezier(.16, 1, .3, 1) .42s backwards;
+      }
+      .title-screen:not(.hidden) .title-settings-btn {
+        animation: title-fade .55s ease .5s backwards;
+      }
+      dialog[open] { animation: dialog-in .22s cubic-bezier(.16, 1, .3, 1); }
+      @keyframes title-rise {
+        from { opacity: 0; transform: translateY(18px) scale(.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes title-fade { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes flame-flicker {
+        0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 6px 24px rgb(47 168 122 / 35%)); }
+        30% { transform: scale(1.035) rotate(-1.2deg); filter: drop-shadow(0 8px 30px rgb(47 168 122 / 52%)); }
+        60% { transform: scale(.985) rotate(1deg); filter: drop-shadow(0 5px 22px rgb(47 168 122 / 28%)); }
+      }
+      @keyframes start-breathe {
+        0%, 100% { box-shadow: 0 10px 28px rgb(0 0 0 / 45%), 0 0 34px rgb(47 168 122 / 30%), inset 0 1px 0 rgb(255 255 255 / 14%); }
+        50% { box-shadow: 0 10px 28px rgb(0 0 0 / 45%), 0 0 54px rgb(47 168 122 / 55%), inset 0 1px 0 rgb(255 255 255 / 14%); }
+      }
+      @keyframes dialog-in {
+        from { opacity: 0; transform: translateY(10px) scale(.97); }
+        to { opacity: 1; transform: none; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .title-screen, .title-start { transition: none; }
+        .title-screen .title-logo, .title-screen .title-copy h1,
+        .title-screen .title-tagline, .title-screen .title-start,
+        .title-screen .title-bg-btn, .title-screen .title-settings-btn,
+        dialog[open] { animation: none; }
       }
       .loading-box {
         display: grid;
