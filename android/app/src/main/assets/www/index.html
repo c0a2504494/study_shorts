@@ -2433,14 +2433,19 @@
       }
       .celebration { color-scheme: dark; width: min(88vw, 360px); border: 1px solid rgb(88 201 150 / 32%); border-radius: 24px; padding: 30px 24px 26px; text-align: center; background: linear-gradient(180deg, #17261f 0%, #111a16 100%); color: #edf6f1; box-shadow: 0 24px 100px #000a; }
       .celebration::backdrop { background: rgb(5 12 9 / 72%); backdrop-filter: blur(6px); }
-      .celebration-icon { display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto 8px; animation: celebrate 650ms ease-out; }
+      .celebration-icon { display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto 8px; animation: celebrate-hard 1s cubic-bezier(.2,1.3,.45,1) both, trophy-glow 2.2s ease-in-out 1.05s infinite; }
       .celebration-icon svg { width: 76px; height: 76px; display: block; }
-      .celebration h2 { font-size: 22px; margin: 4px 0 8px; color: #f3faf6; }
+      .celebration h2 { font-size: 22px; margin: 4px 0 8px; color: #f3faf6; animation: title-pop 480ms 320ms cubic-bezier(.2,1.4,.4,1) both; }
       .celebration p { line-height: 1.75; color: #a8bfb3; margin: 0; font-size: 14px; }
       .speak-action:disabled { opacity: .65; cursor: default; }
       .speak-action.is-reserved:disabled::after { content: '予約済み'; display: block; font-size: 10px; font-weight: 800; line-height: 1.1; color: #fff; }
       .celebration button { margin-top: 16px; padding: 13px 36px; border: 0; border-radius: 24px; background: #2fa87a; color: #052014; font-weight: 800; cursor: pointer; }
       @keyframes celebrate { 0% { transform: scale(.3) rotate(-18deg); } 60% { transform: scale(1.2) rotate(8deg); } 100% { transform: scale(1); } }
+      @keyframes celebrate-hard { 0% { transform: scale(.08) rotate(-34deg); } 40% { transform: scale(1.55) rotate(12deg); } 62% { transform: scale(.88) rotate(-6deg); } 82% { transform: scale(1.08) rotate(3deg); } 100% { transform: scale(1); } }
+      @keyframes trophy-glow { 0%, 100% { filter: drop-shadow(0 0 8px rgb(250 204 21 / 40%)); transform: scale(1); } 50% { filter: drop-shadow(0 0 26px rgb(250 204 21 / 85%)); transform: scale(1.07); } }
+      @keyframes title-pop { from { transform: translateY(10px) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+      .celebration-flash { position: fixed; inset: 0; z-index: 70; pointer-events: none; background: radial-gradient(circle at 50% 40%, rgb(250 204 21 / 65%), rgb(250 204 21 / 20%) 36%, transparent 68%); }
+      .celebration-ring { position: fixed; left: 50%; top: 40%; z-index: 70; width: 84px; height: 84px; margin: -42px 0 0 -42px; border: 6px solid #facc15; border-radius: 50%; pointer-events: none; }
       .tutorial-steps { display: grid; gap: 13px; margin: 14px 0 4px; }
       .tutorial-step { display: flex; gap: 12px; align-items: flex-start; }
       .tutorial-step .icon { flex: 0 0 24px; width: 24px; height: 24px; color: #7cd9af; margin-top: 1px; }
@@ -2460,7 +2465,7 @@
       .tutorial-live-btns button { padding: 8px 18px; border-radius: 20px; border: 1px solid #46524b; background: transparent; color: #cfe2d7; font: inherit; font-size: 12px; cursor: pointer; }
       .tutorial-live-btns #tutorialLiveNext { background: #2fa87a; border-color: #2fa87a; color: #052014; font-weight: 800; }
       @media (prefers-reduced-motion: reduce) {
-        .celebration-icon { animation: none; }
+        .celebration-icon, .celebration h2 { animation: none; }
         .sheet-panel, .drawer { transition: none; }
       }
 
@@ -6132,17 +6137,13 @@
         const nextIndex = state.index - 1;
         if (nextIndex >= 0) {
           snapTo(nextIndex);
-          afterSlideSettle(nextIndex, () => {
-            markSeen();
-            scheduleAuto();
-          });
+          afterSlideSettle(nextIndex, scheduleAuto);
           return;
         }
         state.round = Math.max(1, state.round - 1);
         state.items = weightedDeck(activePool());
         updateSlides();
         snapTo(Math.max(0, state.items.length - 1), false);
-        markSeen();
         scheduleAuto();
       }
 
@@ -6437,6 +6438,7 @@
             .withFailureHandler(() => {
               if (initializeDate) state.initializedStudyDates.delete(dateKey);
               showToast('学習回数を保存できませんでした');
+              syncDailyTrophies(true);
             })
             .recordCardPlay(itemSheetName, initializeDate ? item.row : 0);
         } else {
@@ -8264,15 +8266,19 @@
           icon.classList.add('celebrate-pop');
         }
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const colors = ['#2fa87a', '#facc15', '#67e8f9', '#fb7185', '#f4fdf9'];
-        const originX = window.innerWidth / 2;
-        for (let i = 0; i < 28; i += 1) {
+        spawnConfetti(document.body, window.innerWidth / 2, window.innerHeight * 0.12,
+          ['#2fa87a', '#facc15', '#67e8f9', '#fb7185', '#f4fdf9'], 28);
+      }
+      function spawnConfetti(parent, originX, originY, colors, count) {
+        const local = parent !== document.body;
+        for (let i = 0; i < count; i += 1) {
           const piece = document.createElement('div');
           piece.className = 'confetti-piece';
+          if (local) piece.style.position = 'absolute';
           piece.style.background = colors[i % colors.length];
           piece.style.left = `${originX}px`;
-          piece.style.top = '12vh';
-          document.body.appendChild(piece);
+          piece.style.top = `${originY}px`;
+          parent.appendChild(piece);
           const dx = (Math.random() - 0.5) * Math.min(window.innerWidth * 0.7, 560);
           const peak = 90 + Math.random() * 150;
           const fall = window.innerHeight * (0.55 + Math.random() * 0.3);
@@ -8888,7 +8894,7 @@
       const TROPHY_KEY = 'study-shorts-trophies-v1';
       let trophyData;
       try { trophyData = JSON.parse(localStorage.getItem(TROPHY_KEY) || '{}'); } catch (_) { trophyData = {}; }
-      const trophyMilestones = [20, 50, 100];
+      const trophyMilestones = [5, 30, 50];
       const trophyTierMeta = [
         { name: 'ブロンズ', top: '#f0b284', mid: '#c8723a', bot: '#833e16', rim: '#f8d2b4', glow: 'rgb(217 130 69 / 45%)' },
         { name: 'シルバー', top: '#f5f9fc', mid: '#b7c9d8', bot: '#6e8396', rim: '#ffffff', glow: 'rgb(203 222 238 / 45%)' },
@@ -9154,6 +9160,28 @@
         celebIcon.className = 'celebration-icon';
         celebration.showModal();
         document.getElementById('celebrationClose').focus();
+        celebrateTrophyFx(trophy, celebIcon);
+      }
+      function celebrateTrophyFx(tierIndex, anchor) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const meta = trophyTierMeta[tierIndex] || trophyTierMeta[2];
+        const flash = document.createElement('div');
+        flash.className = 'celebration-flash';
+        const ring = document.createElement('div');
+        ring.className = 'celebration-ring';
+        ring.style.borderColor = meta.top;
+        document.body.append(flash, ring);
+        flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' })
+          .finished.finally(() => flash.remove());
+        ring.animate([
+          { transform: 'scale(.25)', opacity: 1 },
+          { transform: 'scale(11)', opacity: 0 },
+        ], { duration: 780, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' })
+          .finished.finally(() => ring.remove());
+        const dr = celebration.getBoundingClientRect();
+        const r = anchor.getBoundingClientRect();
+        spawnConfetti(celebration, r.left + r.width / 2 - dr.left, r.top + r.height / 2 - dr.top,
+          [meta.top, meta.rim, meta.mid, '#f4fdf9', '#67e8f9'], 48);
       }
       celebration.addEventListener('cancel', (event) => event.preventDefault());
       document.getElementById('celebrationClose').addEventListener('click', async () => {
@@ -9186,7 +9214,7 @@
         const minute = Math.floor(now.getTime() / 60000);
         if (document.hidden || minute === clockMinute) return;
         clockMinute = minute;
-        syncDailyTrophies();
+        syncDailyTrophies(true);
         updateStatsDisplay();
         const clock = document.getElementById('studyClock');
         clock.dateTime = now.toISOString();
