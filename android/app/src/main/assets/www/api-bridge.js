@@ -729,24 +729,36 @@
     } catch (_) {}
   }
 
+  // Drive v3 pages results; without following nextPageToken the shelf picker
+  // silently truncates (observed: a shelf vanished once the account had 30+
+  // spreadsheets outside the folder). Follows tokens up to a page cap.
+  async function driveListAllFiles(q, orderBy, itemFields, maxPages) {
+    const fields = encodeURIComponent('files(' + itemFields + '),nextPageToken');
+    const base = DRIVE_API + '?q=' + encodeURIComponent(q) +
+      '&orderBy=' + encodeURIComponent(orderBy) +
+      '&pageSize=100&fields=' + fields +
+      '&supportsAllDrives=true&includeItemsFromAllDrives=true';
+    const files = [];
+    let token = '';
+    for (let i = 0; i < (maxPages || 10); i++) {
+      const res = await http(base + (token ? '&pageToken=' + encodeURIComponent(token) : ''));
+      if (res && Array.isArray(res.files)) files.push.apply(files, res.files);
+      token = (res && res.nextPageToken) || '';
+      if (!token) break;
+    }
+    return files;
+  }
+
   Api.listSpreadsheets = async function () {
     const folderId = await driveEnsureDataFolder();
     driveMoveIntoDataFolder(spreadsheetId());
-    const fields = encodeURIComponent('files(id,name,modifiedTime)');
-    const common = '&orderBy=modifiedTime%20desc&fields=' + fields +
-      '&supportsAllDrives=true&includeItemsFromAllDrives=true';
     const inQ = "'" + folderId + "' in parents and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
     const outQ = "mimeType='application/vnd.google-apps.spreadsheet' and trashed=false and not '" + folderId + "' in parents";
-    const [inRes, outRes] = await Promise.all([
-      http(DRIVE_API + '?q=' + encodeURIComponent(inQ) + '&pageSize=50' + common),
-      http(DRIVE_API + '?q=' + encodeURIComponent(outQ) + '&pageSize=30' + common),
+    const [files, otherFiles] = await Promise.all([
+      driveListAllFiles(inQ, 'modifiedTime desc', 'id,name,modifiedTime'),
+      driveListAllFiles(outQ, 'modifiedTime desc', 'id,name,modifiedTime'),
     ]);
-    return {
-      ok: true,
-      currentId: spreadsheetId(),
-      files: (inRes && inRes.files) || [],
-      otherFiles: (outRes && outRes.files) || [],
-    };
+    return { ok: true, currentId: spreadsheetId(), files, otherFiles };
   };
 
   // Bookshelf: every spreadsheet in the data folder is a shelf and each of
@@ -755,10 +767,7 @@
   Api.listShelfBooks = async function () {
     const folderId = await driveEnsureDataFolder();
     const q = "'" + folderId + "' in parents and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
-    const res = await http(DRIVE_API + '?q=' + encodeURIComponent(q) +
-      '&orderBy=name&pageSize=100&fields=' + encodeURIComponent('files(id,name)') +
-      '&supportsAllDrives=true&includeItemsFromAllDrives=true');
-    const files = (res && res.files) || [];
+    const files = await driveListAllFiles(q, 'name', 'id,name');
     const current = spreadsheetId();
     const shelves = await Promise.all(files.map(async (f) => {
       let sheets = [];
@@ -792,11 +801,7 @@
   Api.listBackgroundImages = async function () {
     const folderId = await driveEnsureBgFolder();
     const q = "'" + folderId + "' in parents and mimeType contains 'image/' and trashed=false";
-    const res = await http(DRIVE_API + '?q=' + encodeURIComponent(q) +
-      '&orderBy=modifiedTime%20desc&pageSize=100' +
-      '&fields=' + encodeURIComponent('files(id,name,modifiedTime)') +
-      '&supportsAllDrives=true&includeItemsFromAllDrives=true');
-    const files = ((res && res.files) || []).map((f) => ({
+    const files = (await driveListAllFiles(q, 'modifiedTime desc', 'id,name,modifiedTime')).map((f) => ({
       id: f.id,
       name: f.name,
       modifiedTime: f.modifiedTime,
