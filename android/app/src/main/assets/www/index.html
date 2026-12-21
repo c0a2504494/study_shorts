@@ -2694,20 +2694,27 @@
       .bulk-preview-table th { color: #8ea79a; background: #18231d; position: sticky; top: 0; }
       .spreadsheet-dialog { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
       .sheet-account-card {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 10px 12px;
+        padding: 12px 14px;
         border-radius: 12px;
         background: #18231e;
         border: 1px solid rgb(255 255 255 / 10%);
-        margin-bottom: 10px;
+        margin-bottom: 12px;
       }
-      .sheet-account-info { min-width: 0; }
-      .sheet-account-name { font-size: 13px; font-weight: 800; color: #edf5f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .sheet-account-sub { font-size: 11.5px; color: #8ea79a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .sheet-account-btns { display: flex; gap: 6px; flex-shrink: 0; }
+      .sheet-account-head { display: flex; align-items: center; gap: 11px; min-width: 0; }
+      .sheet-account-avatar {
+        width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+        display: grid; place-items: center;
+        background: linear-gradient(135deg, #37c98f, #1d7a56);
+        color: #05231a; font-size: 17px; font-weight: 900;
+      }
+      .sheet-account-info { min-width: 0; flex: 1; }
+      .sheet-account-name { font-size: 14px; font-weight: 800; color: #edf5f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .sheet-account-sub { font-size: 11.5px; color: #8ea79a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+      .sheet-account-actions { display: flex; gap: 6px; margin-top: 10px; }
+      .sheet-account-actions > .sheet-mini-btn { flex: 1; }
+      .sheet-account-actions .sheet-mini-btn { min-height: 36px; padding: 0 8px; font-size: 12.5px; white-space: nowrap; }
+      .sheet-account-btns { display: flex; gap: 6px; flex: 2; }
+      .sheet-account-btns .sheet-mini-btn { flex: 1; }
       .sheet-mini-btn {
         min-height: 32px;
         padding: 0 10px;
@@ -2720,6 +2727,10 @@
         cursor: pointer;
       }
       .sheet-mini-btn.danger { border-color: rgb(248 113 113 / 35%); color: #fca5a5; }
+      .sheet-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+      .sheet-picker-heading { font-size: 13px; font-weight: 800; color: #cfe2d7; }
+      .sheet-picker-hint { font-size: 11px; color: #7f938a; margin-top: 1px; }
+      .sheet-picker-icon { flex-shrink: 0; font-size: 14px; opacity: .85; }
       .sheet-picker-list { display: grid; gap: 6px; max-height: 220px; overflow-y: auto; margin-top: 8px; }
       .sheet-picker-item {
         width: 100%;
@@ -3153,20 +3164,28 @@
       <dialog class="card-editor spreadsheet-dialog" id="spreadsheetDialog" aria-labelledby="spreadsheetDialogTitle">
         <h2 id="spreadsheetDialogTitle">スプレッドシート・アカウント</h2>
         <div class="sheet-account-card">
-          <div class="sheet-account-info">
-            <div class="sheet-account-name" id="sheetAccountName">読み込み中…</div>
-            <div class="sheet-account-sub" id="sheetAccountSub"></div>
-            <button class="sheet-mini-btn" id="sheetOpenBtn" type="button" style="margin-top:8px" hidden>スプレッドシートを開く</button>
+          <div class="sheet-account-head">
+            <div class="sheet-account-avatar" id="sheetAccountAvatar" aria-hidden="true">•</div>
+            <div class="sheet-account-info">
+              <div class="sheet-account-name" id="sheetAccountName">読み込み中…</div>
+              <div class="sheet-account-sub" id="sheetAccountSub"></div>
+            </div>
           </div>
-          <div class="sheet-account-btns" id="sheetAccountBtns" hidden>
-            <button class="sheet-mini-btn" id="sheetSwitchAccountBtn" type="button">切替</button>
-            <button class="sheet-mini-btn danger" id="sheetSignOutBtn" type="button">ログアウト</button>
+          <div class="sheet-account-actions">
+            <button class="sheet-mini-btn" id="sheetOpenBtn" type="button" hidden>シートを開く</button>
+            <div class="sheet-account-btns" id="sheetAccountBtns" hidden>
+              <button class="sheet-mini-btn" id="sheetSwitchAccountBtn" type="button">切替</button>
+              <button class="sheet-mini-btn danger" id="sheetSignOutBtn" type="button">ログアウト</button>
+            </div>
           </div>
         </div>
         <div id="sheetPickerSection">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-            <span class="settings-note" style="margin:0;color:#cfe2d7;font-weight:750">棚（study_shortsフォルダのスプレッドシート）</span>
-            <button class="sheet-mini-btn" id="sheetPickerReload" type="button">更新</button>
+          <div class="sheet-picker-head">
+            <div>
+              <div class="sheet-picker-heading">棚</div>
+              <div class="sheet-picker-hint">study_shortsフォルダ内のスプレッドシート</div>
+            </div>
+            <button class="sheet-mini-btn" id="sheetPickerReload" type="button">↻ 更新</button>
           </div>
           <input class="card-table-search" id="sheetPickerSearch" type="search" placeholder="棚の名前で検索…" autocomplete="off">
           <div class="sheet-picker-list" id="sheetPickerList"></div>
@@ -6437,8 +6456,11 @@
             })
             .withFailureHandler(() => {
               if (initializeDate) state.initializedStudyDates.delete(dateKey);
-              showToast('学習回数を保存できませんでした');
               syncDailyTrophies(true);
+              window.setTimeout(() => {
+                if (requestId !== state.loadRequestId || !window.google?.script?.run) return;
+                google.script.run.recordCardPlay(itemSheetName, initializeDate ? item.row : 0);
+              }, 1500);
             })
             .recordCardPlay(itemSheetName, initializeDate ? item.row : 0);
         } else {
@@ -6753,7 +6775,6 @@
           state.speechUtterance = null;
           if (failed) {
             window.speechSynthesis.cancel();
-            showToast('音声を再生できませんでした');
           }
           window.queueMicrotask(scheduleAuto);
         };
@@ -7223,7 +7244,6 @@
             .withFailureHandler(() => {
               if (attempt === 1) { window.setTimeout(() => send(2), 1500); return; }
               state.initializedStudyDates.delete(key);
-              showToast('初回学習日を保存できませんでした');
             })
             .updateStudySkip(source.row, sheetNameForItem(source));
         };
@@ -9666,6 +9686,7 @@
       const spreadsheetDialog = document.getElementById('spreadsheetDialog');
       const sheetAccountName = document.getElementById('sheetAccountName');
       const sheetAccountSub = document.getElementById('sheetAccountSub');
+      const sheetAccountAvatar = document.getElementById('sheetAccountAvatar');
       const sheetAccountBtns = document.getElementById('sheetAccountBtns');
       const sheetSwitchAccountBtn = document.getElementById('sheetSwitchAccountBtn');
       const sheetSignOutBtn = document.getElementById('sheetSignOutBtn');
@@ -9736,8 +9757,13 @@
         btn.type = 'button';
         const isCurrent = Boolean(currentId && file.id === currentId);
         btn.className = 'sheet-picker-item' + (isCurrent ? ' active' : '');
+        const icon = document.createElement('span');
+        icon.className = 'sheet-picker-icon';
+        icon.textContent = '📗';
+        icon.setAttribute('aria-hidden', 'true');
         const info = document.createElement('div');
         info.style.minWidth = '0';
+        info.style.flex = '1';
         const title = document.createElement('div');
         title.className = 'sheet-picker-title';
         title.textContent = file.name || '無題のスプレッドシート';
@@ -9745,7 +9771,7 @@
         date.className = 'sheet-picker-date';
         date.textContent = formatSheetDate(file.modifiedTime);
         info.append(title, date);
-        btn.appendChild(info);
+        btn.append(icon, info);
         if (isCurrent) {
           const badge = document.createElement('span');
           badge.className = 'sheet-picker-badge';
@@ -9923,6 +9949,9 @@
           sheetAccountName.textContent = spreadsheetInfoCache?.title || '接続中のスプレッドシート';
           sheetAccountSub.textContent = 'Web版（GAS）では開いているスプレッドシートを使用します';
           sheetPickerSection.hidden = true;
+        }
+        if (sheetAccountAvatar) {
+          sheetAccountAvatar.textContent = (sheetAccountName.textContent || '').trim().charAt(0) || '•';
         }
         const openSheetId = isAndroid
           ? (typeof AndroidBridge.getSpreadsheetId === 'function' ? String(AndroidBridge.getSpreadsheetId() || '') : '')
