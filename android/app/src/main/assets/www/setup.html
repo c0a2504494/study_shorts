@@ -395,6 +395,7 @@
 
       let allDriveSheets = [];
       let currentSheetId = '';
+      let isConnecting = false;
 
       function setStatus(text, isInfo) {
         statusEl.textContent = text || '';
@@ -476,14 +477,21 @@
             }).catch(() => {});
           }
           const q = "'" + folderId + "' in parents and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
-          const url = 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(q) +
-            '&orderBy=modifiedTime%20desc&pageSize=30' +
-            '&fields=' + encodeURIComponent('files(id,name,modifiedTime)') +
+          const base = 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(q) +
+            '&orderBy=modifiedTime%20desc&pageSize=100' +
+            '&fields=' + encodeURIComponent('files(id,name,modifiedTime),nextPageToken') +
             '&supportsAllDrives=true&includeItemsFromAllDrives=true';
-          const res = await authedFetch(url);
-          if (!res.ok) throw new Error('一覧の取得に失敗しました (' + res.status + ')');
-          const data = await res.json();
-          allDriveSheets = Array.isArray(data.files) ? data.files : [];
+          const collected = [];
+          let pageToken = '';
+          for (let page = 0; page < 10; page += 1) {
+            const res = await authedFetch(base + (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''));
+            if (!res.ok) throw new Error('一覧の取得に失敗しました (' + res.status + ')');
+            const data = await res.json();
+            if (Array.isArray(data.files)) collected.push(...data.files);
+            pageToken = (data && data.nextPageToken) || '';
+            if (!pageToken) break;
+          }
+          allDriveSheets = collected;
           renderSheetList();
           if (!currentSheetId) {
             autoConnectBestSheet(allDriveSheets);
@@ -605,6 +613,8 @@
       }
 
       async function connectSpreadsheet(id, knownTitle) {
+        if (isConnecting) return;
+        isConnecting = true;
         setStatus('接続を確認しています…', true);
         try {
           const res = await authedFetch(
@@ -614,6 +624,7 @@
             setStatus(res.status === 404 ? 'スプレッドシートが見つかりません'
               : res.status === 403 ? 'このスプレッドシートへのアクセス権がありません'
               : '確認に失敗しました (' + res.status + ')');
+            isConnecting = false;
             return;
           }
           const data = await res.json();
@@ -622,11 +633,20 @@
           AndroidBridge.setSpreadsheetId(id);
           AndroidBridge.reloadApp();
         } catch (e) {
+          isConnecting = false;
           setStatus('接続エラー: ' + ((e && e.message) || e));
         }
       }
 
       function init() {
+        try {
+          if (window.AndroidBridge && typeof AndroidBridge.logAnalytics === 'function') {
+            AndroidBridge.logAnalytics('setup_shown', null);
+          }
+          if (window.AndroidBridge && typeof AndroidBridge.updateSessionStats === 'function') {
+            AndroidBridge.updateSessionStats(JSON.stringify({ screen: 'setup', signed_in: !!AndroidBridge.isSignedIn() }));
+          }
+        } catch (e) {}
         if (!window.AndroidBridge) {
           if (location.search.includes('preview=1')) {
             desc.textContent = '学習に使うスプレッドシートを選択してください。';
@@ -714,6 +734,8 @@
       });
 
       createSheetBtn.addEventListener('click', async () => {
+        if (isConnecting || createSheetBtn.disabled) return;
+        isConnecting = true;
         const title = String(newSheetTitle.value || '').trim() || 'Study Shorts';
         createSheetBtn.disabled = true;
         setStatus(`「${title}」を作成しています…`, true);
@@ -730,6 +752,7 @@
             const t = await res.text();
             setStatus('作成できませんでした: ' + res.status + ' ' + t.slice(0, 120));
             createSheetBtn.disabled = false;
+            isConnecting = false;
             return;
           }
           const data = await res.json();
@@ -748,6 +771,7 @@
         } catch (e) {
           setStatus('エラー: ' + ((e && e.message) || e));
           createSheetBtn.disabled = false;
+          isConnecting = false;
         }
       });
 

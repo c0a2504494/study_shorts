@@ -28,8 +28,10 @@ import android.webkit.WebViewClient
 import android.util.Base64
 import android.webkit.MimeTypeMap
 import android.webkit.RenderProcessGoneDetail
+import com.google.firebase.analytics.FirebaseAnalytics
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -59,12 +61,24 @@ class MainActivity : Activity() {
     private var backCallback: OnBackInvokedCallback? = null
     private var rendererDeathCount = 0
     private var lastRendererDeathAt = 0L
+    private var analytics: FirebaseAnalytics? = null
+    @Volatile
+    private var sessionStatsJson = ""
+    private var sessionStartElapsed = 0L
 
     private data class PendingSpeech(val text: String, val lang: String, val rate: Float, val id: String)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         auth = AuthManager(this)
+        try {
+            analytics = FirebaseAnalytics.getInstance(this).also {
+                it.setAnalyticsCollectionEnabled(prefs.getBoolean("analyticsEnabled", true))
+            }
+        } catch (_: Throwable) {
+            analytics = null
+        }
+        sessionStartElapsed = SystemClock.elapsedRealtime()
 
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
@@ -161,6 +175,22 @@ class MainActivity : Activity() {
             }
         }
         webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(
+                view: WebView,
+                request: WebResourceRequest,
+            ): Boolean {
+                val uri = request.url ?: return false
+                val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return false
+                if (scheme == "file" && uri.toString().startsWith("file:///android_asset/")) {
+                    return false
+                }
+                if (scheme == "http" || scheme == "https") {
+                    openExternalUrl(uri.toString())
+                    return true
+                }
+                return true
+            }
+
             override fun shouldInterceptRequest(
                 view: WebView,
                 request: WebResourceRequest,
@@ -218,21 +248,22 @@ class MainActivity : Activity() {
 
     private fun extractFileId(url: String): String? {
         val byId = Regex("[?&]id=([^&#]+)").find(url)?.groupValues?.get(1)
-        if (!byId.isNullOrEmpty()) return byId
-        val byPath = Regex("/d/([^/?#]+)").find(url)?.groupValues?.get(1)
-        return if (byPath.isNullOrEmpty()) null else byPath
+        val raw = if (!byId.isNullOrEmpty()) byId else Regex("/d/([^/?#]+)").find(url)?.groupValues?.get(1)
+        return if (!raw.isNullOrEmpty() && Regex("^[A-Za-z0-9_-]{8,}$").matches(raw)) raw else null
     }
 
     private fun proxyDriveImage(url: String, allowRetry: Boolean = true): WebResourceResponse? {
         val fileId = extractFileId(url) ?: return emptyResponse()
+        var conn: HttpURLConnection? = null
         return try {
             val token = auth.getAccessToken()
             val api = "https://www.googleapis.com/drive/v3/files/$fileId?alt=media&supportsAllDrives=true"
-            val conn = URL(api).openConnection() as HttpURLConnection
-            conn.setRequestProperty("Authorization", "Bearer $token")
-            conn.connectTimeout = 15000
-            conn.readTimeout = 30000
-            conn.instanceFollowRedirects = true
+            conn = (URL(api).openConnection() as HttpURLConnection).apply {
+                setRequestProperty("Authorization", "Bearer $token")
+                connectTimeout = 15000
+                readTimeout = 30000
+                instanceFollowRedirects = true
+            }
             val code = conn.responseCode
             if (code == 401 && allowRetry) {
                 conn.disconnect()
@@ -252,6 +283,7 @@ class MainActivity : Activity() {
                 conn.inputStream,
             )
         } catch (e: Exception) {
+            conn?.disconnect()
             emptyResponse()
         }
     }
@@ -290,9 +322,65 @@ class MainActivity : Activity() {
 
     private fun notifyTts(callback: String, utteranceId: String?) {
         val id = utteranceId ?: return
+        val quoted = JSONObject.quote(id)
         mainHandler.post {
-            webView.evaluateJavascript("window.$callback && window.$callback('$id')", null)
+            webView.evaluateJavascript("window.$callback && window.$callback($quoted)", null)
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Firebase Analytics — anonymous funnel events only. All calls no-op
+    // when google-services.json is absent (FirebaseApp never initializes).
+    // ------------------------------------------------------------------
+    private fun bundleFromJson(json: String?): Bundle {
+        val bundle = Bundle()
+        if (json.isNullOrBlank()) return bundle
+        return try {
+            val obj = JSONObject(json)
+            obj.keys().forEach { key ->
+                if (key.length > 40) return@forEach
+                when (val v = obj.get(key)) {
+                    is Int, is Long -> bundle.putLong(key, (v as Number).toLong())
+                    is Float, is Double -> bundle.putDouble(key, (v as Number).toDouble())
+                    is Boolean -> bundle.putString(key, if (v) "true" else "false")
+                    is String -> bundle.putString(key, v.take(100))
+                    else -> {}
+                }
+            }
+            bundle
+        } catch (_: Exception) {
+            bundle
+        }
+    }
+
+    private fun logEvent(name: String, params: Bundle? = null) {
+        val tracker = analytics ?: return
+        if (!name.matches(Regex("^[a-zA-Z][a-zA-Z0-9_]{0,39}$"))) return
+        try {
+            tracker.logEvent(name, params)
+        } catch (_: Exception) {
+        }
+    }
+
+    override fun onPause() {
+        // JS may already be paused here, so the session summary pushed via
+        // AndroidBridge.updateSessionStats() is logged natively.
+        val params = bundleFromJson(sessionStatsJson)
+        if (sessionStartElapsed > 0) {
+            params.putLong(
+                "duration_s",
+                ((SystemClock.elapsedRealtime() - sessionStartElapsed) / 1000L).coerceIn(0, 86400),
+            )
+        }
+        logEvent("session_end", params)
+        if (::webView.isInitialized) webView.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        sessionStartElapsed = SystemClock.elapsedRealtime()
+        if (::webView.isInitialized) webView.onResume()
     }
 
     // On OS memory pressure, release JS-side preloaded images so the renderer
@@ -311,6 +399,7 @@ class MainActivity : Activity() {
             backCallback?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
             backCallback = null
         }
+        if (::auth.isInitialized) auth.onRecoverableAuthFinished()
         tts?.stop()
         tts?.shutdown()
         tts = null
@@ -338,6 +427,9 @@ class MainActivity : Activity() {
             else -> return
         }
         prefs.edit().putString("pendingShare", share.toString()).apply()
+        logEvent("share_import", Bundle().apply {
+            putString("share_type", share.optString("type").take(40))
+        })
         notifyShareArrived()
     }
 
@@ -352,11 +444,34 @@ class MainActivity : Activity() {
 
     private fun cacheShareImage(uri: Uri, mime: String): String? {
         return try {
-            val ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: "img"
-            val out = File(cacheDir, "shared_image.$ext")
+            val now = System.currentTimeMillis()
+            cacheDir.listFiles { f -> f.name.startsWith("shared_") && now - f.lastModified() > 3600_000L }
+                ?.forEach { it.delete() }
+            val ext = (MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: "img")
+                .replace(Regex("[^A-Za-z0-9]"), "")
+                .ifEmpty { "img" }
+            val out = File(cacheDir, "shared_${now}.$ext")
+            val maxBytes = 15 * 1024 * 1024
+            var total = 0
             contentResolver.openInputStream(uri)?.use { input ->
-                out.outputStream().use { input.copyTo(it) }
+                out.outputStream().use { output ->
+                    val buf = ByteArray(8192)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > maxBytes) {
+                            out.delete()
+                            return null
+                        }
+                        output.write(buf, 0, n)
+                    }
+                }
             } ?: return null
+            if (total == 0) {
+                out.delete()
+                return null
+            }
             out.absolutePath
         } catch (e: Exception) {
             null
@@ -408,6 +523,14 @@ class MainActivity : Activity() {
             pendingReminderMinutes = -2
             if (pending >= 0 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
                 ReminderScheduler.setTime(this, pending)
+            } else if (pending >= 0) {
+                ReminderScheduler.setTime(this, -1)
+                mainHandler.post {
+                    webView.evaluateJavascript(
+                        "window.__reminderPermissionDenied && window.__reminderPermissionDenied()",
+                        null,
+                    )
+                }
             }
         }
     }
@@ -420,6 +543,7 @@ class MainActivity : Activity() {
         when (requestCode) {
             RC_SIGN_IN -> {
                 if (auth.handleSignInResult(data)) {
+                    logEvent("sign_in_success")
                     // Warm the token in the background; consent UI appears on
                     // first call if required, then route onward.
                     Thread {
@@ -427,6 +551,7 @@ class MainActivity : Activity() {
                         mainHandler.post { route() }
                     }.start()
                 } else {
+                    logEvent("sign_in_failed")
                     route()
                 }
             }
@@ -452,6 +577,15 @@ class MainActivity : Activity() {
                 filePathCallback = null
             }
         }
+    }
+
+    private fun openExternalUrl(url: String) {
+        val uri = try { Uri.parse(url) } catch (_: Exception) { return }
+        val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return
+        if (scheme != "http" && scheme != "https") return
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (_: Exception) {}
     }
 
     // ------------------------------------------------------------------
@@ -526,8 +660,34 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setSpreadsheetId(id: String) {
-            prefs.edit().putString("spreadsheetId", id.trim()).apply()
+            val next = id.trim()
+            if (next.isNotEmpty() && next != spreadsheetId()) logEvent("sheet_connected")
+            prefs.edit().putString("spreadsheetId", next).apply()
         }
+
+        @JavascriptInterface
+        fun logAnalytics(name: String, paramsJson: String?) {
+            logEvent(name, bundleFromJson(paramsJson))
+        }
+
+        // Latest JS-side session snapshot, kept up to date as cards are shown;
+        // logged as session_end when the activity pauses.
+        @JavascriptInterface
+        fun updateSessionStats(json: String?) {
+            sessionStatsJson = json ?: ""
+        }
+
+        @JavascriptInterface
+        fun setAnalyticsEnabled(enabled: Boolean) {
+            prefs.edit().putBoolean("analyticsEnabled", enabled).apply()
+            try {
+                analytics?.setAnalyticsCollectionEnabled(enabled)
+            } catch (_: Exception) {
+            }
+        }
+
+        @JavascriptInterface
+        fun isAnalyticsEnabled(): Boolean = prefs.getBoolean("analyticsEnabled", true)
 
         @JavascriptInterface
         fun reloadApp() {
@@ -536,11 +696,7 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun openUrl(url: String) {
-            mainHandler.post {
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                } catch (_: Exception) {}
-            }
+            mainHandler.post { openExternalUrl(url) }
         }
 
         @JavascriptInterface
@@ -573,38 +729,73 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun fetchImageBase64(url: String): String {
+            var conn: HttpURLConnection? = null
             return try {
-                val conn = URL(url).openConnection() as HttpURLConnection
-                conn.connectTimeout = 15000
-                conn.readTimeout = 20000
-                conn.instanceFollowRedirects = true
-                conn.setRequestProperty("User-Agent", "StudyShorts/1.0")
+                val parsed = Uri.parse(url)
+                val scheme = parsed.scheme?.lowercase(Locale.ROOT) ?: ""
+                if (scheme != "http" && scheme != "https") {
+                    return JSONObject().put("ok", false).put("error", "scheme").toString()
+                }
+                conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15000
+                    readTimeout = 20000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "StudyShorts/1.0")
+                }
                 val code = conn.responseCode
                 if (code !in 200..299) {
-                    conn.disconnect()
-                    return "{\"ok\":false,\"error\":\"http_$code\"}"
+                    return JSONObject().put("ok", false).put("error", "http_$code").toString()
                 }
-                val mime = (conn.contentType ?: "").substringBefore(';').trim()
+                val mime = (conn.contentType ?: "").substringBefore(';').trim().lowercase(Locale.ROOT)
                 if (!mime.startsWith("image/")) {
-                    conn.disconnect()
-                    return "{\"ok\":false,\"error\":\"not_image\"}"
+                    return JSONObject().put("ok", false).put("error", "not_image").toString()
                 }
-                val bytes = conn.inputStream.readBytes()
-                conn.disconnect()
-                if (bytes.isEmpty() || bytes.size > 10 * 1024 * 1024) {
-                    return "{\"ok\":false,\"error\":\"size\"}"
+                val maxBytes = 10 * 1024 * 1024
+                val contentLength = conn.contentLengthLong
+                if (contentLength > maxBytes) {
+                    return JSONObject().put("ok", false).put("error", "size").toString()
                 }
-                "{\"ok\":true,\"mime\":\"$mime\",\"base64\":\"" +
-                    Base64.encodeToString(bytes, Base64.NO_WRAP) + "\"}"
+                val out = ByteArrayOutputStream()
+                val buf = ByteArray(8192)
+                var total = 0
+                conn.inputStream.use { input ->
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > maxBytes) {
+                            return JSONObject().put("ok", false).put("error", "size").toString()
+                        }
+                        out.write(buf, 0, n)
+                    }
+                }
+                val bytes = out.toByteArray()
+                if (bytes.isEmpty()) {
+                    return JSONObject().put("ok", false).put("error", "size").toString()
+                }
+                JSONObject()
+                    .put("ok", true)
+                    .put("mime", mime)
+                    .put("base64", Base64.encodeToString(bytes, Base64.NO_WRAP))
+                    .toString()
             } catch (e: Exception) {
-                "{\"ok\":false,\"error\":\"fetch\"}"
+                JSONObject().put("ok", false).put("error", "fetch").toString()
+            } finally {
+                conn?.disconnect()
             }
         }
 
         @JavascriptInterface
         fun readFileBase64(path: String): String {
             return try {
-                Base64.encodeToString(File(path).readBytes(), Base64.NO_WRAP)
+                val cacheRoot = cacheDir.canonicalPath + File.separator
+                val target = File(path).canonicalFile
+                if (!target.path.startsWith(cacheRoot) || !target.isFile) return ""
+                val maxBytes = 15 * 1024 * 1024L
+                if (target.length() <= 0L || target.length() > maxBytes) return ""
+                val encoded = Base64.encodeToString(target.readBytes(), Base64.NO_WRAP)
+                if (target.name.startsWith("shared_")) target.delete()
+                encoded
             } catch (e: Exception) {
                 ""
             }

@@ -211,13 +211,24 @@
       body: JSON.stringify({ requests }),
     });
   }
+  function escapeDriveQueryValue(v) {
+    return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
   async function driveList(folderId) {
-    const q = `'${folderId}' in parents and trashed = false`;
-    const url = DRIVE_API + '?q=' + encodeURIComponent(q) +
-      '&pageSize=1000&fields=' + encodeURIComponent('files(id,name,mimeType)') +
+    const safeId = escapeDriveQueryValue(folderId);
+    const q = `'${safeId}' in parents and trashed = false`;
+    const base = DRIVE_API + '?q=' + encodeURIComponent(q) +
+      '&pageSize=1000&fields=' + encodeURIComponent('files(id,name,mimeType),nextPageToken') +
       '&supportsAllDrives=true&includeItemsFromAllDrives=true';
-    const data = await http(url);
-    return (data && data.files) || [];
+    const files = [];
+    let token = '';
+    for (let i = 0; i < 10; i += 1) {
+      const data = await http(base + (token ? '&pageToken=' + encodeURIComponent(token) : ''));
+      if (data && Array.isArray(data.files)) files.push.apply(files, data.files);
+      token = (data && data.nextPageToken) || '';
+      if (!token) break;
+    }
+    return files;
   }
 
   // ------------------------------------------------------------------
@@ -443,17 +454,16 @@
     return { averageRank, todayPlayCount: n(2), totalPlayCount: n(4) };
   }
 
-  async function rowHasStudyCard(sheetName, row) {
-    const { rowData } = await readRange(sheetName, 'A' + row + ':B' + row);
+  async function ensureStudyDate(sheetName, row) {
+    let rowData;
+    try {
+      ({ rowData } = await readRange(sheetName, 'A' + row + ':C' + row));
+    } catch (e) {
+      if (e && e.status === 400) return false;
+      throw e;
+    }
     const cells = (rowData[0] && rowData[0].values) || [];
-    return rowHasAnyContent(cells);
-  }
-
-  async function ensureStudyDate(sheetName, row, gridRows) {
-    const { rowData } = await readRange(sheetName, 'A' + row + ':C' + row);
-    const cells = (rowData[0] && rowData[0].values) || [];
-    const hasText = cells.slice(0, 2).some((c) => cellDisplay(c).trim());
-    if (!hasText && !rowHasAnyContent(cells) && !(await rowHasStudyCard(sheetName, row))) return false;
+    if (!rowHasAnyContent(cells.slice(0, 2))) return false;
     const cCell = cells[2];
     const raw = cellRawValue(cCell);
     const valid = typeof raw === 'number' ? validStudyDate(raw)
@@ -1105,31 +1115,44 @@
     return { ok: true, streak, today, stats };
   };
 
+  const playQueues = new Map();
+  function enqueueSheetPlay(sheet, task) {
+    const prev = playQueues.get(sheet) || Promise.resolve();
+    const run = prev.catch(() => {}).then(task);
+    const tail = run.finally(() => {
+      if (playQueues.get(sheet) === tail) playQueues.delete(sheet);
+    });
+    playQueues.set(sheet, tail);
+    return run;
+  }
+
   Api.recordCardPlay = async function (sheetName, row) {
     const sheet = await resolveSheetName(sheetName);
-    const { rowData } = await readRange(sheet, 'L2:N4');
-    const cell = (r, c) => (((rowData[r - 2] || {}).values) || [])[c - 12] || null;
-    const today = studyToday();
-    if (storedDateKey(cell(2, 12)) !== today) await Api.recordDailyLogin(sheet);
-    const targetRow = Number(row);
-    const { lastRow } = await readSheetGrid(sheet);
-    if (Number.isInteger(targetRow) && targetRow > 0 && targetRow <= lastRow) {
-      await ensureStudyDate(sheet, targetRow);
-    }
-    const todayCount = (Number(cellRawValue(cell(2, 14))) || 0) + 1;
-    const totalCount = (Number(cellRawValue(cell(4, 14))) || 0) + 1;
-    await valuesBatchUpdate([
-      { range: quoteSheetName(sheet) + '!N2', values: [[todayCount]] },
-      { range: quoteSheetName(sheet) + '!N4', values: [[totalCount]] },
-    ], 'USER_ENTERED');
-    return { ok: true, today, todayPlayCount: todayCount, totalPlayCount: totalCount };
+    return enqueueSheetPlay(sheet, async () => {
+      const { rowData } = await readRange(sheet, 'L2:N4');
+      const cell = (r, c) => (((rowData[r - 2] || {}).values) || [])[c - 12] || null;
+      const today = studyToday();
+      const rolledOver = storedDateKey(cell(2, 12)) !== today;
+      if (rolledOver) await Api.recordDailyLogin(sheet);
+      const targetRow = Number(row);
+      if (Number.isInteger(targetRow) && targetRow > 0) {
+        await ensureStudyDate(sheet, targetRow);
+      }
+      const baseToday = rolledOver ? 0 : (Number(cellRawValue(cell(2, 14))) || 0);
+      const todayCount = baseToday + 1;
+      const totalCount = (Number(cellRawValue(cell(4, 14))) || 0) + 1;
+      await valuesBatchUpdate([
+        { range: quoteSheetName(sheet) + '!N2', values: [[todayCount]] },
+        { range: quoteSheetName(sheet) + '!N4', values: [[totalCount]] },
+      ], 'USER_ENTERED');
+      return { ok: true, today, todayPlayCount: todayCount, totalPlayCount: totalCount };
+    });
   };
 
   Api.updateStudySkip = async function (row, sheetName) {
     const sheet = await resolveSheetName(sheetName);
     const targetRow = Number(row);
-    const { lastRow } = await readSheetGrid(sheet);
-    if (!Number.isInteger(targetRow) || targetRow < 1 || targetRow > lastRow) return { ok: false };
+    if (!Number.isInteger(targetRow) || targetRow < 1) return { ok: false };
     return { ok: await ensureStudyDate(sheet, targetRow), row: targetRow };
   };
 
@@ -1156,10 +1179,15 @@
       throw new Error('問題のテキストと有効な行番号が必要です');
     }
     const sheet = await resolveSheetName(sheetName);
-    const { lastRow } = await readSheetGrid(sheet);
-    if (targetRow > lastRow) throw new Error('カードが見つかりません');
-    const { rowData } = await readRange(sheet, `A${targetRow}:G${targetRow}`);
+    let rowData;
+    try {
+      ({ rowData } = await readRange(sheet, `A${targetRow}:G${targetRow}`));
+    } catch (e) {
+      if (e && e.status === 400) throw new Error('カードが見つかりません');
+      throw e;
+    }
     const cells = (rowData[0] && rowData[0].values) || [];
+    if (!rowHasAnyContent(cells.slice(0, 2))) throw new Error('カードが見つかりません');
     const current = [
       cellDisplay(cells[0]).trim() || extractImageFormulaUrl(cellFormula(cells[0])),
       cellDisplay(cells[1]).trim() || extractImageFormulaUrl(cellFormula(cells[1])),
@@ -1205,7 +1233,7 @@
     let row = 1;
     for (let i = rows.length - 1; i >= 0; i -= 1) {
       const cells = (rows[i] || []).slice(0, 7);
-      if (cells.some((c) => cellDisplay(c).trim())) { row = i + 2; break; }
+      if (rowHasAnyContent(cells)) { row = i + 2; break; }
     }
     const requiredRows = Math.max(row, 4);
     if (requiredRows > sheetMeta.rowCount) {
@@ -1264,7 +1292,7 @@
     let startRow = 1;
     for (let i = rows.length - 1; i >= 0; i -= 1) {
       const cells = (rows[i] || []).slice(0, 7);
-      if (cells.some((c) => cellDisplay(c).trim())) { startRow = i + 2; break; }
+      if (rowHasAnyContent(cells)) { startRow = i + 2; break; }
     }
     const endRow = startRow + cleaned.length - 1;
     const requiredRows = Math.max(endRow, 4);
@@ -1783,6 +1811,7 @@
         prefill = String(share.text || '');
       } else if (share.type === 'image' && share.path) {
         const b64 = window.AndroidBridge.readFileBase64(share.path);
+        if (!b64) throw new Error('共有画像を読み込めませんでした');
         const fileId = await driveUploadShareImage(String(share.mime || 'image/jpeg'), b64);
         if (fileId) prefill = 'https://drive.google.com/thumbnail?id=' + fileId;
       }
@@ -1796,8 +1825,12 @@
   }
 
   if (window.AndroidBridge && typeof window.AndroidBridge.consumePendingShare === 'function') {
-    const shareTimer = setInterval(() => { tryConsumeShare(); }, 600);
-    setTimeout(() => clearInterval(shareTimer), 120000);
+    const shareTimer = setInterval(() => {
+      if (!shareTargetReady()) return;
+      clearInterval(shareTimer);
+      tryConsumeShare();
+    }, 600);
+    setTimeout(() => clearInterval(shareTimer), 60000);
     window.__shareArrived = function () { tryConsumeShare(); };
   }
 

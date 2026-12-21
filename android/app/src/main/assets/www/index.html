@@ -3230,6 +3230,10 @@
           <div><strong id="featureAutoScrollLabel">オートスクロール</strong><small>設定メニューにオートスクロール項目を表示します</small></div>
           <button class="settings-switch" id="toggleFeatureAutoScroll" type="button" role="switch" aria-checked="true" aria-labelledby="featureAutoScrollLabel"></button>
         </div>
+        <div class="settings-row" id="analyticsRow" hidden>
+          <div><strong id="analyticsLabel">匿名の利用統計</strong><small>アプリ改善のため、カード内容を含まない匿名の操作記録だけを送信します</small></div>
+          <button class="settings-switch" id="toggleAnalytics" type="button" role="switch" aria-checked="true" aria-labelledby="analyticsLabel"></button>
+        </div>
         <button class="tool" id="titleTutorialBtn" type="button" style="width:100%;margin-top:14px">使い方を見る</button>
         <div class="editor-actions"><button type="button" id="titleSettingsClose">閉じる</button></div>
       </dialog>
@@ -3395,6 +3399,8 @@
       const titleSettingsDialog = document.getElementById('titleSettingsDialog');
       const toggleFeatureSpeech = document.getElementById('toggleFeatureSpeech');
       const toggleFeatureAutoScroll = document.getElementById('toggleFeatureAutoScroll');
+      const analyticsRow = document.getElementById('analyticsRow');
+      const toggleAnalytics = document.getElementById('toggleAnalytics');
       const titleSettingsClose = document.getElementById('titleSettingsClose');
       const tutorialDialog = document.getElementById('tutorialDialog');
       const tutorialClose = document.getElementById('tutorialClose');
@@ -3851,6 +3857,9 @@
         initialLoadingStartedAt: performance.now(),
         initialLoadingTimer: 0,
         initialLoadingComplete: false,
+        sessionCardsSeen: 0,
+        sessionMilestones: new Set(),
+        lastStudyKey: '',
         singleTapTimer: 0,
         effectTimer: 0,
         dragFrame: 0,
@@ -4619,6 +4628,16 @@
           return;
         }
 
+        if (!keepRound) {
+          const studyKey = `${state.selectedSheetNames.join('|')}#${state.items.length}`;
+          if (state.lastStudyKey !== studyKey) {
+            state.lastStudyKey = studyKey;
+            logAnalyticsEvent('study_start', {
+              deck_size: state.items.length,
+              sheets: state.selectedSheetNames.length,
+            });
+          }
+        }
         empty.classList.remove('visible');
         snapTo(0, false);
         preloadAroundIndex(0);
@@ -5742,10 +5761,12 @@
           void bookPanel.offsetWidth;
           app.classList.remove('page-dragging');
           scheduleAuto();
+          pushSessionStats();
           return;
         }
         bookPanel.classList.add('visible');
         scheduleAuto();
+        pushSessionStats();
         requestAnimationFrame(() => setBooksReveal(pageWidth()));
       }
 
@@ -5768,6 +5789,7 @@
         titleScreen.classList.remove('hidden');
         titleScreen.removeAttribute('aria-hidden');
         scheduleAuto();
+        pushSessionStats();
         titleStart.focus();
       }
 
@@ -5775,6 +5797,7 @@
         titleScreen.classList.add('hidden');
         titleScreen.setAttribute('aria-hidden', 'true');
         hideLoading();
+        pushSessionStats();
         openBooks(true);
       });
 
@@ -6084,6 +6107,41 @@
         markCardShown();
       }
 
+      // Anonymous funnel analytics (Firebase): no card content, no user ID —
+      // only which step/position users reach before quitting.
+      function logAnalyticsEvent(name, params) {
+        try {
+          if (window.AndroidBridge && typeof AndroidBridge.logAnalytics === 'function') {
+            AndroidBridge.logAnalytics(name, params ? JSON.stringify(params) : null);
+          }
+        } catch (e) {}
+      }
+
+      function currentScreenName() {
+        if (bookPanel.classList.contains('visible')) return 'books';
+        if (!titleScreen.classList.contains('hidden')) return 'title';
+        return 'feed';
+      }
+
+      // Pushed to native so MainActivity can emit session_end on onPause even
+      // after JS is frozen by WebView.onPause().
+      function pushSessionStats() {
+        try {
+          if (!window.AndroidBridge || typeof AndroidBridge.updateSessionStats !== 'function') return;
+          const item = activeItem();
+          AndroidBridge.updateSessionStats(JSON.stringify({
+            screen: currentScreenName(),
+            cards_seen: state.sessionCardsSeen,
+            last_index: state.index,
+            deck_size: state.items.length,
+            sheet: item ? sheetNameForItem(item) : (state.currentSheet || ''),
+            sheets: state.selectedSheetNames.length,
+          }));
+        } catch (e) {}
+      }
+
+      window.addEventListener('pagehide', pushSessionStats);
+
       // Watch-time tracking: records how long each card stayed on screen as an
       // exponential moving average (progress.viewMs). Clamped so panel-open or
       // idle time can't inflate it beyond 60s.
@@ -6113,6 +6171,7 @@
         if (document.hidden) {
           markCardShown();
           state.cardShownAt = 0;
+          pushSessionStats();
         } else if (state.shownItemId) {
           state.cardShownAt = Date.now();
         }
@@ -6416,6 +6475,14 @@
         progress.seen += 1;
         state.todayPlayCount += 1;
         state.totalPlayCount += 1;
+        state.sessionCardsSeen += 1;
+        [5, 10, 25, 50, 100, 200].forEach((milestone) => {
+          if (state.sessionCardsSeen >= milestone && !state.sessionMilestones.has(milestone)) {
+            state.sessionMilestones.add(milestone);
+            logAnalyticsEvent(`cards_${milestone}`, { last_index: state.index });
+          }
+        });
+        pushSessionStats();
         state.deckStats.forEach((deck) => {
           if (deck.sheetName === itemSheetName) {
             deck.todayPlayCount = Number(deck.todayPlayCount || 0) + 1;
@@ -6736,6 +6803,13 @@
         speechRate.value = String(state.speechRate);
         reminderRow.hidden = !(window.AndroidBridge && typeof AndroidBridge.setReminder === 'function');
         reminderTime.value = state.reminderTime;
+        const analyticsSupported = !!(window.AndroidBridge && typeof AndroidBridge.setAnalyticsEnabled === 'function');
+        if (analyticsRow) analyticsRow.hidden = !analyticsSupported;
+        if (analyticsSupported && toggleAnalytics) {
+          try {
+            toggleAnalytics.setAttribute('aria-checked', String(AndroidBridge.isAnalyticsEnabled()));
+          } catch (e) {}
+        }
       }
 
       function stopSpeech() {
@@ -7982,6 +8056,12 @@
           AndroidBridge.setReminder(state.reminderTime);
         }
       });
+      window.__reminderPermissionDenied = function () {
+        state.reminderTime = '';
+        if (reminderTime) reminderTime.value = '';
+        saveUiPreferences();
+        showToast('通知の許可が必要なためリマインダーをオフにしました');
+      };
       titleSettingsBtn?.addEventListener('click', () => {
         syncPlaybackSettings();
         titleSettingsDialog?.showModal();
@@ -8075,6 +8155,12 @@
         }
         saveUiPreferences();
         syncPlaybackSettings();
+      });
+      toggleAnalytics?.addEventListener('click', () => {
+        const next = toggleAnalytics.getAttribute('aria-checked') !== 'true';
+        toggleAnalytics.setAttribute('aria-checked', String(next));
+        try { AndroidBridge.setAnalyticsEnabled(next); } catch (e) {}
+        showToast(next ? '匿名の利用統計：オン' : '匿名の利用統計：オフ');
       });
       toggleLeftHandMode.addEventListener('click', () => {
         state.leftHandMode = !state.leftHandMode;
@@ -8345,6 +8431,7 @@
         loadShelfBooks();
         google.script.run
           .withSuccessHandler((startup) => {
+            logAnalyticsEvent('shelves_ready', { sheets: (startup?.names || []).length });
             state.sheetNames = startup?.names || [];
             state.startupReady = true;
             state.startupFailed = false;
@@ -10035,6 +10122,19 @@
           spreadsheetDialog.close();
           return true;
         }
+        if (bgManageDialog?.open) {
+          bgManageDialog.close();
+          return true;
+        }
+        if (titleSettingsDialog?.open) {
+          titleSettingsDialog.close();
+          return true;
+        }
+        if (tutorialDialog?.open) {
+          markTutorialSeen();
+          tutorialDialog.close();
+          return true;
+        }
         if (trophyCollection?.open) {
           trophyCollection.close();
           return true;
@@ -10074,6 +10174,8 @@
         return true;
       };
 
+      logAnalyticsEvent('app_launch');
+      pushSessionStats();
       loadBooks();
       initCloudSync();
     </script>

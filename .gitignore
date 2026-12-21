@@ -3,3 +3,4 @@ preview-*.html
 android/local.properties
 android/.gradle/
 android/app/build/
+android/app/google-services.json

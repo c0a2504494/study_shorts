@@ -96,6 +96,42 @@ WebViewClient がインターセプトして `alt=media` で OAuth 付き取得�
 
 追加先の本はダイアログ内で選択する（既存のカード追加 UI をそのまま利用）。
 
+## 離脱ポイントの集計（Firebase Analytics・任意）
+
+「ユーザーがどこでアプリを辞めるか」を開発者向けに集計する仕組みを内蔵している。
+`google-services.json` を置かなければ全コードは no-op なので、不要なら何もしなくてよい。
+
+### 有効化（無料・5分）
+
+1. https://console.firebase.google.com で新規プロジェクト（既存の Google Cloud
+   プロジェクトを選んでもよい）
+2. 「Android アプリを追加」→ パッケージ名 `com.studyshorts.app` で登録
+3. `google-services.json` を `android/app/` に置く（.gitignore 済み・リポジトリには入らない）
+4. ビルドすると `google-services` プラグインが自動適用され、Analytics が有効になる
+
+### 記録されるイベント（カード内容・ユーザーID は一切含まない）
+
+| イベント | タイミング | ファネルでの意味 |
+|---|---|---|
+| `app_launch` / `session_start`（自動） | 起動 | 入口 |
+| `setup_shown` | セットアップ画面表示 | 初期設定に到達 |
+| `sign_in_success` / `sign_in_failed` | Google サインイン結果 | サインイン離脱 |
+| `sheet_connected` | スプレッドシート接続 | セットアップ完了 |
+| `shelves_ready` | 本棚一覧の読込成功 | アプリ本体到達 |
+| `study_start` | 空でないデッキ構築 | 学習開始 |
+| `cards_5` / `cards_10` / `cards_25` / `cards_50` / `cards_100` / `cards_200` | セッション内 N 枚目到達 | 学習継続度 |
+| `share_import` | 共有メニューから追加 | 共有導線の利用度 |
+| `session_end` | アプリがバックグラウンドへ | **離脱ポイント**：`screen`（setup/title/books/feed）、`last_index`、`cards_seen`、`deck_size`、`sheet`、`duration_s` |
+
+Firebase Console の「Analytics → イベント」で件数を確認し、
+「分析（Explorations）→ ファネル」で `app_launch → sign_in_success → sheet_connected
+→ shelves_ready → study_start → cards_10 → cards_50 → cards_100` を登録すると
+各ステップの離脱率が可視化される。`session_end` の `screen` パラメータで
+「どの画面で閉じたか」、`cards_seen` / `last_index` で「何枚目でやめたか」がわかる。
+
+ユーザーは設定画面の「匿名の利用統計」でいつでもオフにできる
+（OFF で以後の送信は全停止。プライバシーポリシーにも記載済み）。
+
 ## 残タスク・既知の制約
 
 - 音声読み上げはネイティブ TTS ブリッジ経由で動作（api-bridge.js が speechSynthesis をポリフィル）
