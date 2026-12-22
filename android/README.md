@@ -66,19 +66,46 @@ https://developer.android.com/studio から。Android SDK（API 34）も一緒�
 
 ## リリース（Play ストア公開時）
 
-1. リリース用キーストアを作成 → `signingReport` / `keytool` でリリース SHA-1 を取得
-2. 同じ OAuth クライアント設定にリリース SHA-1 の Android クライアントを**追加**
-3. Play Console の「アプリ署名」で Google 管理の署名鍵を使う場合は、その最終 SHA-1 も登録要
-4. **OAuth 同意画面の審査**: 外部公開するには Google へ審査提出が必要
-   （スコープは sensitive 扱い。プライバシーポリシー URL と用途説明が必要。審査は数日〜数週間）
-   - 未審査のままだと外部ユーザーは上限 100 人＋警告画面
-   - **プライバシーポリシー**: `../docs/privacy-policy.md` に日英ドラフトあり。
-     公開方法: GitHub でこのリポジトリを push → Settings → Pages →
-     Source「Deploy from a branch」→ Branch `main` / フォルダ `/docs` → 保存。
-     `https://<user>.github.io/<repo>/privacy-policy` が公開URLになる
-     （`<user>`/`<repo>` は自分のものに置き換え。審査フォームにはこのURLを入力。
-     ポリシー内の `<!-- TODO: 名前 / メールアドレス -->` を自分の連絡先に要置換）
-5. `build.gradle.kts` の versionCode/versionName を上げて AAB を生成 → Play Console にアップロード
+### 1. アップロード用キーストアを作る（初回のみ・絶対に失くさない）
+
+```
+cd android
+keytool -genkeypair -v -keystore study-shorts-upload.jks -alias studyshorts -keyalg RSA -keysize 4096 -validity 10000
+keytool -list -v -keystore study-shorts-upload.jks -alias studyshorts
+```
+
+`keystore.properties.example` を `keystore.properties` にコピーして 4 つの値を記入する
+（`storeFile` は `android/` からの相対パス）。`keystore.properties` と `*.jks` は `.gitignore` 済み。
+
+- `keystore.properties` があれば `assembleRelease` / `bundleRelease` は自動でリリース署名される
+- 無ければ未署名ビルド（`app-release-unsigned.apk`）になるだけで、ビルド自体は通る
+- キーストアとパスワードは**別々の場所にバックアップ**する。失くすと更新版を公開できなくなる
+  （Play アプリ署名を有効にしていれば、アップロード鍵の再発行を申請できる）
+
+### 2. OAuth クライアントにリリース SHA-1 を追加
+
+上の `keytool -list -v` で出る SHA-1 を、デバッグ用と同じ Google Cloud プロジェクトの
+Android OAuth クライアントとして追加する（パッケージ名は `com.studyshorts.app`）。
+
+### 3. OAuth 同意画面の審査
+
+スコープの内訳、`drive.readonly`（restricted）を残すか外すかの判断、
+審査フォームに貼る英文の用途説明とデモ動画の構成は
+[`../docs/oauth-verification.md`](../docs/oauth-verification.md) にまとめてある。
+
+### 4. プライバシーポリシーを公開
+
+原本は `../docs/privacy-policy.md`。`node make-privacy-page.js`（リポジトリ直下）で
+`../docs/index.html` を生成してから push し、GitHub の Settings → Pages →
+Source「Deploy from a branch」→ Branch `main` / フォルダ `/docs` を選ぶ。
+公開URLは `https://<user>.github.io/<repo>/`（`<user>`/`<repo>` は自分のもの）。
+Play Console と OAuth 審査フォームにはこのURLを入力する。
+
+### 5. AAB を生成してアップロード
+
+`build.gradle.kts` の versionCode/versionName を上げてから
+`gradle bundleRelease` → `app/build/outputs/bundle/release/app-release.aab` を
+Play Console にアップロードする。
 
 ## Drive 画像について
 
@@ -152,5 +179,11 @@ Firebase Console の「Analytics → イベント」で件数を確認し、
 
 ランチャーアイコンはアダプティブアイコン（`res/drawable/ic_launcher_*`）。
 minSdk 26 なので PNG mipmaps は不要。
-Play ストア掲載用の 512px アイコンは `store-assets/play-icon.svg`
-（PNG 変換は Android Studio の Image Asset Studio か任意の SVG→PNG ツールで）。
+
+Play ストア掲載用の画像は `store-assets/play-icon.svg` を原本に
+`node store-assets/make-store-graphics.js` で生成する（Edge/Chrome をヘッドレス起動）。
+
+- `store-assets/icon-512.png` — 512×512（角丸なしの正方形で出力）
+- `store-assets/feature-graphic-1024x500.png` — 1024×500
+
+スクリーンショット（4〜6 枚・最短辺 1080px 以上）は実機で撮る。

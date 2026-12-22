@@ -1203,6 +1203,7 @@
       .empty.visible { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
       .empty-icon { width: 64px; height: 64px; fill: #3f5a4c; opacity: .8; }
       .empty p { max-width: 360px; margin: 0; color: rgb(255 255 255 / 78%); font-size: 16px; line-height: 1.6; }
+      .empty-actions, .empty-add-card { pointer-events: auto; }
       .loading-screen {
         position: fixed;
         inset: 0;
@@ -1229,6 +1230,7 @@
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
+        transition: opacity .45s ease, visibility .45s;
       }
       .title-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
       .title-logo {
@@ -1360,8 +1362,51 @@
       }
       .title-settings-btn:active { transform: scale(.92); }
       .title-settings-btn .icon { width: 22px; height: 22px; }
+      .title-screen:not(.hidden) .title-logo {
+        animation: title-rise .7s cubic-bezier(.16, 1, .3, 1) backwards,
+                   flame-flicker 3.2s ease-in-out .8s infinite;
+      }
+      .title-screen:not(.hidden) .title-copy h1 {
+        animation: title-rise .7s cubic-bezier(.16, 1, .3, 1) .12s backwards;
+      }
+      .title-screen:not(.hidden) .title-tagline {
+        animation: title-rise .7s cubic-bezier(.16, 1, .3, 1) .22s backwards;
+      }
+      .title-screen:not(.hidden) .title-start {
+        animation: title-rise .7s cubic-bezier(.16, 1, .3, 1) .32s backwards,
+                   start-breathe 2.6s ease-in-out 1.1s infinite;
+      }
+      .title-screen:not(.hidden) .title-bg-btn {
+        animation: title-rise .7s cubic-bezier(.16, 1, .3, 1) .42s backwards;
+      }
+      .title-screen:not(.hidden) .title-settings-btn {
+        animation: title-fade .55s ease .5s backwards;
+      }
+      dialog[open] { animation: dialog-in .22s cubic-bezier(.16, 1, .3, 1); }
+      @keyframes title-rise {
+        from { opacity: 0; transform: translateY(18px) scale(.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes title-fade { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes flame-flicker {
+        0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 6px 24px rgb(47 168 122 / 35%)); }
+        30% { transform: scale(1.035) rotate(-1.2deg); filter: drop-shadow(0 8px 30px rgb(47 168 122 / 52%)); }
+        60% { transform: scale(.985) rotate(1deg); filter: drop-shadow(0 5px 22px rgb(47 168 122 / 28%)); }
+      }
+      @keyframes start-breathe {
+        0%, 100% { box-shadow: 0 10px 28px rgb(0 0 0 / 45%), 0 0 34px rgb(47 168 122 / 30%), inset 0 1px 0 rgb(255 255 255 / 14%); }
+        50% { box-shadow: 0 10px 28px rgb(0 0 0 / 45%), 0 0 54px rgb(47 168 122 / 55%), inset 0 1px 0 rgb(255 255 255 / 14%); }
+      }
+      @keyframes dialog-in {
+        from { opacity: 0; transform: translateY(10px) scale(.97); }
+        to { opacity: 1; transform: none; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .title-screen, .title-start { transition: none; }
+        .title-screen .title-logo, .title-screen .title-copy h1,
+        .title-screen .title-tagline, .title-screen .title-start,
+        .title-screen .title-bg-btn, .title-screen .title-settings-btn,
+        dialog[open] { animation: none; }
       }
       .loading-box {
         display: grid;
@@ -1377,6 +1422,48 @@
         border-top-color: #fff;
         border-radius: 50%;
         animation: spin 820ms linear infinite;
+      }
+      .loading-flame {
+        width: 46px;
+        height: auto;
+        fill: #2fa87a;
+        animation: flame-flicker 3.2s ease-in-out infinite;
+      }
+      .loading-screen.visible .loading-box {
+        animation: title-rise .45s cubic-bezier(.16, 1, .3, 1) backwards;
+      }
+      .loading-box > div:last-child::after {
+        content: '';
+        display: inline-block;
+        width: 1.1em;
+        text-align: left;
+        animation: loading-dots 1.5s steps(1) infinite;
+      }
+      @keyframes loading-dots {
+        0% { content: ''; }
+        25% { content: '.'; }
+        50% { content: '..'; }
+        75% { content: '...'; }
+      }
+      .empty .empty-icon { animation: flame-flicker 3.2s ease-in-out infinite; }
+      .empty p.loading-msg { animation: loading-pulse 1.6s ease-in-out infinite; }
+      @keyframes loading-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+      .empty-icon.celebrate-pop { animation: celebrate 650ms ease-out; }
+      .confetti-piece {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 60;
+        width: 10px;
+        height: 14px;
+        border-radius: 2px;
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .loading-flame, .loading-screen .loading-box,
+        .loading-box > div:last-child::after,
+        .empty .empty-icon, .empty p.loading-msg,
+        .empty-icon.celebrate-pop { animation: none; }
       }
 
       @keyframes pop {
@@ -2346,14 +2433,19 @@
       }
       .celebration { color-scheme: dark; width: min(88vw, 360px); border: 1px solid rgb(88 201 150 / 32%); border-radius: 24px; padding: 30px 24px 26px; text-align: center; background: linear-gradient(180deg, #17261f 0%, #111a16 100%); color: #edf6f1; box-shadow: 0 24px 100px #000a; }
       .celebration::backdrop { background: rgb(5 12 9 / 72%); backdrop-filter: blur(6px); }
-      .celebration-icon { display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto 8px; animation: celebrate 650ms ease-out; }
+      .celebration-icon { display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto 8px; animation: celebrate-hard 1s cubic-bezier(.2,1.3,.45,1) both, trophy-glow 2.2s ease-in-out 1.05s infinite; }
       .celebration-icon svg { width: 76px; height: 76px; display: block; }
-      .celebration h2 { font-size: 22px; margin: 4px 0 8px; color: #f3faf6; }
+      .celebration h2 { font-size: 22px; margin: 4px 0 8px; color: #f3faf6; animation: title-pop 480ms 320ms cubic-bezier(.2,1.4,.4,1) both; }
       .celebration p { line-height: 1.75; color: #a8bfb3; margin: 0; font-size: 14px; }
       .speak-action:disabled { opacity: .65; cursor: default; }
       .speak-action.is-reserved:disabled::after { content: '予約済み'; display: block; font-size: 10px; font-weight: 800; line-height: 1.1; color: #fff; }
       .celebration button { margin-top: 16px; padding: 13px 36px; border: 0; border-radius: 24px; background: #2fa87a; color: #052014; font-weight: 800; cursor: pointer; }
       @keyframes celebrate { 0% { transform: scale(.3) rotate(-18deg); } 60% { transform: scale(1.2) rotate(8deg); } 100% { transform: scale(1); } }
+      @keyframes celebrate-hard { 0% { transform: scale(.08) rotate(-34deg); } 40% { transform: scale(1.55) rotate(12deg); } 62% { transform: scale(.88) rotate(-6deg); } 82% { transform: scale(1.08) rotate(3deg); } 100% { transform: scale(1); } }
+      @keyframes trophy-glow { 0%, 100% { filter: drop-shadow(0 0 8px rgb(250 204 21 / 40%)); transform: scale(1); } 50% { filter: drop-shadow(0 0 26px rgb(250 204 21 / 85%)); transform: scale(1.07); } }
+      @keyframes title-pop { from { transform: translateY(10px) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+      .celebration-flash { position: fixed; inset: 0; z-index: 70; pointer-events: none; background: radial-gradient(circle at 50% 40%, rgb(250 204 21 / 65%), rgb(250 204 21 / 20%) 36%, transparent 68%); }
+      .celebration-ring { position: fixed; left: 50%; top: 40%; z-index: 70; width: 84px; height: 84px; margin: -42px 0 0 -42px; border: 6px solid #facc15; border-radius: 50%; pointer-events: none; }
       .tutorial-steps { display: grid; gap: 13px; margin: 14px 0 4px; }
       .tutorial-step { display: flex; gap: 12px; align-items: flex-start; }
       .tutorial-step .icon { flex: 0 0 24px; width: 24px; height: 24px; color: #7cd9af; margin-top: 1px; }
@@ -2373,7 +2465,7 @@
       .tutorial-live-btns button { padding: 8px 18px; border-radius: 20px; border: 1px solid #46524b; background: transparent; color: #cfe2d7; font: inherit; font-size: 12px; cursor: pointer; }
       .tutorial-live-btns #tutorialLiveNext { background: #2fa87a; border-color: #2fa87a; color: #052014; font-weight: 800; }
       @media (prefers-reduced-motion: reduce) {
-        .celebration-icon { animation: none; }
+        .celebration-icon, .celebration h2 { animation: none; }
         .sheet-panel, .drawer { transition: none; }
       }
 
@@ -2602,20 +2694,27 @@
       .bulk-preview-table th { color: #8ea79a; background: #18231d; position: sticky; top: 0; }
       .spreadsheet-dialog { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
       .sheet-account-card {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 10px 12px;
+        padding: 12px 14px;
         border-radius: 12px;
         background: #18231e;
         border: 1px solid rgb(255 255 255 / 10%);
-        margin-bottom: 10px;
+        margin-bottom: 12px;
       }
-      .sheet-account-info { min-width: 0; }
-      .sheet-account-name { font-size: 13px; font-weight: 800; color: #edf5f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .sheet-account-sub { font-size: 11.5px; color: #8ea79a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .sheet-account-btns { display: flex; gap: 6px; flex-shrink: 0; }
+      .sheet-account-head { display: flex; align-items: center; gap: 11px; min-width: 0; }
+      .sheet-account-avatar {
+        width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+        display: grid; place-items: center;
+        background: linear-gradient(135deg, #37c98f, #1d7a56);
+        color: #05231a; font-size: 17px; font-weight: 900;
+      }
+      .sheet-account-info { min-width: 0; flex: 1; }
+      .sheet-account-name { font-size: 14px; font-weight: 800; color: #edf5f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .sheet-account-sub { font-size: 11.5px; color: #8ea79a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+      .sheet-account-actions { display: flex; gap: 6px; margin-top: 10px; }
+      .sheet-account-actions > .sheet-mini-btn { flex: 1; }
+      .sheet-account-actions .sheet-mini-btn { min-height: 36px; padding: 0 8px; font-size: 12.5px; white-space: nowrap; }
+      .sheet-account-btns { display: flex; gap: 6px; flex: 2; }
+      .sheet-account-btns .sheet-mini-btn { flex: 1; }
       .sheet-mini-btn {
         min-height: 32px;
         padding: 0 10px;
@@ -2628,6 +2727,10 @@
         cursor: pointer;
       }
       .sheet-mini-btn.danger { border-color: rgb(248 113 113 / 35%); color: #fca5a5; }
+      .sheet-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+      .sheet-picker-heading { font-size: 13px; font-weight: 800; color: #cfe2d7; }
+      .sheet-picker-hint { font-size: 11px; color: #7f938a; margin-top: 1px; }
+      .sheet-picker-icon { flex-shrink: 0; font-size: 14px; opacity: .85; }
       .sheet-picker-list { display: grid; gap: 6px; max-height: 220px; overflow-y: auto; margin-top: 8px; }
       .sheet-picker-item {
         width: 100%;
@@ -3061,20 +3164,28 @@
       <dialog class="card-editor spreadsheet-dialog" id="spreadsheetDialog" aria-labelledby="spreadsheetDialogTitle">
         <h2 id="spreadsheetDialogTitle">スプレッドシート・アカウント</h2>
         <div class="sheet-account-card">
-          <div class="sheet-account-info">
-            <div class="sheet-account-name" id="sheetAccountName">読み込み中…</div>
-            <div class="sheet-account-sub" id="sheetAccountSub"></div>
-            <button class="sheet-mini-btn" id="sheetOpenBtn" type="button" style="margin-top:8px" hidden>スプレッドシートを開く</button>
+          <div class="sheet-account-head">
+            <div class="sheet-account-avatar" id="sheetAccountAvatar" aria-hidden="true">•</div>
+            <div class="sheet-account-info">
+              <div class="sheet-account-name" id="sheetAccountName">読み込み中…</div>
+              <div class="sheet-account-sub" id="sheetAccountSub"></div>
+            </div>
           </div>
-          <div class="sheet-account-btns" id="sheetAccountBtns" hidden>
-            <button class="sheet-mini-btn" id="sheetSwitchAccountBtn" type="button">切替</button>
-            <button class="sheet-mini-btn danger" id="sheetSignOutBtn" type="button">ログアウト</button>
+          <div class="sheet-account-actions">
+            <button class="sheet-mini-btn" id="sheetOpenBtn" type="button" hidden>シートを開く</button>
+            <div class="sheet-account-btns" id="sheetAccountBtns" hidden>
+              <button class="sheet-mini-btn" id="sheetSwitchAccountBtn" type="button">切替</button>
+              <button class="sheet-mini-btn danger" id="sheetSignOutBtn" type="button">ログアウト</button>
+            </div>
           </div>
         </div>
         <div id="sheetPickerSection">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-            <span class="settings-note" style="margin:0;color:#cfe2d7;font-weight:750">棚（study_shortsフォルダのスプレッドシート）</span>
-            <button class="sheet-mini-btn" id="sheetPickerReload" type="button">更新</button>
+          <div class="sheet-picker-head">
+            <div>
+              <div class="sheet-picker-heading">棚</div>
+              <div class="sheet-picker-hint">study_shortsフォルダ内のスプレッドシート</div>
+            </div>
+            <button class="sheet-mini-btn" id="sheetPickerReload" type="button">↻ 更新</button>
           </div>
           <input class="card-table-search" id="sheetPickerSearch" type="search" placeholder="棚の名前で検索…" autocomplete="off">
           <div class="sheet-picker-list" id="sheetPickerList"></div>
@@ -3118,6 +3229,10 @@
         <div class="settings-row">
           <div><strong id="featureAutoScrollLabel">オートスクロール</strong><small>設定メニューにオートスクロール項目を表示します</small></div>
           <button class="settings-switch" id="toggleFeatureAutoScroll" type="button" role="switch" aria-checked="true" aria-labelledby="featureAutoScrollLabel"></button>
+        </div>
+        <div class="settings-row" id="analyticsRow" hidden>
+          <div><strong id="analyticsLabel">匿名の利用統計</strong><small>アプリ改善のため、カード内容を含まない匿名の操作記録だけを送信します</small></div>
+          <button class="settings-switch" id="toggleAnalytics" type="button" role="switch" aria-checked="true" aria-labelledby="analyticsLabel"></button>
         </div>
         <button class="tool" id="titleTutorialBtn" type="button" style="width:100%;margin-top:14px">使い方を見る</button>
         <div class="editor-actions"><button type="button" id="titleSettingsClose">閉じる</button></div>
@@ -3191,9 +3306,11 @@
           <button type="button" class="retry-btn" id="emptyRetryBtn">再読み込み</button>
           <button type="button" class="retry-btn secondary" id="emptySheetBtn" hidden>シートを切替</button>
         </div>
+        <button type="button" class="retry-btn empty-add-card" id="emptyAddCardBtn" hidden>＋ カードを追加</button>
       </div>
       <div class="loading-screen visible" id="loadingScreen" aria-hidden="true">
         <div class="loading-box">
+          <svg class="loading-flame" viewBox="0 0 108 108" aria-hidden="true"><path d="M54,88c-14.4,0 -24.5,-10.2 -24.5,-23.6 0,-8.8 5.2,-16.7 12.4,-23.6 -0.7,9.8 3.9,13.4 6.9,14.7 -0.3,-12.1 6.2,-20.9 15.4,-29.8 -0.7,13.4 4.9,19.3 10.8,27.2 3.1,-2.6 6.7,-6.9 8.5,-10.6C89.2,52.4 78.5,88 54,88ZM54,79c-7.2,0 -11.8,-4.9 -11.8,-11.1 0,-5.2 3.9,-9.5 9.2,-14.7 -0.3,6.5 3.6,8.2 5.9,9.2 -1,-4.6 -0.3,-8.2 1.6,-11.8 -7.9,5.6 -12.8,12.4 -12.8,17.3 0,6.2 4.3,11.1 11.9,11.1Z"/></svg>
           <div class="loading-spinner"></div>
           <div>読み込み中</div>
         </div>
@@ -3282,6 +3399,8 @@
       const titleSettingsDialog = document.getElementById('titleSettingsDialog');
       const toggleFeatureSpeech = document.getElementById('toggleFeatureSpeech');
       const toggleFeatureAutoScroll = document.getElementById('toggleFeatureAutoScroll');
+      const analyticsRow = document.getElementById('analyticsRow');
+      const toggleAnalytics = document.getElementById('toggleAnalytics');
       const titleSettingsClose = document.getElementById('titleSettingsClose');
       const tutorialDialog = document.getElementById('tutorialDialog');
       const tutorialClose = document.getElementById('tutorialClose');
@@ -3511,6 +3630,9 @@
       const emptyActions = document.getElementById('emptyActions');
       const emptyRetryBtn = document.getElementById('emptyRetryBtn');
       const emptySheetBtn = document.getElementById('emptySheetBtn');
+      const emptyAddCardBtn = document.getElementById('emptyAddCardBtn');
+      const EMPTY_NO_CARDS = 'A列に問題、B列に答えを入力してください。';
+      const EMPTY_ALL_MASTERED = 'すべてAランクです。おつかれさまでした！';
       const appModalDialog = document.getElementById('appModalDialog');
       const appModalForm = document.getElementById('appModalForm');
       const appModalTitle = document.getElementById('appModalTitle');
@@ -3735,6 +3857,9 @@
         initialLoadingStartedAt: performance.now(),
         initialLoadingTimer: 0,
         initialLoadingComplete: false,
+        sessionCardsSeen: 0,
+        sessionMilestones: new Set(),
+        lastStudyKey: '',
         singleTapTimer: 0,
         effectTimer: 0,
         dragFrame: 0,
@@ -4503,6 +4628,16 @@
           return;
         }
 
+        if (!keepRound) {
+          const studyKey = `${state.selectedSheetNames.join('|')}#${state.items.length}`;
+          if (state.lastStudyKey !== studyKey) {
+            state.lastStudyKey = studyKey;
+            logAnalyticsEvent('study_start', {
+              deck_size: state.items.length,
+              sheets: state.selectedSheetNames.length,
+            });
+          }
+        }
         empty.classList.remove('visible');
         snapTo(0, false);
         preloadAroundIndex(0);
@@ -4579,8 +4714,8 @@
         }
 
         return state.sourceItems.length > 0
-          ? 'すべてAランクです。おつかれさまでした！'
-          : 'A列に問題、B列に答えを入力してください。';
+          ? EMPTY_ALL_MASTERED
+          : EMPTY_NO_CARDS;
       }
 
       function recordDailyLoginOnce() {
@@ -5626,10 +5761,12 @@
           void bookPanel.offsetWidth;
           app.classList.remove('page-dragging');
           scheduleAuto();
+          pushSessionStats();
           return;
         }
         bookPanel.classList.add('visible');
         scheduleAuto();
+        pushSessionStats();
         requestAnimationFrame(() => setBooksReveal(pageWidth()));
       }
 
@@ -5652,6 +5789,7 @@
         titleScreen.classList.remove('hidden');
         titleScreen.removeAttribute('aria-hidden');
         scheduleAuto();
+        pushSessionStats();
         titleStart.focus();
       }
 
@@ -5659,6 +5797,7 @@
         titleScreen.classList.add('hidden');
         titleScreen.setAttribute('aria-hidden', 'true');
         hideLoading();
+        pushSessionStats();
         openBooks(true);
       });
 
@@ -5968,6 +6107,41 @@
         markCardShown();
       }
 
+      // Anonymous funnel analytics (Firebase): no card content, no user ID —
+      // only which step/position users reach before quitting.
+      function logAnalyticsEvent(name, params) {
+        try {
+          if (window.AndroidBridge && typeof AndroidBridge.logAnalytics === 'function') {
+            AndroidBridge.logAnalytics(name, params ? JSON.stringify(params) : null);
+          }
+        } catch (e) {}
+      }
+
+      function currentScreenName() {
+        if (bookPanel.classList.contains('visible')) return 'books';
+        if (!titleScreen.classList.contains('hidden')) return 'title';
+        return 'feed';
+      }
+
+      // Pushed to native so MainActivity can emit session_end on onPause even
+      // after JS is frozen by WebView.onPause().
+      function pushSessionStats() {
+        try {
+          if (!window.AndroidBridge || typeof AndroidBridge.updateSessionStats !== 'function') return;
+          const item = activeItem();
+          AndroidBridge.updateSessionStats(JSON.stringify({
+            screen: currentScreenName(),
+            cards_seen: state.sessionCardsSeen,
+            last_index: state.index,
+            deck_size: state.items.length,
+            sheet: item ? sheetNameForItem(item) : (state.currentSheet || ''),
+            sheets: state.selectedSheetNames.length,
+          }));
+        } catch (e) {}
+      }
+
+      window.addEventListener('pagehide', pushSessionStats);
+
       // Watch-time tracking: records how long each card stayed on screen as an
       // exponential moving average (progress.viewMs). Clamped so panel-open or
       // idle time can't inflate it beyond 60s.
@@ -5997,6 +6171,7 @@
         if (document.hidden) {
           markCardShown();
           state.cardShownAt = 0;
+          pushSessionStats();
         } else if (state.shownItemId) {
           state.cardShownAt = Date.now();
         }
@@ -6040,17 +6215,13 @@
         const nextIndex = state.index - 1;
         if (nextIndex >= 0) {
           snapTo(nextIndex);
-          afterSlideSettle(nextIndex, () => {
-            markSeen();
-            scheduleAuto();
-          });
+          afterSlideSettle(nextIndex, scheduleAuto);
           return;
         }
         state.round = Math.max(1, state.round - 1);
         state.items = weightedDeck(activePool());
         updateSlides();
         snapTo(Math.max(0, state.items.length - 1), false);
-        markSeen();
         scheduleAuto();
       }
 
@@ -6304,6 +6475,14 @@
         progress.seen += 1;
         state.todayPlayCount += 1;
         state.totalPlayCount += 1;
+        state.sessionCardsSeen += 1;
+        [5, 10, 25, 50, 100, 200].forEach((milestone) => {
+          if (state.sessionCardsSeen >= milestone && !state.sessionMilestones.has(milestone)) {
+            state.sessionMilestones.add(milestone);
+            logAnalyticsEvent(`cards_${milestone}`, { last_index: state.index });
+          }
+        });
+        pushSessionStats();
         state.deckStats.forEach((deck) => {
           if (deck.sheetName === itemSheetName) {
             deck.todayPlayCount = Number(deck.todayPlayCount || 0) + 1;
@@ -6344,7 +6523,11 @@
             })
             .withFailureHandler(() => {
               if (initializeDate) state.initializedStudyDates.delete(dateKey);
-              showToast('学習回数を保存できませんでした');
+              syncDailyTrophies(true);
+              window.setTimeout(() => {
+                if (requestId !== state.loadRequestId || !window.google?.script?.run) return;
+                google.script.run.recordCardPlay(itemSheetName, initializeDate ? item.row : 0);
+              }, 1500);
             })
             .recordCardPlay(itemSheetName, initializeDate ? item.row : 0);
         } else {
@@ -6620,6 +6803,13 @@
         speechRate.value = String(state.speechRate);
         reminderRow.hidden = !(window.AndroidBridge && typeof AndroidBridge.setReminder === 'function');
         reminderTime.value = state.reminderTime;
+        const analyticsSupported = !!(window.AndroidBridge && typeof AndroidBridge.setAnalyticsEnabled === 'function');
+        if (analyticsRow) analyticsRow.hidden = !analyticsSupported;
+        if (analyticsSupported && toggleAnalytics) {
+          try {
+            toggleAnalytics.setAttribute('aria-checked', String(AndroidBridge.isAnalyticsEnabled()));
+          } catch (e) {}
+        }
       }
 
       function stopSpeech() {
@@ -6659,7 +6849,6 @@
           state.speechUtterance = null;
           if (failed) {
             window.speechSynthesis.cancel();
-            showToast('音声を再生できませんでした');
           }
           window.queueMicrotask(scheduleAuto);
         };
@@ -7129,7 +7318,6 @@
             .withFailureHandler(() => {
               if (attempt === 1) { window.setTimeout(() => send(2), 1500); return; }
               state.initializedStudyDates.delete(key);
-              showToast('初回学習日を保存できませんでした');
             })
             .updateStudySkip(source.row, sheetNameForItem(source));
         };
@@ -7868,6 +8056,12 @@
           AndroidBridge.setReminder(state.reminderTime);
         }
       });
+      window.__reminderPermissionDenied = function () {
+        state.reminderTime = '';
+        if (reminderTime) reminderTime.value = '';
+        saveUiPreferences();
+        showToast('通知の許可が必要なためリマインダーをオフにしました');
+      };
       titleSettingsBtn?.addEventListener('click', () => {
         syncPlaybackSettings();
         titleSettingsDialog?.showModal();
@@ -7961,6 +8155,12 @@
         }
         saveUiPreferences();
         syncPlaybackSettings();
+      });
+      toggleAnalytics?.addEventListener('click', () => {
+        const next = toggleAnalytics.getAttribute('aria-checked') !== 'true';
+        toggleAnalytics.setAttribute('aria-checked', String(next));
+        try { AndroidBridge.setAnalyticsEnabled(next); } catch (e) {}
+        showToast(next ? '匿名の利用統計：オン' : '匿名の利用統計：オフ');
       });
       toggleLeftHandMode.addEventListener('click', () => {
         state.leftHandMode = !state.leftHandMode;
@@ -8141,6 +8341,62 @@
         loadItems(targets.length ? targets : state.currentSheet);
       });
       emptySheetBtn?.addEventListener('click', () => openSpreadsheetDialog());
+      emptyAddCardBtn?.addEventListener('click', () => openAddCardDialog());
+
+      let allMasteredCelebrated = false;
+      function syncEmptyExtras() {
+        const msgEl = empty.querySelector('p');
+        const msg = msgEl?.textContent || '';
+        msgEl?.classList.toggle('loading-msg', msg.endsWith('…'));
+        const shown = empty.classList.contains('visible');
+        if (emptyAddCardBtn) {
+          emptyAddCardBtn.hidden = !(shown && msg === EMPTY_NO_CARDS && state.startupReady);
+        }
+        if (shown && msg === EMPTY_ALL_MASTERED) {
+          if (!allMasteredCelebrated) {
+            allMasteredCelebrated = true;
+            celebrateAllMastered();
+          }
+        } else {
+          allMasteredCelebrated = false;
+        }
+      }
+      new MutationObserver(syncEmptyExtras).observe(empty, {
+        attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: true,
+      });
+      function celebrateAllMastered() {
+        const icon = empty.querySelector('.empty-icon');
+        if (icon) {
+          icon.classList.remove('celebrate-pop');
+          void icon.offsetWidth;
+          icon.classList.add('celebrate-pop');
+        }
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        spawnConfetti(document.body, window.innerWidth / 2, window.innerHeight * 0.12,
+          ['#2fa87a', '#facc15', '#67e8f9', '#fb7185', '#f4fdf9'], 28);
+      }
+      function spawnConfetti(parent, originX, originY, colors, count) {
+        const local = parent !== document.body;
+        for (let i = 0; i < count; i += 1) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          if (local) piece.style.position = 'absolute';
+          piece.style.background = colors[i % colors.length];
+          piece.style.left = `${originX}px`;
+          piece.style.top = `${originY}px`;
+          parent.appendChild(piece);
+          const dx = (Math.random() - 0.5) * Math.min(window.innerWidth * 0.7, 560);
+          const peak = 90 + Math.random() * 150;
+          const fall = window.innerHeight * (0.55 + Math.random() * 0.3);
+          const rot = (Math.random() - 0.5) * 720;
+          piece.animate([
+            { transform: 'translate(-5px, 0) rotate(0deg)', opacity: 1 },
+            { transform: `translate(${dx * 0.55}px, ${-peak}px) rotate(${rot * 0.4}deg)`, opacity: 1, offset: 0.32 },
+            { transform: `translate(${dx}px, ${fall}px) rotate(${rot}deg)`, opacity: 0 },
+          ], { duration: 1600 + Math.random() * 1100, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' })
+            .finished.finally(() => piece.remove());
+        }
+      }
 
       function loadShelfBooks() {
         state.otherShelves = [];
@@ -8175,6 +8431,7 @@
         loadShelfBooks();
         google.script.run
           .withSuccessHandler((startup) => {
+            logAnalyticsEvent('shelves_ready', { sheets: (startup?.names || []).length });
             state.sheetNames = startup?.names || [];
             state.startupReady = true;
             state.startupFailed = false;
@@ -8744,7 +9001,7 @@
       const TROPHY_KEY = 'study-shorts-trophies-v1';
       let trophyData;
       try { trophyData = JSON.parse(localStorage.getItem(TROPHY_KEY) || '{}'); } catch (_) { trophyData = {}; }
-      const trophyMilestones = [20, 50, 100];
+      const trophyMilestones = [5, 30, 50];
       const trophyTierMeta = [
         { name: 'ブロンズ', top: '#f0b284', mid: '#c8723a', bot: '#833e16', rim: '#f8d2b4', glow: 'rgb(217 130 69 / 45%)' },
         { name: 'シルバー', top: '#f5f9fc', mid: '#b7c9d8', bot: '#6e8396', rim: '#ffffff', glow: 'rgb(203 222 238 / 45%)' },
@@ -9010,6 +9267,28 @@
         celebIcon.className = 'celebration-icon';
         celebration.showModal();
         document.getElementById('celebrationClose').focus();
+        celebrateTrophyFx(trophy, celebIcon);
+      }
+      function celebrateTrophyFx(tierIndex, anchor) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const meta = trophyTierMeta[tierIndex] || trophyTierMeta[2];
+        const flash = document.createElement('div');
+        flash.className = 'celebration-flash';
+        const ring = document.createElement('div');
+        ring.className = 'celebration-ring';
+        ring.style.borderColor = meta.top;
+        document.body.append(flash, ring);
+        flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' })
+          .finished.finally(() => flash.remove());
+        ring.animate([
+          { transform: 'scale(.25)', opacity: 1 },
+          { transform: 'scale(11)', opacity: 0 },
+        ], { duration: 780, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' })
+          .finished.finally(() => ring.remove());
+        const dr = celebration.getBoundingClientRect();
+        const r = anchor.getBoundingClientRect();
+        spawnConfetti(celebration, r.left + r.width / 2 - dr.left, r.top + r.height / 2 - dr.top,
+          [meta.top, meta.rim, meta.mid, '#f4fdf9', '#67e8f9'], 48);
       }
       celebration.addEventListener('cancel', (event) => event.preventDefault());
       document.getElementById('celebrationClose').addEventListener('click', async () => {
@@ -9042,7 +9321,7 @@
         const minute = Math.floor(now.getTime() / 60000);
         if (document.hidden || minute === clockMinute) return;
         clockMinute = minute;
-        syncDailyTrophies();
+        syncDailyTrophies(true);
         updateStatsDisplay();
         const clock = document.getElementById('studyClock');
         clock.dateTime = now.toISOString();
@@ -9494,6 +9773,7 @@
       const spreadsheetDialog = document.getElementById('spreadsheetDialog');
       const sheetAccountName = document.getElementById('sheetAccountName');
       const sheetAccountSub = document.getElementById('sheetAccountSub');
+      const sheetAccountAvatar = document.getElementById('sheetAccountAvatar');
       const sheetAccountBtns = document.getElementById('sheetAccountBtns');
       const sheetSwitchAccountBtn = document.getElementById('sheetSwitchAccountBtn');
       const sheetSignOutBtn = document.getElementById('sheetSignOutBtn');
@@ -9564,8 +9844,13 @@
         btn.type = 'button';
         const isCurrent = Boolean(currentId && file.id === currentId);
         btn.className = 'sheet-picker-item' + (isCurrent ? ' active' : '');
+        const icon = document.createElement('span');
+        icon.className = 'sheet-picker-icon';
+        icon.textContent = '📗';
+        icon.setAttribute('aria-hidden', 'true');
         const info = document.createElement('div');
         info.style.minWidth = '0';
+        info.style.flex = '1';
         const title = document.createElement('div');
         title.className = 'sheet-picker-title';
         title.textContent = file.name || '無題のスプレッドシート';
@@ -9573,7 +9858,7 @@
         date.className = 'sheet-picker-date';
         date.textContent = formatSheetDate(file.modifiedTime);
         info.append(title, date);
-        btn.appendChild(info);
+        btn.append(icon, info);
         if (isCurrent) {
           const badge = document.createElement('span');
           badge.className = 'sheet-picker-badge';
@@ -9752,6 +10037,9 @@
           sheetAccountSub.textContent = 'Web版（GAS）では開いているスプレッドシートを使用します';
           sheetPickerSection.hidden = true;
         }
+        if (sheetAccountAvatar) {
+          sheetAccountAvatar.textContent = (sheetAccountName.textContent || '').trim().charAt(0) || '•';
+        }
         const openSheetId = isAndroid
           ? (typeof AndroidBridge.getSpreadsheetId === 'function' ? String(AndroidBridge.getSpreadsheetId() || '') : '')
           : String(spreadsheetInfoCache?.id || '');
@@ -9834,6 +10122,19 @@
           spreadsheetDialog.close();
           return true;
         }
+        if (bgManageDialog?.open) {
+          bgManageDialog.close();
+          return true;
+        }
+        if (titleSettingsDialog?.open) {
+          titleSettingsDialog.close();
+          return true;
+        }
+        if (tutorialDialog?.open) {
+          markTutorialSeen();
+          tutorialDialog.close();
+          return true;
+        }
         if (trophyCollection?.open) {
           trophyCollection.close();
           return true;
@@ -9873,6 +10174,8 @@
         return true;
       };
 
+      logAnalyticsEvent('app_launch');
+      pushSessionStats();
       loadBooks();
       initCloudSync();
     </script>

@@ -1,6 +1,6 @@
 # Privacy Policy — Study Shorts
 
-Last updated: 2025-XX-XX
+Last updated: 2026-12-22
 
 ## English
 
@@ -45,7 +45,9 @@ This policy may be updated when the app's data handling changes. The latest vers
 
 ### Contact
 
-Developer: <!-- TODO: your name / email -->
+Developer: an individual developer (c0a2504494)
+
+Contact: https://github.com/c0a2504494/study_shorts/issues
 
 ---
 
@@ -92,4 +94,6 @@ Google アカウントでサインインすると、以下の OAuth スコープ
 
 ### 連絡先
 
-開発者: <!-- TODO: 名前 / メールアドレス -->
+開発者: 個人開発者（c0a2504494）
+
+お問い合わせ: https://github.com/c0a2504494/study_shorts/issues
