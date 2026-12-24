@@ -66,7 +66,20 @@ https://developer.android.com/studio から。Android SDK（API 34）も一緒�
 
 ## リリース（Play ストア公開時）
 
+Play は 2026年8月31日以降、新規アプリに **targetSdk 36（Android 16）以上**を要求する。
+本プロジェクトは `compileSdk = 36` / `targetSdk = 36` に設定済み（SDK Platform 36 と
+build-tools 36.0.0 が必要）。
+
 ### 1. アップロード用キーストアを作る（初回のみ・絶対に失くさない）
+
+パスワードを端末上で非表示入力し、キーストアと `keystore.properties` をまとめて作る場合:
+
+```
+cd android
+node make-keystore.js
+```
+
+手動で作る場合:
 
 ```
 cd android
