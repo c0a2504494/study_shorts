@@ -1547,6 +1547,47 @@
       .filter-chip.rank-b { border-color: rgb(103 232 249 / 60%); background: rgb(8 51 68 / 68%); color: #a5f3fc; }
       .filter-chip.rank-c { border-color: rgb(251 113 133 / 65%); background: rgb(136 19 55 / 65%); color: #fecdd3; }
       .filter-chip-x { opacity: .8; font-size: 12px; line-height: 1; }
+      .study-timer {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 9px;
+        border: 1px solid rgb(103 232 249 / 45%);
+        border-radius: 999px;
+        background: rgb(8 51 68 / 66%);
+        color: #a5f3fc;
+        font-size: 11px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        backdrop-filter: blur(8px);
+      }
+      .study-timer[hidden] { display: none; }
+      .study-timer::before { content: '⏱'; font-size: 11px; line-height: 1; }
+      .study-timer.urgent {
+        border-color: rgb(248 113 113 / 70%);
+        background: rgb(127 29 29 / 76%);
+        color: #fecaca;
+        animation: timer-pulse 1s ease-in-out infinite;
+      }
+      @keyframes timer-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+      .timer-custom-inputs { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 5px; }
+      .timer-custom-inputs input {
+        width: 56px;
+        min-height: 38px;
+        padding: 0 6px;
+        border: 1px solid #364139;
+        border-radius: 9px;
+        background: #242e28;
+        color: #dce8e0;
+        font: inherit;
+        font-size: 13px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .timer-custom-inputs span { font-size: 11px; color: #91a299; }
+      @media (prefers-reduced-motion: reduce) { .study-timer.urgent { animation: none; } }
       .playback .scroll-counter { flex: 0 0 auto; min-width: 52px; text-align: center; order: -1; }
       .app.left-hand-mode .playback .scroll-counter { order: 0; }
       .study-clock::before { content: ''; display: inline-block; flex: 0 0 16px; width: 16px; height: 16px; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M12%207v5l3%202%22%2F%3E%3C%2Fsvg%3E"); }
@@ -2815,6 +2856,7 @@
       <div class="study-hud">
         <time class="study-clock" id="studyClock" aria-label="現在時刻"></time>
         <div class="scroll-counter" id="todayPlayCount" aria-label="今日の学習回数">今日 0</div>
+        <div class="study-timer" id="studyTimer" hidden aria-label="学習タイマーの残り時間" aria-live="off"></div>
         <button class="filter-chip" id="activeFilterChip" type="button" hidden aria-label="絞り込みを解除してすべて表示"></button>
       </div>
       <button class="trophy-launch" id="trophyCollectionButton" type="button" aria-label="トロフィーコレクション"><span class="trophy-launch-icon" id="trophyLaunchIcon" aria-hidden="true"></span><span id="trophyCollectionCount">0 / 3</span></button>
@@ -2895,6 +2937,44 @@
               <option value="">なし</option><option value="07:00">7:00</option><option value="09:00">9:00</option><option value="12:00">12:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option><option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option>
             </select>
           </div>
+        </div>
+        <div class="drawer-section">
+          <p class="drawer-label">学習タイマー</p>
+          <div class="settings-row">
+            <label for="studyTimerPreset"><strong>タイマー</strong><small>時間が来たら自動でタイトル画面に戻ります</small></label>
+            <select class="settings-select" id="studyTimerPreset">
+              <option value="10">10秒</option>
+              <option value="30">30秒</option>
+              <option value="60">1分</option>
+              <option value="180">3分</option>
+              <option value="300">5分</option>
+              <option value="600">10分</option>
+              <option value="900">15分</option>
+              <option value="1500" selected>25分</option>
+              <option value="1800">30分</option>
+              <option value="2700">45分</option>
+              <option value="3600">60分</option>
+              <option value="5400">90分</option>
+              <option value="7200">120分</option>
+              <option value="custom">カスタム</option>
+            </select>
+          </div>
+          <div class="settings-row" id="studyTimerCustomRow" hidden>
+            <div><strong>カスタム</strong><small>10秒〜24時間の範囲で設定</small></div>
+            <div class="timer-custom-inputs">
+              <input id="studyTimerHours" type="number" min="0" max="24" step="1" value="0" inputmode="numeric" aria-label="時間">
+              <span>時間</span>
+              <input id="studyTimerMinutes" type="number" min="0" max="59" step="1" value="25" inputmode="numeric" aria-label="分">
+              <span>分</span>
+              <input id="studyTimerSeconds" type="number" min="0" max="59" step="1" value="0" inputmode="numeric" aria-label="秒">
+              <span>秒</span>
+            </div>
+          </div>
+          <div class="drawer-grid settings-two-columns" style="margin-top:8px">
+            <button class="tool" id="studyTimerStart" type="button">タイマーを開始</button>
+            <button class="tool delete-tool" id="studyTimerStop" type="button" hidden>タイマーを停止</button>
+          </div>
+          <p class="settings-note" id="studyTimerStatus">未設定（10秒〜24時間）</p>
         </div>
         <div class="drawer-section">
           <p class="drawer-label">ランクをまとめて変更</p>
@@ -3842,6 +3922,8 @@
         autoScrollInterval: 5000,
         speechRate: 0.82,
         reminderTime: '',
+        studyTimerEndsAt: 0,
+        studyTimerTotal: 0,
         cardDeletionPending: false,
         playTimeZone: 'Asia/Tokyo',
         fixedBackground: true,
@@ -8062,6 +8144,177 @@
         saveUiPreferences();
         showToast('通知の許可が必要なためリマインダーをオフにしました');
       };
+
+      // ------------------------------------------------------------------
+      // 学習タイマー（10秒〜24時間・終了で強制タイトル）
+      // 残り時間は絶対時刻から計算するので、WebView が一時停止してもずれない。
+      // ------------------------------------------------------------------
+      const STUDY_TIMER_KEY = 'studyTimer';
+      const STUDY_TIMER_MIN_SECONDS = 10;
+      const STUDY_TIMER_MAX_SECONDS = 24 * 60 * 60;
+
+      const studyTimerChip = document.getElementById('studyTimer');
+      const studyTimerPreset = document.getElementById('studyTimerPreset');
+      const studyTimerCustomRow = document.getElementById('studyTimerCustomRow');
+      const studyTimerHours = document.getElementById('studyTimerHours');
+      const studyTimerMinutes = document.getElementById('studyTimerMinutes');
+      const studyTimerSeconds = document.getElementById('studyTimerSeconds');
+      const studyTimerStart = document.getElementById('studyTimerStart');
+      const studyTimerStop = document.getElementById('studyTimerStop');
+      const studyTimerStatus = document.getElementById('studyTimerStatus');
+
+      function padTimerPart(value) {
+        return String(value).padStart(2, '0');
+      }
+
+      function formatTimerClock(ms) {
+        const total = Math.max(0, Math.ceil(ms / 1000));
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
+        const seconds = total % 60;
+        return hours > 0
+          ? `${hours}:${padTimerPart(minutes)}:${padTimerPart(seconds)}`
+          : `${minutes}:${padTimerPart(seconds)}`;
+      }
+
+      function formatTimerDuration(seconds) {
+        const total = Math.max(0, Math.round(seconds));
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
+        const rest = total % 60;
+        if (hours && !minutes && !rest) return `${hours}時間`;
+        if (hours) return `${hours}時間${minutes}分`;
+        if (minutes && !rest) return `${minutes}分`;
+        if (minutes) return `${minutes}分${rest}秒`;
+        return `${rest}秒`;
+      }
+
+      function saveStudyTimer() {
+        try {
+          if (state.studyTimerEndsAt) {
+            localStorage.setItem(STUDY_TIMER_KEY, JSON.stringify({
+              endsAt: state.studyTimerEndsAt,
+              total: state.studyTimerTotal,
+            }));
+          } else {
+            localStorage.removeItem(STUDY_TIMER_KEY);
+          }
+        } catch (error) { }
+      }
+
+      function restoreStudyTimer() {
+        state.studyTimerEndsAt = 0;
+        state.studyTimerTotal = 0;
+        try {
+          const saved = JSON.parse(localStorage.getItem(STUDY_TIMER_KEY) || 'null');
+          if (saved && Number(saved.endsAt) > Date.now() && Number(saved.total) > 0) {
+            state.studyTimerEndsAt = Number(saved.endsAt);
+            state.studyTimerTotal = Number(saved.total);
+          } else if (saved) {
+            localStorage.removeItem(STUDY_TIMER_KEY);
+          }
+        } catch (error) { }
+        renderStudyTimer(Date.now());
+      }
+
+      function startStudyTimer(seconds, options) {
+        const total = Math.round(Number(seconds));
+        if (!Number.isFinite(total) || total < STUDY_TIMER_MIN_SECONDS || total > STUDY_TIMER_MAX_SECONDS) {
+          showToast(`タイマーは${formatTimerDuration(STUDY_TIMER_MIN_SECONDS)}〜${formatTimerDuration(STUDY_TIMER_MAX_SECONDS)}で設定してください`);
+          return false;
+        }
+        state.studyTimerTotal = total;
+        state.studyTimerEndsAt = Date.now() + total * 1000;
+        saveStudyTimer();
+        renderStudyTimer(Date.now());
+        if (!options || options.toast !== false) {
+          showToast(`学習タイマーを${formatTimerDuration(total)}で開始しました`);
+        }
+        return true;
+      }
+
+      function stopStudyTimer(options) {
+        const wasActive = Boolean(state.studyTimerEndsAt);
+        state.studyTimerEndsAt = 0;
+        state.studyTimerTotal = 0;
+        saveStudyTimer();
+        renderStudyTimer(Date.now());
+        if (wasActive && !(options && options.silent)) showToast('学習タイマーを停止しました');
+      }
+
+      function finishStudyTimer() {
+        const total = state.studyTimerTotal;
+        state.studyTimerEndsAt = 0;
+        state.studyTimerTotal = 0;
+        saveStudyTimer();
+        renderStudyTimer(Date.now());
+        document.querySelectorAll('dialog[open]').forEach((dialog) => {
+          try { dialog.close(); } catch (error) { }
+        });
+        showTitleScreen();
+        showToast(`学習タイマー（${formatTimerDuration(total)}）が終了しました`);
+      }
+
+      function tickStudyTimer(nowMs) {
+        if (!state.studyTimerEndsAt) return;
+        if (nowMs < state.studyTimerEndsAt) {
+          renderStudyTimer(nowMs);
+          return;
+        }
+        finishStudyTimer();
+      }
+
+      function renderStudyTimer(nowMs) {
+        const active = Boolean(state.studyTimerEndsAt);
+        const remaining = active ? Math.max(0, state.studyTimerEndsAt - nowMs) : 0;
+        if (studyTimerChip) {
+          studyTimerChip.hidden = !active;
+          if (active) {
+            studyTimerChip.textContent = formatTimerClock(remaining);
+            studyTimerChip.classList.toggle('urgent', remaining <= 10000);
+          }
+        }
+        if (studyTimerStop) studyTimerStop.hidden = !active;
+        if (studyTimerStart) studyTimerStart.textContent = active ? 'タイマーを再設定' : 'タイマーを開始';
+        if (studyTimerStatus) {
+          studyTimerStatus.textContent = active
+            ? `残り ${formatTimerClock(remaining)} ／ ${formatTimerDuration(state.studyTimerTotal)}`
+            : `未設定（${formatTimerDuration(STUDY_TIMER_MIN_SECONDS)}〜${formatTimerDuration(STUDY_TIMER_MAX_SECONDS)}）`;
+        }
+      }
+
+      function customTimerSeconds() {
+        const clamp = (value, max) => Math.min(max, Math.max(0, Math.round(Number(value) || 0)));
+        const total = clamp(studyTimerHours?.value, 24) * 3600
+          + clamp(studyTimerMinutes?.value, 59) * 60
+          + clamp(studyTimerSeconds?.value, 59);
+        return Math.min(STUDY_TIMER_MAX_SECONDS, total);
+      }
+
+      function selectedTimerSeconds() {
+        const value = studyTimerPreset?.value || '';
+        return value === 'custom' ? customTimerSeconds() : Number(value) || 0;
+      }
+
+      function syncStudyTimerCustomRow() {
+        if (studyTimerCustomRow) studyTimerCustomRow.hidden = (studyTimerPreset?.value || '') !== 'custom';
+      }
+
+      studyTimerPreset?.addEventListener('change', syncStudyTimerCustomRow);
+      studyTimerStart?.addEventListener('click', () => {
+        startStudyTimer(selectedTimerSeconds());
+      });
+      studyTimerStop?.addEventListener('click', () => {
+        stopStudyTimer();
+      });
+      [studyTimerHours, studyTimerMinutes, studyTimerSeconds].forEach((input) => {
+        input?.addEventListener('change', () => {
+          if (studyTimerStatus && !state.studyTimerEndsAt) {
+            studyTimerStatus.textContent = `カスタム: ${formatTimerDuration(customTimerSeconds())}（10秒〜24時間）`;
+          }
+        });
+      });
+      syncStudyTimerCustomRow();
       titleSettingsBtn?.addEventListener('click', () => {
         syncPlaybackSettings();
         titleSettingsDialog?.showModal();
@@ -9318,6 +9571,7 @@
       let clockMinute = -1;
       function updateClock() {
         const now = new Date();
+        tickStudyTimer(now.getTime());
         const minute = Math.floor(now.getTime() / 60000);
         if (document.hidden || minute === clockMinute) return;
         clockMinute = minute;
@@ -10176,6 +10430,7 @@
 
       logAnalyticsEvent('app_launch');
       pushSessionStats();
+      restoreStudyTimer();
       loadBooks();
       initCloudSync();
     </script>
