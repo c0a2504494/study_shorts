@@ -6120,6 +6120,43 @@
         });
       }
 
+      // GAS の iframe では drive.google.com の画像が第三者Cookie制限などで読めないことがある。
+      // その場合はサーバー側（自分の権限）で base64 化し、data URL として表示する。
+      const backgroundDataUrls = new Map();
+
+      function applyBackgroundFallback(url, img) {
+        if (!img || !/^https:\/\/drive\.google\.com\/thumbnail/i.test(url)) return false;
+        const cached = backgroundDataUrls.get(url);
+        if (cached) {
+          if (img.getAttribute('src') !== cached) img.src = cached;
+          return true;
+        }
+        const idMatch = /[?&]id=([^&]+)/.exec(url);
+        if (!idMatch) return false;
+        const fileId = decodeURIComponent(idMatch[1]);
+        const pendingKey = 'pending:' + fileId;
+        if (backgroundDataUrls.has(pendingKey)) return true;
+        if (!window.google?.script?.run) return false;
+        backgroundDataUrls.set(pendingKey, '');
+        google.script.run
+          .withSuccessHandler((res) => {
+            backgroundDataUrls.delete(pendingKey);
+            if (!res || !res.ok || !res.dataUrl) return;
+            backgroundDataUrls.set(url, res.dataUrl);
+            document.querySelectorAll('.short').forEach((slide) => {
+              if (slide.dataset.backgroundUrl !== url) return;
+              const target = slide.querySelector('.photo-bg img');
+              if (target) target.src = res.dataUrl;
+              slide.classList.add('has-photo');
+            });
+          })
+          .withFailureHandler(() => {
+            backgroundDataUrls.delete(pendingKey);
+          })
+          .getImageDataUrl(fileId);
+        return true;
+      }
+
       function backgroundKeyForPosition(position) {
         const item = state.items[position];
         return item ? `item:${item.id}` : `position:${position}`;
@@ -7303,6 +7340,7 @@
             photo.decoding = 'async';
             if (photo.getAttribute('src') !== backgroundUrl) photo.src = backgroundUrl;
             photo.onerror = () => {
+              if (applyBackgroundFallback(backgroundUrl, photo)) return;
               if (state.fixedBackground && source?.backgroundUrl === backgroundUrl) return;
               markBackgroundFailed(backgroundUrl);
               if (Number(node.dataset.position) === position) {

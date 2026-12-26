@@ -2191,6 +2191,26 @@ function ensureBgFolder_() {
 }
 
 
+// ブラウザから drive.google.com の画像を直接読めない環境（第三者Cookie制限など）向けの
+// フォールバック。自分の権限で読み出して data URL で返す。呼ばれた分だけのコストで済む。
+function getImageDataUrl(fileId) {
+  const id = String(fileId || '').trim();
+  if (!/^[A-Za-z0-9_-]{10,}$/.test(id)) return { ok: false, reason: 'id' };
+  try {
+    const blob = DriveApp.getFileById(id).getBlob();
+    const mime = String(blob.getContentType() || '');
+    if (mime.indexOf('image/') !== 0) return { ok: false, reason: 'mime' };
+    const bytes = blob.getBytes();
+    if (bytes.length > 8 * 1024 * 1024) return { ok: false, reason: 'size' };
+    return {
+      ok: true,
+      dataUrl: 'data:' + mime + ';base64,' + Utilities.base64Encode(bytes),
+    };
+  } catch (error) {
+    return { ok: false, reason: String(error && error.message || error) };
+  }
+}
+
 function listBackgroundImages() {
   const folder = ensureBgFolder_();
   const it = folder.getFiles();
@@ -2208,7 +2228,7 @@ function listBackgroundImages() {
       modifiedTime: updated ? updated.toISOString() : '',
       url: driveFileImageUrl_(id),
     });
-    if (files.length >= 100) break;
+    if (files.length >= 300) break;
   }
   files.sort((a, b) => String(b.modifiedTime).localeCompare(String(a.modifiedTime)));
   return { ok: true, files };
