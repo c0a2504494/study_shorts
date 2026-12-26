@@ -15,18 +15,47 @@ function doPost(e) {
 }
 
 const CONFIG_SHEET_NAME_ = 'studyshorts_config';
+const DETAIL_SETTINGS_SHEET_NAME_ = '詳細設定シート';
+const DETAIL_SETTINGS_ROWS_ = [
+  ['背景表示確率', '1', '背景画像の表示確率（0=非表示、0.5=50%、1=毎回表示）'],
+  ['左手モード', 'OFF', '操作ボタンを左側に配置します（ON / OFF）'],
+  ['表裏を逆にする', 'OFF', '答えを表にして出題します（ON / OFF）'],
+  ['音声読み上げ', 'OFF', '問題・答えを自動で音声読み上げします（ON / OFF）'],
+  ['読み上げ速度', '0.82', '音声読み上げの速さ（0.5 / 0.82 / 1 / 1.3）'],
+  ['オートスクロール', 'OFF', '表→裏→次のカードへ自動で進みます（ON / OFF）'],
+  ['オートスクロール表示時間(秒)', '5', '表・裏それぞれの表示時間（秒：0〜10）'],
+  ['学習リマインダー', '', '毎日の通知時刻（例：20:00、空欄でOFF）'],
+  ['ブースト方法', '手動', '手動 / 自動（自動は全カードの2・4・8・16番後を予約）'],
+  ['秒数指定で毎日記録', 'ON', '目標秒数を突破したらカレンダーに自動記録します（ON / OFF）'],
+  ['毎日の目標秒数', '300', '毎日記録を突破する学習秒数（10〜86400秒）'],
+  ['読み上げ項目を表示', 'OFF', '学習設定メニューに音声読み上げ項目を表示します（ON / OFF）'],
+  ['オートスクロール項目を表示', 'OFF', '学習設定メニューにオートスクロール項目を表示します（ON / OFF）'],
+  ['タイマー開始停止ボタン表示', 'OFF', 'スクロール画面に学習タイマー開始・停止ボタンを表示します（ON / OFF）'],
+  ['タイマー秒数設定ボタン表示', 'OFF', 'スクロール画面に学習タイマー秒数設定ボタンを表示します（ON / OFF）'],
+  ['読み上げ再生ボタン表示', 'OFF', 'スクロール画面に読み上げ再生ボタンを表示します（ON / OFF）'],
+  ['チュートリアル完了', '未', '初回チュートリアルを完了済みか（済 / 未）'],
+  ['棚の並び順', '', '複数スプレッドシート（棚）の表示順ID（カンマ区切り）'],
+  ['今日の学習経過秒数', '', '本日の途中経過学習秒数（YYYY-MM-DD:秒数）'],
+  ['背景画像URL一覧', '', 'タイトル画面から登録した共通背景画像URL（改行区切り）'],
+  ['トロフィー状況', '', '現在のトロフィー獲得状況（確認用・内部詳細は非表示シート）'],
+  ['毎日の記録サマリー', '', '学習カレンダーの達成サマリー（確認用・全履歴は非表示シート）'],
+];
+
+function isSystemSheetName_(name) {
+  return name === CONFIG_SHEET_NAME_ || name === DETAIL_SETTINGS_SHEET_NAME_;
+}
 
 function getSheetNames() {
   return SpreadsheetApp
     .getActiveSpreadsheet()
     .getSheets()
     .map((sheet) => sheet.getName())
-    .filter((name) => name !== CONFIG_SHEET_NAME_);
+    .filter((name) => !isSystemSheetName_(name));
 }
 
 function createStudyBook(sheetName) {
   const name = String(sheetName == null ? '' : sheetName).trim().slice(0, 100);
-  if (!name || name === CONFIG_SHEET_NAME_) {
+  if (!name || isSystemSheetName_(name)) {
     throw new Error('本の名前を入力してください');
   }
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
@@ -54,7 +83,7 @@ function replaceSheetNameInLayout_(nodes, oldName, newName) {
 function renameStudyBook(oldName, newName) {
   const prev = String(oldName == null ? '' : oldName).trim();
   const next = String(newName == null ? '' : newName).trim().slice(0, 100);
-  if (!prev || !next || next === CONFIG_SHEET_NAME_) {
+  if (!prev || !next || isSystemSheetName_(next)) {
     throw new Error('有効な本の名前を入力してください');
   }
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
@@ -62,7 +91,7 @@ function renameStudyBook(oldName, newName) {
     return { ok: true, oldName: prev, name: next, names: getSheetNames(), layout: getBookTreeLayout() };
   }
   const sheet = spreadsheet.getSheetByName(prev);
-  if (!sheet || prev === CONFIG_SHEET_NAME_) {
+  if (!sheet || isSystemSheetName_(prev)) {
     throw new Error('対象の本が見つかりません');
   }
   if (spreadsheet.getSheetByName(next)) {
@@ -87,7 +116,7 @@ function renameStudyBook(oldName, newName) {
 
 function deleteStudyBook(sheetName) {
   const targetName = String(sheetName == null ? '' : sheetName).trim();
-  if (!targetName || targetName === CONFIG_SHEET_NAME_) {
+  if (!targetName || isSystemSheetName_(targetName)) {
     throw new Error('削除する本が見つかりません');
   }
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
@@ -224,19 +253,101 @@ function ensureStarterTemplate_(sheetNames) {
   writeConfigValue_('starterTemplate', 'done');
 }
 
-// Cloud-synced app state (UI preferences + trophy progress) stored in the
-// hidden config sheet so it follows the spreadsheet across devices.
+let lastDetailSettingsCreated_ = false;
+
+function ensureDetailSettingsSheet_() {
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = spreadsheet.getSheetByName(DETAIL_SETTINGS_SHEET_NAME_);
+  lastDetailSettingsCreated_ = false;
+  if (!sheet) {
+    lastDetailSettingsCreated_ = true;
+    sheet = spreadsheet.insertSheet(DETAIL_SETTINGS_SHEET_NAME_, spreadsheet.getNumSheets());
+    const rows = [['設定項目', '値', '説明'], ...DETAIL_SETTINGS_ROWS_];
+    sheet.getRange(1, 1, rows.length, 3).setValues(rows);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, 3).setFontWeight('bold').setBackground('#1f4030').setFontColor('#edf7f2');
+    sheet.setColumnWidth(1, 220);
+    sheet.setColumnWidth(2, 220);
+    sheet.setColumnWidth(3, 440);
+  }
+  if (sheet.isSheetHidden()) sheet.showSheet();
+  return sheet;
+}
+
+function readDetailSettings_() {
+  const sheet = ensureDetailSettingsSheet_();
+  const lastRow = Math.max(1, Math.min(sheet.getLastRow(), 40));
+  const values = sheet.getRange(1, 1, lastRow, 2).getDisplayValues();
+  const map = {};
+  for (let i = 1; i < values.length; i += 1) {
+    const key = String(values[i][0] || '').trim();
+    if (!key) continue;
+    map[key] = String(values[i][1] || '');
+  }
+  return map;
+}
+
+function writeDetailSettings_(updates) {
+  if (!updates || typeof updates !== 'object') return;
+  const entries = Object.entries(updates).filter(([k]) => Boolean(String(k || '').trim()));
+  if (!entries.length) return;
+  const sheet = ensureDetailSettingsSheet_();
+  const descMap = {};
+  DETAIL_SETTINGS_ROWS_.forEach(([k, , d]) => { descMap[k] = d; });
+  const lastRow = Math.max(1, Math.min(sheet.getLastRow(), 40));
+  const values = sheet.getRange(1, 1, lastRow, 3).getDisplayValues();
+  const rowByKey = {};
+  let tail = 1;
+  values.forEach((row, idx) => {
+    const k = String(row[0] || '').trim();
+    if (k) {
+      rowByKey[k] = idx + 1;
+      tail = Math.max(tail, idx + 1);
+    }
+  });
+  entries.forEach(([key, val]) => {
+    let r = rowByKey[key];
+    if (!r) {
+      tail += 1;
+      r = tail;
+      rowByKey[key] = r;
+    }
+    const curDesc = values[r - 1] ? String(values[r - 1][2] || '').trim() : '';
+    const desc = curDesc || descMap[key] || '';
+    const text = String(val == null ? '' : val);
+    const safeText = text.startsWith('=') ? "'" + text : text;
+    sheet.getRange(r, 1, 1, 3).setValues([[key, safeText, desc]]);
+  });
+}
+
+// Cloud-synced app state:
+//   - Visible sheet `詳細設定シート`: human-readable settings with descriptions
+//   - Hidden sheet `studyshorts_config`: internal JSON payloads & flags
 function getAppCloudState() {
+  const detailSettings = readDetailSettings_();
   return {
     uiPrefs: readConfigValue_('uiPrefs'),
     trophies: readConfigValue_('trophies'),
     backgrounds: readConfigValue_('backgrounds'),
+    dailyRecords: readConfigValue_('dailyRecords'),
+    localExtras: readConfigValue_('localExtras'),
+    detailSettings,
+    detailSettingsCreated: lastDetailSettingsCreated_,
   };
 }
 
-function saveAppCloudState(key, value) {
-  if (key !== 'uiPrefs' && key !== 'trophies' && key !== 'backgrounds') throw new Error('不明なキーです');
+function saveAppCloudState(key, value, detailUpdates) {
+  const allowed = ['uiPrefs', 'trophies', 'backgrounds', 'dailyRecords', 'localExtras'];
+  if (!allowed.includes(key)) throw new Error('不明なキーです');
   writeConfigValue_(key, String(value || ''));
+  if (detailUpdates && typeof detailUpdates === 'object') {
+    writeDetailSettings_(detailUpdates);
+  }
+  return { ok: true };
+}
+
+function saveDetailSettings(updates) {
+  writeDetailSettings_(updates);
   return { ok: true };
 }
 
@@ -313,9 +424,18 @@ function getStudyItems(sheetName) {
   const questionDriveUrls = cardMedia.questionDriveUrls;
   const answerDriveUrls = cardMedia.answerDriveUrls;
   const rowBackgroundUrls = getRowBackgroundUrlsFast_(sheet, lastRow, values);
-  const backgroundUrls = rowBackgroundUrls.slice(1).filter((url) => /^https?:\/\//i.test(url));
+  const backgroundUrls = rowBackgroundUrls.filter((url) => /^https?:\/\//i.test(url));
   const rawBackgroundProbability = String(values[1]?.[9] ?? '').trim();
-  const backgroundProbability = rawBackgroundProbability === '0' ? 0 : 1;
+  let detailBgProb = null;
+  try {
+    const ds = readDetailSettings_();
+    if (Object.prototype.hasOwnProperty.call(ds, '背景表示確率') && String(ds['背景表示確率']).trim() !== '') {
+      detailBgProb = normalizeProbability_(ds['背景表示確率']);
+    }
+  } catch (error) {}
+  const backgroundProbability = detailBgProb !== null
+    ? detailBgProb
+    : (rawBackgroundProbability === '' ? 1 : (normalizeProbability_(rawBackgroundProbability) ?? 1));
   const rawMasteredProbability = String(values[1] && values[1][14] || '').trim();
   const masteredProbability = rawMasteredProbability === ''
     ? 0.05
@@ -802,11 +922,10 @@ function setFixedBackgroundMode(enabled, sheetName) {
 }
 
 function setBackgroundProbability(probability, sheetName) {
-  const sheet = getTargetSheet_(sheetName);
   const rawValue = String(probability === null || probability === undefined ? '' : probability).trim();
-  const normalized = rawValue === '0' ? 0 : 1;
-
-  sheet.getRange('J2').setValue(normalized);
+  const parsed = rawValue === '' ? 1 : normalizeProbability_(rawValue);
+  const normalized = parsed === null ? 1 : parsed;
+  writeDetailSettings_({ '背景表示確率': String(normalized) });
   return { ok: true, backgroundProbability: normalized };
 }
 
@@ -842,10 +961,11 @@ function rowHasStudyCard_(sheet, row) {
 
 function getBackgroundCellUrl_(cell) {
   const textUrl = String(cell.getDisplayValue() || '').trim();
-  const richText = cell.getRichTextValue();
-  const linkUrl = String((richText && richText.getLinkUrl()) || '').trim();
+  const linkUrl = richTextLinkUrl_(cell.getRichTextValue());
   const formulaUrl = extractImageFormulaUrl_(cell.getFormula());
-  const rawUrl = /^https?:\/\//i.test(textUrl) ? textUrl : linkUrl || formulaUrl;
+  let imgUrl = '';
+  try { imgUrl = cellImageUrl_(cell.getValue()); } catch (error) {}
+  const rawUrl = /^https?:\/\//i.test(textUrl) ? textUrl : (linkUrl || formulaUrl || imgUrl);
   const normalizedUrl = normalizeImageUrl_(rawUrl);
   return /^https?:\/\//i.test(normalizedUrl) ? normalizedUrl : '';
 }
@@ -1368,7 +1488,13 @@ function collectShortcutComments_(params) {
 
 function getTargetSheet_(sheetName) {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-  return spreadsheet.getSheetByName(sheetName || '') || spreadsheet.getActiveSheet();
+  if (sheetName && !isSystemSheetName_(sheetName)) {
+    const named = spreadsheet.getSheetByName(sheetName);
+    if (named) return named;
+  }
+  const active = spreadsheet.getActiveSheet();
+  if (active && !isSystemSheetName_(active.getName())) return active;
+  return spreadsheet.getSheets().find((s) => !isSystemSheetName_(s.getName())) || active;
 }
 
 function getOrCreateSheet_(sheetName) {
@@ -1890,21 +2016,50 @@ function extractDriveFileId_(url) {
 }
 
 function extractImageFormulaUrl_(formula) {
-  const match = String(formula || '').match(/=IMAGE\(\s*"([^"]+)"/i);
-  return match ? match[1] : '';
+  const text = String(formula || '');
+  const img = text.match(/=IMAGE\(\s*"([^"]+)"/i);
+  if (img) return img[1];
+  const hyp = text.match(/=HYPERLINK\(\s*"([^"]+)"/i);
+  return hyp ? hyp[1] : '';
 }
 
-// Use the already loaded display rows and read column I rich links/formulas once.
+function richTextLinkUrl_(richText) {
+  if (!richText) return '';
+  const whole = String(richText.getLinkUrl() || '').trim();
+  if (whole) return whole;
+  if (typeof richText.getRuns === 'function') {
+    const runs = richText.getRuns() || [];
+    for (let i = 0; i < runs.length; i += 1) {
+      const u = String(runs[i]?.getLinkUrl?.() || '').trim();
+      if (u) return u;
+    }
+  }
+  return '';
+}
+
+function cellImageUrl_(rawValue) {
+  try {
+    if (rawValue && typeof rawValue === 'object' && typeof rawValue.getContentUrl === 'function') {
+      return String(rawValue.getContentUrl() || '').trim();
+    }
+  } catch (error) {}
+  return '';
+}
+
+// Use the already loaded display rows and read column I rich links/formulas/cell images once.
 function getRowBackgroundUrlsFast_(sheet, lastRow, values) {
   if (lastRow < 1) return [];
   const range = sheet.getRange(1, 9, lastRow, 1);
   const rich = range.getRichTextValues();
   const formulas = range.getFormulas();
+  let rawVals = null;
+  try { rawVals = range.getValues(); } catch (error) {}
   return values.map((row, index) => {
     const textUrl = String(row[8] || '').trim();
-    const linkUrl = String(rich[index]?.[0]?.getLinkUrl() || '').trim();
+    const linkUrl = richTextLinkUrl_(rich[index]?.[0]);
     const formulaUrl = extractImageFormulaUrl_(formulas[index]?.[0]);
-    const url = /^https?:\/\//i.test(textUrl) ? textUrl : linkUrl || formulaUrl;
+    const imgUrl = rawVals ? cellImageUrl_(rawVals[index]?.[0]) : '';
+    const url = /^https?:\/\//i.test(textUrl) ? textUrl : (linkUrl || formulaUrl || imgUrl);
     const result = normalizeImageUrl_(url);
     return /^https?:\/\//i.test(result) ? result : '';
   });

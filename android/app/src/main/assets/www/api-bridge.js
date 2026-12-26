@@ -84,6 +84,33 @@
   const SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets/';
   const DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
   const CONFIG_SHEET = 'studyshorts_config';
+  const DETAIL_SETTINGS_SHEET = '詳細設定シート';
+  const isSystemSheet = (title) => title === CONFIG_SHEET || title === DETAIL_SETTINGS_SHEET;
+  const DETAIL_SETTINGS_ROWS = [
+    ['背景表示確率', '1', '背景画像の表示確率（0=非表示、0.5=50%、1=毎回表示）'],
+    ['左手モード', 'OFF', '操作ボタンを左側に配置します（ON / OFF）'],
+    ['表裏を逆にする', 'OFF', '答えを表にして出題します（ON / OFF）'],
+    ['音声読み上げ', 'OFF', '問題・答えを自動で音声読み上げします（ON / OFF）'],
+    ['読み上げ速度', '0.82', '音声読み上げの速さ（0.5 / 0.82 / 1 / 1.3）'],
+    ['オートスクロール', 'OFF', '表→裏→次のカードへ自動で進みます（ON / OFF）'],
+    ['オートスクロール表示時間(秒)', '5', '表・裏それぞれの表示時間（秒：0〜10）'],
+    ['学習リマインダー', '', '毎日の通知時刻（例：20:00、空欄でOFF）'],
+    ['ブースト方法', '手動', '手動 / 自動（自動は全カードの2・4・8・16番後を予約）'],
+    ['秒数指定で毎日記録', 'ON', '目標秒数を突破したらカレンダーに自動記録します（ON / OFF）'],
+    ['毎日の目標秒数', '300', '毎日記録を突破する学習秒数（10〜86400秒）'],
+    ['読み上げ項目を表示', 'OFF', '学習設定メニューに音声読み上げ項目を表示します（ON / OFF）'],
+    ['オートスクロール項目を表示', 'OFF', '学習設定メニューにオートスクロール項目を表示します（ON / OFF）'],
+    ['タイマー開始停止ボタン表示', 'OFF', 'スクロール画面に学習タイマー開始・停止ボタンを表示します（ON / OFF）'],
+    ['タイマー秒数設定ボタン表示', 'OFF', 'スクロール画面に学習タイマー秒数設定ボタンを表示します（ON / OFF）'],
+    ['読み上げ再生ボタン表示', 'OFF', 'スクロール画面に読み上げ再生ボタンを表示します（ON / OFF）'],
+    ['チュートリアル完了', '未', '初回チュートリアルを完了済みか（済 / 未）'],
+    ['棚の並び順', '', '複数スプレッドシート（棚）の表示順ID（カンマ区切り）'],
+    ['今日の学習経過秒数', '', '本日の途中経過学習秒数（YYYY-MM-DD:秒数）'],
+    ['背景画像URL一覧', '', 'タイトル画面から登録した共通背景画像URL（改行区切り）'],
+    ['トロフィー状況', '', '現在のトロフィー獲得状況（確認用・内部詳細は非表示シート）'],
+    ['毎日の記録サマリー', '', '学習カレンダーの達成サマリー（確認用・全履歴は非表示シート）'],
+  ];
+  const DETAIL_SETTINGS_DESC = Object.fromEntries(DETAIL_SETTINGS_ROWS.map(([k, , d]) => [k, d]));
   const MAX_COL = 17; // A:Q
 
   const RANK_GRADE_VALUES = { S: 1, A: 1, B: 2, C: 3, D: 3, E: 3 };
@@ -344,8 +371,11 @@
   const driveFileImageUrl = (id) => 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1200';
   const driveFileOpenUrl = (id) => 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view';
   function extractImageFormulaUrl(formula) {
-    const m = String(formula || '').match(/=IMAGE\(\s*"([^"]+)"/i);
-    return m ? m[1] : '';
+    const text = String(formula || '');
+    const m = text.match(/=IMAGE\(\s*"([^"]+)"/i);
+    if (m) return m[1];
+    const h = text.match(/=HYPERLINK\(\s*"([^"]+)"/i);
+    return h ? h[1] : '';
   }
   function normalizeImageUrl(url) {
     const value = String(url || '').trim();
@@ -558,6 +588,130 @@
     ], 'RAW');
   }
 
+  let detailSettingsCache = null;
+  let detailSettingsCacheAt = 0;
+
+  async function ensureDetailSettingsSheet() {
+    const meta = await getSheetMeta();
+    const existing = meta.find((s) => s.title === DETAIL_SETTINGS_SHEET);
+    if (existing) {
+      if (existing.hidden) {
+        await batchUpdate([{
+          updateSheetProperties: {
+            properties: { sheetId: existing.sheetId, hidden: false },
+            fields: 'hidden',
+          },
+        }]);
+        invalidateMetaCache();
+      }
+      return { sheetId: existing.sheetId, created: false };
+    }
+    const created = await batchUpdate([{
+      addSheet: {
+        properties: {
+          title: DETAIL_SETTINGS_SHEET,
+          hidden: false,
+          gridProperties: { rowCount: 40, columnCount: 3, frozenRowCount: 1 },
+        },
+      },
+    }]);
+    invalidateMetaCache();
+    const sheetId = created && created.replies && created.replies[0] &&
+      created.replies[0].addSheet && created.replies[0].addSheet.properties &&
+      created.replies[0].addSheet.properties.sheetId;
+    const rows = [['設定項目', '値', '説明'], ...DETAIL_SETTINGS_ROWS];
+    await valuesUpdate(quoteSheetName(DETAIL_SETTINGS_SHEET) + `!A1:C${rows.length}`, rows, 'RAW');
+    if (sheetId != null) {
+      try {
+        await batchUpdate([
+          {
+            repeatCell: {
+              range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 3 },
+              cell: {
+                userEnteredFormat: {
+                  backgroundColor: { red: 0.12, green: 0.25, blue: 0.19 },
+                  textFormat: { bold: true, foregroundColor: { red: 0.93, green: 0.97, blue: 0.95 } },
+                },
+              },
+              fields: 'userEnteredFormat(backgroundColor,textFormat)',
+            },
+          },
+          { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 0, endIndex: 1 }, properties: { pixelSize: 220 }, fields: 'pixelSize' } },
+          { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 1, endIndex: 2 }, properties: { pixelSize: 220 }, fields: 'pixelSize' } },
+          { updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: 2, endIndex: 3 }, properties: { pixelSize: 440 }, fields: 'pixelSize' } },
+        ]);
+      } catch (_) {}
+    }
+    return { sheetId, created: true };
+  }
+
+  let lastDetailSettingsCreated = false;
+
+  async function readDetailSettings(forceRefresh) {
+    if (!forceRefresh && detailSettingsCache && Date.now() - detailSettingsCacheAt < 5000) {
+      return detailSettingsCache;
+    }
+    const meta = await getSheetMeta();
+    lastDetailSettingsCreated = false;
+    if (!meta.some((s) => s.title === DETAIL_SETTINGS_SHEET)) {
+      const res = await ensureDetailSettingsSheet();
+      lastDetailSettingsCreated = Boolean(res && res.created);
+    }
+    const map = {};
+    try {
+      const { rowData } = await readRange(DETAIL_SETTINGS_SHEET, 'A1:C40');
+      for (let i = 1; i < rowData.length; i += 1) {
+        const cells = (rowData[i] && rowData[i].values) || [];
+        const key = cellDisplay(cells[0]).trim();
+        if (!key) continue;
+        map[key] = cellDisplay(cells[1]);
+      }
+    } catch (_) {}
+    detailSettingsCache = map;
+    detailSettingsCacheAt = Date.now();
+    return map;
+  }
+
+  async function writeDetailSettings(updates) {
+    if (!updates || typeof updates !== 'object') return;
+    const entries = Object.entries(updates).filter(([k]) => Boolean(String(k || '').trim()));
+    if (!entries.length) return;
+    await ensureDetailSettingsSheet();
+    const { rowData } = await readRange(DETAIL_SETTINGS_SHEET, 'A1:C40');
+    const rowByKey = {};
+    let lastUsedRow = 1;
+    rowData.forEach((row, i) => {
+      const cells = (row && row.values) || [];
+      const k = cellDisplay(cells[0]).trim();
+      if (k) {
+        rowByKey[k] = i + 1;
+        lastUsedRow = Math.max(lastUsedRow, i + 1);
+      }
+    });
+    const batch = [];
+    if (!rowData.length || cellDisplay((rowData[0] && rowData[0].values || [])[0]).trim() !== '設定項目') {
+      batch.push({ range: quoteSheetName(DETAIL_SETTINGS_SHEET) + '!A1:C1', values: [['設定項目', '値', '説明']] });
+    }
+    entries.forEach(([key, val]) => {
+      let rowNum = rowByKey[key];
+      if (!rowNum) {
+        lastUsedRow += 1;
+        rowNum = lastUsedRow;
+        rowByKey[key] = rowNum;
+      }
+      const existingCells = (rowData[rowNum - 1] && rowData[rowNum - 1].values) || [];
+      const desc = cellDisplay(existingCells[2]).trim() || DETAIL_SETTINGS_DESC[key] || '';
+      batch.push({
+        range: quoteSheetName(DETAIL_SETTINGS_SHEET) + `!A${rowNum}:C${rowNum}`,
+        values: [[key, String(val == null ? '' : val), desc]],
+      });
+    });
+    if (batch.length) {
+      await valuesBatchUpdate(batch, 'RAW');
+      detailSettingsCache = null;
+    }
+  }
+
   // ------------------------------------------------------------------
   // Exported API (Code.gs function ports)
   // ------------------------------------------------------------------
@@ -565,12 +719,12 @@
 
   Api.getSheetNames = async function () {
     const meta = await getSheetMeta();
-    return meta.filter((s) => s.title !== CONFIG_SHEET).map((s) => s.title);
+    return meta.filter((s) => !isSystemSheet(s.title)).map((s) => s.title);
   };
 
   Api.createStudyBook = async function (sheetName) {
     const name = String(sheetName == null ? '' : sheetName).trim().slice(0, 100);
-    if (!name || name === CONFIG_SHEET) {
+    if (!name || isSystemSheet(name)) {
       throw new Error('本の名前を入力してください');
     }
     const existing = await Api.getSheetNames();
@@ -600,7 +754,7 @@
   Api.renameStudyBook = async function (oldName, newName) {
     const prev = String(oldName == null ? '' : oldName).trim();
     const next = String(newName == null ? '' : newName).trim().slice(0, 100);
-    if (!prev || !next || next === CONFIG_SHEET) {
+    if (!prev || !next || isSystemSheet(next)) {
       throw new Error('有効な本の名前を入力してください');
     }
     if (prev === next) {
@@ -608,7 +762,7 @@
       return { ok: true, oldName: prev, name: next, names, layout: await Api.getBookTreeLayout() };
     }
     const meta = await getSheetMeta();
-    const target = meta.find((s) => s.title === prev && s.title !== CONFIG_SHEET);
+    const target = meta.find((s) => s.title === prev && !isSystemSheet(s.title));
     if (!target) throw new Error('対象の本が見つかりません');
     if (meta.some((s) => s.title === next)) {
       throw new Error('同じ名前の本がすでにあります');
@@ -638,11 +792,11 @@
 
   Api.deleteStudyBook = async function (sheetName) {
     const targetName = String(sheetName == null ? '' : sheetName).trim();
-    if (!targetName || targetName === CONFIG_SHEET) {
+    if (!targetName || isSystemSheet(targetName)) {
       throw new Error('削除する本が見つかりません');
     }
     const meta = await getSheetMeta();
-    const visible = meta.filter((s) => s.title !== CONFIG_SHEET);
+    const visible = meta.filter((s) => !isSystemSheet(s.title));
     const target = visible.find((s) => s.title === targetName);
     if (!target) throw new Error('削除する本が見つかりません');
     if (visible.length <= 1) {
@@ -788,9 +942,9 @@
         const props = ((meta && meta.sheets) || [])
           .map((s) => (s && s.properties) || {})
           .sort((a, b) => (a.index || 0) - (b.index || 0));
-        hasConfig = props.some((p) => p.title === CONFIG_SHEET);
+        hasConfig = props.some((p) => isSystemSheet(p.title));
         sheets = props
-          .filter((p) => p.title && p.title !== CONFIG_SHEET)
+          .filter((p) => p.title && !isSystemSheet(p.title))
           .map((p) => p.title);
       } catch (_) {}
       return { id: f.id, title: f.name || f.id, sheets, hasConfig };
@@ -805,7 +959,7 @@
       '?fields=' + encodeURIComponent('sheets(properties(title))'));
     const titles = ((meta && meta.sheets) || [])
       .map((s) => s && s.properties && s.properties.title);
-    return { ok: true, hasConfig: titles.includes(CONFIG_SHEET) };
+    return { ok: true, hasConfig: titles.some((t) => isSystemSheet(t)) };
   };
 
   Api.listBackgroundImages = async function () {
@@ -926,21 +1080,45 @@
     return { names, layout: normalizeBookTreeLayout(layout, names) };
   };
 
-  // Cloud-synced app state (UI preferences + trophy progress) stored in the
-  // hidden config sheet so it follows the spreadsheet across devices.
+  // Cloud-synced app state:
+  //   - Visible sheet `詳細設定シート`: human-readable settings with descriptions
+  //   - Hidden sheet `studyshorts_config`: internal JSON payloads & flags
   Api.getAppCloudState = async function () {
     let uiPrefs = '';
     let trophies = '';
     let backgrounds = '';
+    let dailyRecords = '';
+    let localExtras = '';
+    let detailSettings = {};
     try { uiPrefs = await readConfigValue('uiPrefs'); } catch (e) {}
     try { trophies = await readConfigValue('trophies'); } catch (e) {}
     try { backgrounds = await readConfigValue('backgrounds'); } catch (e) {}
-    return { uiPrefs, trophies, backgrounds };
+    try { dailyRecords = await readConfigValue('dailyRecords'); } catch (e) {}
+    try { localExtras = await readConfigValue('localExtras'); } catch (e) {}
+    try { detailSettings = await readDetailSettings(true); } catch (e) {}
+    return {
+      uiPrefs,
+      trophies,
+      backgrounds,
+      dailyRecords,
+      localExtras,
+      detailSettings,
+      detailSettingsCreated: lastDetailSettingsCreated,
+    };
   };
 
-  Api.saveAppCloudState = async function (key, value) {
-    if (key !== 'uiPrefs' && key !== 'trophies' && key !== 'backgrounds') throw new Error('不明なキーです');
+  Api.saveAppCloudState = async function (key, value, detailUpdates) {
+    const allowed = ['uiPrefs', 'trophies', 'backgrounds', 'dailyRecords', 'localExtras'];
+    if (!allowed.includes(key)) throw new Error('不明なキーです');
     await writeConfigValue(key, String(value || ''));
+    if (detailUpdates && typeof detailUpdates === 'object') {
+      try { await writeDetailSettings(detailUpdates); } catch (_) {}
+    }
+    return { ok: true };
+  };
+
+  Api.saveDetailSettings = async function (updates) {
+    await writeDetailSettings(updates);
     return { ok: true };
   };
 
@@ -952,7 +1130,7 @@
 
   Api.getStudyItems = async function (sheetName) {
     const meta = await getSheetMeta();
-    const visible = meta.filter((s) => s.title !== CONFIG_SHEET);
+    const visible = meta.filter((s) => !isSystemSheet(s.title));
     const target = visible.find((s) => s.title === (sheetName || '')) || visible[0];
     const resolvedSheetName = target ? target.title : '';
     const syncResult = { folderCount: 0, imageCount: 0, added: 0, removed: 0, errors: [] };
@@ -990,10 +1168,19 @@
     const items = sheetItems.filter((it) => it.question || it.questionImageUrl || it.answerImageUrl);
 
     const rowBackgroundUrls = sheetItems.map((it) => it.backgroundUrl);
-    const backgroundUrls = rowBackgroundUrls.slice(1).filter(isHttpUrl);
+    const backgroundUrls = rowBackgroundUrls.filter(isHttpUrl);
     const j2 = cellDisplay((rows[1] || [])[9]).trim();
     const o2 = cellDisplay((rows[1] || [])[14]).trim();
-    const backgroundProbability = j2 === '0' ? 0 : 1;
+    let detailBgProb = null;
+    try {
+      const ds = await readDetailSettings(false);
+      if (ds && Object.prototype.hasOwnProperty.call(ds, '背景表示確率') && String(ds['背景表示確率']).trim() !== '') {
+        detailBgProb = normalizeProbability(ds['背景表示確率']);
+      }
+    } catch (_) {}
+    const backgroundProbability = detailBgProb !== null
+      ? detailBgProb
+      : (j2 === '' ? 1 : (normalizeProbability(j2) ?? 1));
     const masteredProbability = o2 === '' ? 0.05 : normalizeProbability(o2);
 
     let rankSum = 0, rankCount = 0;
@@ -1539,10 +1726,10 @@
   };
 
   Api.setBackgroundProbability = async function (probability, sheetName) {
-    const sheet = await resolveSheetName(sheetName);
     const raw = String(probability === null || probability === undefined ? '' : probability).trim();
-    const normalized = raw === '0' ? 0 : 1;
-    await valuesUpdate(quoteSheetName(sheet) + '!J2', [[normalized]], 'USER_ENTERED');
+    const parsed = raw === '' ? 1 : normalizeProbability(raw);
+    const normalized = parsed === null ? 1 : parsed;
+    await writeDetailSettings({ '背景表示確率': String(normalized) });
     return { ok: true, backgroundProbability: normalized };
   };
 
@@ -1709,7 +1896,7 @@
   async function resolveSheetName(sheetName) {
     if (sheetName) return sheetName;
     const meta = await getSheetMeta();
-    const first = meta.find((s) => s.title !== CONFIG_SHEET);
+    const first = meta.find((s) => !isSystemSheet(s.title));
     return first ? first.title : '';
   }
 

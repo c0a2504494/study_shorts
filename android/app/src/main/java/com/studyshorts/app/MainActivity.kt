@@ -15,6 +15,7 @@ import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -65,6 +66,10 @@ class MainActivity : Activity() {
     @Volatile
     private var sessionStatsJson = ""
     private var sessionStartElapsed = 0L
+    private var safeInsetTop = 0f
+    private var safeInsetRight = 0f
+    private var safeInsetBottom = 0f
+    private var safeInsetLeft = 0f
 
     private data class PendingSpeech(val text: String, val lang: String, val rate: Float, val id: String)
 
@@ -92,10 +97,51 @@ class MainActivity : Activity() {
 
         webView = WebView(this)
         setContentView(webView)
+        installSafeAreaInsets()
         configureWebView()
         registerBackNavigation()
         handleShareIntent(intent)
         route()
+    }
+
+    private fun installSafeAreaInsets() {
+        webView.setOnApplyWindowInsetsListener { _, insets ->
+            val density = resources.displayMetrics.density.coerceAtLeast(1f)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val bars = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                )
+                safeInsetTop = bars.top / density
+                safeInsetRight = bars.right / density
+                safeInsetBottom = bars.bottom / density
+                safeInsetLeft = bars.left / density
+            } else {
+                @Suppress("DEPRECATION")
+                safeInsetTop = insets.systemWindowInsetTop / density
+                @Suppress("DEPRECATION")
+                safeInsetRight = insets.systemWindowInsetRight / density
+                @Suppress("DEPRECATION")
+                safeInsetBottom = insets.systemWindowInsetBottom / density
+                @Suppress("DEPRECATION")
+                safeInsetLeft = insets.systemWindowInsetLeft / density
+            }
+            pushSafeAreaInsetsToWeb()
+            insets
+        }
+        webView.requestApplyInsets()
+    }
+
+    private fun pushSafeAreaInsetsToWeb() {
+        val js = "(function(){var r=document.documentElement.style;" +
+            "r.setProperty('--safe-top','${safeInsetTop.toInt()}px');" +
+            "r.setProperty('--safe-right','${safeInsetRight.toInt()}px');" +
+            "r.setProperty('--safe-bottom','${safeInsetBottom.toInt()}px');" +
+            "r.setProperty('--safe-left','${safeInsetLeft.toInt()}px');})()"
+        mainHandler.post {
+            if (::webView.isInitialized) {
+                webView.evaluateJavascript(js, null)
+            }
+        }
     }
 
     private fun registerBackNavigation() {
@@ -175,6 +221,11 @@ class MainActivity : Activity() {
             }
         }
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                pushSafeAreaInsetsToWeb()
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest,
@@ -221,6 +272,7 @@ class MainActivity : Activity() {
         try { webView.destroy() } catch (_: Exception) { }
         webView = WebView(this)
         setContentView(webView)
+        installSafeAreaInsets()
         configureWebView()
         route()
     }

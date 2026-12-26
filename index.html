@@ -85,7 +85,7 @@
         width: 100%;
         height: 100%;
         transform: translate3d(0, 0, 0);
-        transition: transform 560ms cubic-bezier(.22, .72, .18, 1);
+        transition: transform 400ms cubic-bezier(.2, .9, .22, 1);
         will-change: transform;
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
@@ -177,7 +177,7 @@
         min-height: min(72vh, 760px);
         transform-style: preserve-3d;
         -webkit-transform-style: preserve-3d;
-        transition: transform 400ms cubic-bezier(.16, 1, .3, 1);
+        transition: transform 380ms cubic-bezier(.22, 1, .36, 1);
         will-change: transform;
       }
       .short.revealed .flip-inner { transform: rotateY(180deg); }
@@ -189,7 +189,7 @@
         padding: 8px 4px;
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
-        transition: opacity 160ms ease;
+        transition: opacity 200ms cubic-bezier(.22, 1, .36, 1);
       }
       .card-front { opacity: 1; }
       .card-back { opacity: 0; }
@@ -352,27 +352,66 @@
       }
       .double-effect.good-effect.visible { display: flex; }
       .double-effect.good-effect svg { width: 42px; height: 42px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .fidget-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 25;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .fidget-ring {
+        position: fixed;
+        width: 56px;
+        height: 56px;
+        margin: -28px 0 0 -28px;
+        border: 2.5px solid currentColor;
+        border-radius: 50%;
+        box-shadow: 0 0 18px currentColor;
+        will-change: transform, opacity;
+      }
+      .fidget-spark {
+        position: fixed;
+        width: 8px;
+        height: 8px;
+        margin: -4px 0 0 -4px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 10px currentColor;
+        will-change: transform, opacity;
+      }
+      .fidget-glyph {
+        position: fixed;
+        width: 34px;
+        height: 34px;
+        margin: -17px 0 0 -17px;
+        display: grid;
+        place-items: center;
+        color: currentColor;
+        filter: drop-shadow(0 0 12px currentColor);
+        will-change: transform, opacity;
+      }
+      .fidget-glyph svg { width: 30px; height: 30px; display: block; }
 
       .side-actions {
         position: absolute;
-        right: calc(var(--safe-right) + 10px);
+        right: calc(var(--safe-right) + 8px);
         bottom: calc(var(--safe-bottom) + 104px);
         z-index: 8;
         display: flex;
-        width: 54px;
+        width: 60px;
         flex-direction: column;
         align-items: center;
         gap: 14px;
       }
       .app.left-hand-mode .side-actions {
         right: auto;
-        left: calc(var(--safe-left) + 10px);
+        left: calc(var(--safe-left) + 8px);
       }
       .action {
         display: grid;
         justify-items: center;
         gap: 3px;
-        width: 54px;
+        width: 60px;
         min-height: 47px;
         text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
         transition: color 140ms ease, transform 140ms ease, filter 140ms ease;
@@ -389,9 +428,9 @@
       .action.feedback-hard { color: #fb7185; }
       .action.feedback-answer { color: #facc15; }
       .action-label {
-        max-width: 54px;
-        overflow-wrap: anywhere;
-        font-size: 11px;
+        max-width: 60px;
+        white-space: nowrap;
+        font-size: 10.5px;
         font-weight: 850;
         line-height: 1.1;
       }
@@ -475,9 +514,11 @@
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        transform: translate3d(0, 26px, 0) scale(.985);
-        transition: opacity 340ms ease, transform 430ms cubic-bezier(.16, 1, .3, 1), visibility 430ms;
+        transform: translate3d(0, 28px, 0) scale(.975);
+        transition: opacity 260ms cubic-bezier(.22, 1, .36, 1), transform 360ms cubic-bezier(.22, 1, .36, 1), visibility 360ms;
         will-change: transform, opacity;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
         margin: 0 auto;
         border: 1px solid rgb(255 255 255 / 16%);
         border-radius: 8px;
@@ -543,8 +584,7 @@
         gap: 8px;
         margin: -14px -14px 12px;
         padding: 14px;
-        background: rgb(8 8 9 / 94%);
-        backdrop-filter: blur(14px);
+        background: rgb(11 15 13 / 97%);
         border-bottom: 1px solid rgb(255 255 255 / 10%);
       }
       .book-item {
@@ -714,8 +754,7 @@
       #masteryPanel .panel-header {
         min-height: calc(var(--safe-top) + 56px);
         padding: var(--safe-top) max(calc(var(--safe-right) + 14px), calc((100% - 680px) / 2 + 14px)) 0 max(calc(var(--safe-left) + 14px), calc((100% - 680px) / 2 + 14px));
-        background: rgb(14 20 17 / 88%);
-        backdrop-filter: blur(14px);
+        background: rgb(14 20 17 / 97%);
         border-color: rgb(255 255 255 / 8%);
         color: #eaf2ed;
         font-size: 16px;
@@ -1079,33 +1118,62 @@
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        transform: translate3d(0, 22px, 0) scale(.98);
-        transition: opacity 300ms ease, transform 420ms cubic-bezier(.16, 1, .3, 1), visibility 420ms;
+        transform: translate3d(0, 28px, 0) scale(.965);
+        transition: opacity 240ms cubic-bezier(.22, 1, .36, 1), transform 340ms cubic-bezier(.22, 1, .36, 1), visibility 340ms;
         will-change: transform, opacity;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
         padding: 20px;
-        border: 1px solid rgb(255 255 255 / 16%);
+        border: 1px solid rgb(255 255 255 / 15%);
         border-radius: 24px;
-        background: rgb(20 25 23 / 97%);
-        box-shadow: 0 18px 42px rgb(0 0 0 / 48%);
-        backdrop-filter: blur(18px);
+        background: rgb(20 26 23 / 98%);
+        box-shadow: 0 20px 48px rgb(0 0 0 / 56%);
       }
       .drawer.visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1); }
       .drawer-section + .drawer-section { margin-top: 20px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / 8%); }
-      .settings-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+      .settings-quick-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+      .settings-acc-list { display: flex; flex-direction: column; gap: 8px; }
+      .settings-acc { border: 1px solid rgb(255 255 255 / 9%); border-radius: 14px; background: #1b231f; overflow: hidden; transition: border-color 220ms cubic-bezier(.22, 1, .36, 1), background 220ms cubic-bezier(.22, 1, .36, 1); will-change: height; }
+      .settings-acc[open]:not(.is-closing) { border-color: rgb(100 189 149 / 34%); background: #1e2823; }
+      .settings-acc.danger { border-color: rgb(241 184 178 / 16%); background: #231c1b; }
+      .settings-acc.danger[open]:not(.is-closing) { border-color: rgb(241 184 178 / 36%); }
+      .settings-acc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; padding: 11px 14px; cursor: pointer; list-style: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: background 180ms ease, transform 180ms cubic-bezier(.22, 1, .36, 1); }
+      .settings-acc-head::-webkit-details-marker { display: none; }
+      .settings-acc-head:focus:not(:focus-visible) { outline: none; }
+      .settings-acc-head:active { background: rgb(255 255 255 / 5%); transform: scale(.99); }
+      .settings-acc-meta { min-width: 0; flex: 1; }
+      .settings-acc-title { display: block; color: #e8f1ec; font-size: 13.5px; font-weight: 800; line-height: 1.3; }
+      .settings-acc.danger .settings-acc-title { color: #f2bdb7; }
+      .settings-acc-hint { display: block; margin-top: 2px; color: #8da196; font-size: 11px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .settings-acc-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+      .settings-acc-badge { max-width: 112px; padding: 3px 8px; border-radius: 999px; background: rgb(255 255 255 / 7%); color: #b7c9bf; font-size: 10.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background 220ms ease, color 220ms ease; }
+      .settings-acc-badge.active { background: rgb(100 189 149 / 20%); color: #9be8c2; }
+      .settings-acc-chevron { width: 16px; height: 16px; color: #8da196; transition: transform 280ms cubic-bezier(.22, 1, .36, 1), color 220ms ease; flex: 0 0 auto; }
+      .settings-acc[open]:not(.is-closing) > .settings-acc-head .settings-acc-chevron { transform: rotate(180deg); color: #9be8c2; }
+      .settings-acc.danger[open]:not(.is-closing) > .settings-acc-head .settings-acc-chevron { color: #f2bdb7; }
+      .settings-acc-body { padding: 4px 14px 14px; border-top: 1px solid rgb(255 255 255 / 7%); will-change: opacity, transform; }
+      .settings-acc-sublabel { margin: 12px 0 6px; color: #95aa9f; font-size: 11px; font-weight: 800; }
+      .settings-acc-sublabel:first-child { margin-top: 8px; }
+      .settings-footer-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / 7%); }
+      .settings-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
       .settings-header h2 { margin: 0; font-size: 19px; letter-spacing: .02em; }
-      .settings-close { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 7%); color: #b9c8c0; font-size: 24px; }
+      .settings-close { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 7%); color: #b9c8c0; font-size: 24px; transition: background 180ms ease, transform 200ms cubic-bezier(.22, 1, .36, 1); }
+      .settings-close:active { transform: scale(.9); background: rgb(255 255 255 / 14%); }
       .settings-note { margin: 7px 0 12px; color: #91a299; font-size: 11px; line-height: 1.6; }
       .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; }
       .settings-row + .settings-row { border-top: 1px solid rgb(255 255 255 / 5%); }
       .settings-row strong { display: block; color: #e3ece7; font-size: 13px; font-weight: 700; }
       .settings-row small { display: block; margin-top: 4px; color: #91a299; font-size: 11px; line-height: 1.5; }
-      .settings-switch { position: relative; flex: 0 0 46px; width: 46px; height: 44px; border: 0; background: transparent; padding: 0; }
-      .settings-switch::before { content: ''; position: absolute; inset: 9px 0; border-radius: 999px; background: #46524b; transition: background 180ms ease; }
-      .settings-switch::after { content: ''; position: absolute; width: 20px; height: 20px; top: 12px; left: 3px; border-radius: 50%; background: #f3f7f4; box-shadow: 0 1px 4px rgb(0 0 0 / 25%); transition: transform 180ms ease; }
+      .settings-switch { position: relative; flex: 0 0 46px; width: 46px; height: 44px; border: 0; background: transparent; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .settings-switch::before { content: ''; position: absolute; inset: 9px 0; border-radius: 999px; background: #46524b; transition: background 240ms cubic-bezier(.22, 1, .36, 1); }
+      .settings-switch::after { content: ''; position: absolute; width: 20px; height: 20px; top: 12px; left: 3px; border-radius: 50%; background: #f3f7f4; box-shadow: 0 1px 4px rgb(0 0 0 / 28%); transition: transform 260ms cubic-bezier(.34, 1.42, .64, 1), width 160ms ease; }
+      .settings-switch:active::after { width: 24px; }
       .settings-switch[aria-checked="true"]::before { background: #64bd95; }
       .settings-switch[aria-checked="true"]::after { transform: translateX(20px); }
+      .settings-switch[aria-checked="true"]:active::after { transform: translateX(16px); }
       .drawer .settings-two-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .drawer .tool { padding: 10px 8px; min-width: 0; border-radius: 12px; font-weight: 700; line-height: 1.5; background: #242e28; border-color: #364139; color: #dce8e0; }
+      .drawer .tool { padding: 10px 8px; min-width: 0; border-radius: 12px; font-weight: 700; line-height: 1.5; background: #242e28; border-color: #364139; color: #dce8e0; transition: background 180ms ease, border-color 180ms ease, transform 200ms cubic-bezier(.22, 1, .36, 1); }
+      .drawer .tool:active { transform: scale(.96); }
       .drawer .tool.active { background: #294b3b; border-color: #64bd95; color: #b9f0d3; }
       .drawer .delete-tool { color: #f1b8b2; background: #302422; border-color: #503431; }
       .drawer .delete-all { grid-column: 1 / -1; }
@@ -1175,20 +1243,22 @@
         position: fixed;
         left: 50%;
         bottom: calc(var(--safe-bottom) + 84px);
-        z-index: 20;
+        z-index: 70;
         max-width: min(86vw, 360px);
-        transform: translateX(-50%);
+        transform: translate3d(-50%, 14px, 0) scale(.94);
         padding: 10px 14px;
         border-radius: 999px;
-        background: rgb(28 28 28 / 86%);
+        background: rgb(28 32 30 / 92%);
+        border: 1px solid rgb(255 255 255 / 10%);
         color: #fff;
         font-size: 13px;
         font-weight: 800;
         opacity: 0;
         pointer-events: none;
-        transition: opacity 180ms ease;
+        will-change: transform, opacity;
+        transition: opacity 220ms ease, transform 280ms cubic-bezier(.22, 1, .36, 1);
       }
-      .toast.visible { opacity: 1; }
+      .toast.visible { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
       .empty {
         position: fixed;
         inset: 0;
@@ -1270,6 +1340,67 @@
       }
       .title-start:active { transform: scale(.97); }
       .title-start:focus-visible { outline: 2px solid #d7e6d9; outline-offset: 4px; }
+      .title-review-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: min(75vw, 260px);
+        min-height: 46px;
+        padding: 10px 22px;
+        border: 1px solid rgb(103 232 249 / 46%);
+        border-radius: 999px;
+        background: linear-gradient(180deg, rgb(18 52 60 / 82%) 0%, rgb(13 38 45 / 88%) 100%);
+        box-shadow: 0 8px 22px rgb(0 0 0 / 34%);
+        color: #d7f8ff;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background 180ms ease, transform 200ms cubic-bezier(.22, 1, .36, 1), border-color 180ms ease;
+      }
+      .title-review-btn[hidden] { display: none; }
+      .title-review-btn:active { transform: scale(.96); }
+      .title-review-btn .icon { width: 17px; height: 17px; flex: 0 0 auto; color: #67e8f9; }
+      .title-review-meta {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgb(103 232 249 / 18%);
+        color: #9ef0ff;
+        font-size: 11px;
+        font-weight: 850;
+        font-variant-numeric: tabular-nums;
+      }
+      .last-review-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        padding: 13px 15px;
+        margin-bottom: 10px;
+        border: 1px solid rgb(103 232 249 / 34%);
+        border-radius: 16px;
+        background: linear-gradient(135deg, rgb(16 42 48 / 92%) 0%, rgb(19 31 28 / 94%) 100%);
+        color: #e6f9fd;
+        text-align: left;
+        cursor: pointer;
+        transition: transform 200ms cubic-bezier(.22, 1, .36, 1), border-color 180ms ease, background 180ms ease;
+      }
+      .last-review-banner:active { transform: scale(.98); }
+      .last-review-banner-info { min-width: 0; flex: 1; }
+      .last-review-banner-title { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 850; color: #e8fbff; }
+      .last-review-banner-sub { display: block; margin-top: 3px; font-size: 11.5px; color: #96c2cb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .last-review-banner-cta {
+        flex: 0 0 auto;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: rgb(103 232 249 / 20%);
+        border: 1px solid rgb(103 232 249 / 45%);
+        color: #b7f5ff;
+        font-size: 12px;
+        font-weight: 850;
+        white-space: nowrap;
+      }
       .title-bg-btn {
         display: inline-flex;
         align-items: center;
@@ -1287,6 +1418,22 @@
       }
       .title-bg-btn:active { transform: scale(.97); }
       .title-bg-btn .icon { width: 18px; height: 18px; }
+      .title-sub-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      .title-cal-badge {
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgb(47 168 122 / 28%);
+        color: #8af2c4;
+        font-size: 11px;
+        font-weight: 850;
+        letter-spacing: 0;
+        font-variant-numeric: tabular-nums;
+      }
       .title-bg-row {
         display: flex;
         width: 100%;
@@ -1382,7 +1529,8 @@
       .title-screen:not(.hidden) .title-settings-btn {
         animation: title-fade .55s ease .5s backwards;
       }
-      dialog[open] { animation: dialog-in .22s cubic-bezier(.16, 1, .3, 1); }
+      dialog[open] { animation: dialog-in 280ms cubic-bezier(.22, 1, .36, 1); }
+      dialog[open]::backdrop { animation: backdrop-in 240ms ease; }
       @keyframes title-rise {
         from { opacity: 0; transform: translateY(18px) scale(.96); }
         to { opacity: 1; transform: translateY(0) scale(1); }
@@ -1398,8 +1546,12 @@
         50% { box-shadow: 0 10px 28px rgb(0 0 0 / 45%), 0 0 54px rgb(47 168 122 / 55%), inset 0 1px 0 rgb(255 255 255 / 14%); }
       }
       @keyframes dialog-in {
-        from { opacity: 0; transform: translateY(10px) scale(.97); }
-        to { opacity: 1; transform: none; }
+        from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.955); }
+        to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      }
+      @keyframes backdrop-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
       }
       @media (prefers-reduced-motion: reduce) {
         .title-screen, .title-start { transition: none; }
@@ -1587,6 +1739,8 @@
         font-variant-numeric: tabular-nums;
       }
       .timer-custom-inputs span { font-size: 11px; color: #91a299; }
+      .timer-btn-grid { display: flex; gap: 8px; }
+      .timer-btn-grid > .tool { flex: 1; }
       @media (prefers-reduced-motion: reduce) { .study-timer.urgent { animation: none; } }
       .playback .scroll-counter { flex: 0 0 auto; min-width: 52px; text-align: center; order: -1; }
       .app.left-hand-mode .playback .scroll-counter { order: 0; }
@@ -1615,8 +1769,7 @@
         gap: 10px;
         min-height: calc(var(--safe-top) + 56px);
         padding: var(--safe-top) max(calc(var(--safe-right) + 14px), calc((100% - 680px) / 2 + 14px)) 0 max(calc(var(--safe-left) + 12px), calc((100% - 680px) / 2 + 12px));
-        background: rgb(14 20 17 / 88%);
-        backdrop-filter: blur(14px);
+        background: rgb(14 20 17 / 97%);
         border-color: rgb(255 255 255 / 8%);
         color: #e4ede8;
       }
@@ -1699,6 +1852,7 @@
       }
       #bookPanel .book-toolbar {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 8px;
         margin-bottom: 16px;
@@ -1709,8 +1863,8 @@
       #bookPanel .book-toolbar .book-header-edit { min-height: 40px; border-radius: 12px; }
       #bookPanel .book-search-wrap {
         position: relative;
-        flex: 1;
-        min-width: 0;
+        flex: 1 1 180px;
+        min-width: 140px;
         display: flex;
         align-items: center;
       }
@@ -1799,9 +1953,11 @@
       }
       #bookPanel .book-toggle { color: #9cb3a6; }
       /* Books sits immediately to the left of Shorts. Both pages follow the finger. */
-      .viewport, .top-bar, .study-hud, .trophy-launch, .playback, .empty {
-        transition: transform 430ms cubic-bezier(.22, .72, .18, 1);
+      .viewport, .top-bar, .study-hud, .trophy-launch, .study-quick-bar, .playback, .empty {
+        transition: transform 360ms cubic-bezier(.22, 1, .36, 1);
         transform: translate3d(var(--books-reveal, 0px), 0, 0);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
       }
       #bookPanel {
         touch-action: pan-y;
@@ -1810,19 +1966,20 @@
         visibility: hidden;
         pointer-events: none;
         transform: translate3d(calc(-100% + var(--books-reveal, 0px)), 0, 0);
-        transition: transform 430ms cubic-bezier(.22, .72, .18, 1), visibility 0s linear 430ms;
+        transition: transform 360ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 360ms;
       }
       #bookPanel.visible {
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
         transform: translate3d(calc(-100% + var(--books-reveal, 0px)), 0, 0);
-        transition: transform 430ms cubic-bezier(.22, .72, .18, 1), visibility 0s;
+        transition: transform 360ms cubic-bezier(.22, 1, .36, 1), visibility 0s;
       }
       .app.page-dragging .viewport,
       .app.page-dragging .top-bar,
       .app.page-dragging .study-hud,
       .app.page-dragging .trophy-launch,
+      .app.page-dragging .study-quick-bar,
       .app.page-dragging .playback,
       .app.page-dragging .empty,
       .app.page-dragging #bookPanel { transition: none !important; }
@@ -1833,7 +1990,7 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .viewport, .top-bar, .study-hud, .trophy-launch, .playback, .empty, #bookPanel { transition: none !important; }
+        .viewport, .top-bar, .study-hud, .trophy-launch, .study-quick-bar, .playback, .empty, #bookPanel { transition: none !important; }
       }
       /* Bookshelf sections & tactile book covers */
       #bookList {
@@ -2293,8 +2450,7 @@
       /* Bottom sticky study dock */
       #bookPanel .book-dock {
         padding: 10px calc(var(--safe-right) + 14px) calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 14px);
-        background: rgb(14 20 17 / 92%);
-        backdrop-filter: blur(16px);
+        background: rgb(14 20 17 / 97%);
         border-top: 1px solid rgb(255 255 255 / 8%);
       }
       #bookPanel .book-dock-inner {
@@ -2492,7 +2648,7 @@
       .tutorial-step .icon { flex: 0 0 24px; width: 24px; height: 24px; color: #7cd9af; margin-top: 1px; }
       .tutorial-step strong { display: block; font-size: 14px; }
       .tutorial-step small { display: block; margin-top: 3px; color: #91a299; font-size: 12px; line-height: 1.55; }
-      .tutorial-live { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+      .tutorial-live { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
       .tutorial-live-bubble {
         position: absolute; left: 50%; bottom: calc(var(--safe-bottom) + 128px);
         transform: translateX(-50%); width: min(430px, calc(100vw - 36px));
@@ -2590,7 +2746,76 @@
         cursor: pointer;
       }
       .comment-toggle input { width: 20px; height: 20px; accent-color: #64bd95; }
-      .trophy-launch { position: absolute; top: calc(var(--safe-top) + 66px); left: calc(var(--safe-left) + 12px); z-index: 13; display: flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 24px; background: #15271de6; border: 1px solid #6b8c78; font-size: 13px; font-weight: 800; color: #e6f2eb; }
+      .trophy-launch { position: absolute; top: calc(var(--safe-top) + 66px); left: calc(var(--safe-left) + 12px); z-index: 13; display: flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 24px; background: #15271de6; border: 1px solid #6b8c78; font-size: 13px; font-weight: 800; color: #e6f2eb; cursor: pointer; transition: transform 200ms cubic-bezier(.22, 1, .36, 1), background 180ms ease; }
+      .trophy-launch:active { transform: scale(.94); }
+      .study-quick-bar {
+        position: absolute;
+        top: calc(var(--safe-top) + 66px);
+        right: calc(var(--safe-right) + 12px);
+        z-index: 13;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+        gap: 6px;
+        max-width: calc(100% - 106px);
+      }
+      .study-quick-bar[hidden] { display: none; }
+      .study-quick-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 34px;
+        padding: 0 10px;
+        border: 1px solid rgb(255 255 255 / 20%);
+        border-radius: 999px;
+        background: rgb(18 26 22 / 80%);
+        color: #e6f2ec;
+        font-size: 11.5px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform 200ms cubic-bezier(.22, 1, .36, 1), background 180ms ease, border-color 180ms ease, color 180ms ease;
+      }
+      .study-quick-btn[hidden] { display: none; }
+      .study-quick-btn:active { transform: scale(.92); }
+      .study-quick-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
+      .study-quick-btn.is-running {
+        border-color: rgb(248 113 113 / 62%);
+        background: rgb(127 29 29 / 76%);
+        color: #fecaca;
+      }
+      .study-quick-btn.is-speaking {
+        border-color: rgb(103 232 249 / 68%);
+        background: rgb(8 51 68 / 82%);
+        color: #a5f3fc;
+      }
+      .quick-timer-presets {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 7px;
+        margin-top: 10px;
+      }
+      .quick-timer-chip {
+        min-height: 38px;
+        padding: 6px 4px;
+        border: 1px solid #364139;
+        border-radius: 10px;
+        background: #202923;
+        color: #dce8e0;
+        font-size: 12px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition: transform 180ms cubic-bezier(.22, 1, .36, 1), background 160ms ease, border-color 160ms ease;
+      }
+      .quick-timer-chip:active { transform: scale(.94); }
+      .quick-timer-chip.active {
+        border-color: #64bd95;
+        background: #264838;
+        color: #bdf5da;
+      }
       .trophy-launch-icon { display: grid; place-items: center; width: 20px; height: 20px; }
       .trophy-launch-icon svg { width: 20px; height: 20px; display: block; }
       .trophy-progress-box { margin: 14px 0 0; display: grid; gap: 8px; }
@@ -2622,6 +2847,271 @@
       .trophy-stat-val { font-size: 16px; font-weight: 900; color: #edf5f0; font-variant-numeric: tabular-nums; }
       .trophy-fly { position: fixed; z-index: 10000; pointer-events: none; width: 64px; height: 64px; display: grid; place-items: center; }
       .trophy-fly svg { width: 64px; height: 64px; display: block; }
+      #trophyCollection { width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; touch-action: pan-y; }
+      .trophy-open-cal-btn {
+        width: 100%;
+        min-height: 42px;
+        margin: 0 0 10px;
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 1px solid rgb(88 201 150 / 42%);
+        background: rgb(47 168 122 / 16%);
+        color: #c2f8dd;
+        font-size: 13.5px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+      .trophy-open-cal-btn .icon { width: 16px; height: 16px; }
+      #calendarPanel {
+        z-index: 45;
+        background: #0c110f;
+      }
+      #calendarPanel .panel-header {
+        background: rgb(12 17 15 / 92%);
+        border-bottom: 1px solid rgb(255 255 255 / 8%);
+      }
+      #calendarPanel .panel-body {
+        padding: 14px 16px calc(28px + var(--safe-bottom));
+        display: grid;
+        gap: 12px;
+        align-content: start;
+        overflow-y: auto;
+        touch-action: pan-y;
+      }
+      .cal-header-today {
+        min-height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid rgb(88 201 150 / 40%);
+        background: rgb(47 168 122 / 16%);
+        color: #9bf2c9;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .cal-header-today:active { transform: scale(.96); }
+      .daily-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .daily-month-bar-wrap {
+        height: 6px;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 8%);
+        overflow: hidden;
+      }
+      .daily-month-bar-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #2fa87a 0%, #6ee7b7 60%, #facc15 100%);
+        transition: width 240ms ease;
+      }
+      .daily-cal-box {
+        padding: 16px 12px 14px;
+        border-radius: 18px;
+        border: 1px solid rgb(255 255 255 / 10%);
+        background: #131b18;
+      }
+      .daily-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+      .daily-cal-label { font-size: 17px; font-weight: 900; color: #eff7f3; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+      .daily-cal-head button {
+        width: 38px;
+        height: 38px;
+        min-height: 38px;
+        margin: 0;
+        padding: 0;
+        border-radius: 10px;
+        border: 1px solid rgb(255 255 255 / 12%);
+        background: #1b2621;
+        color: #dcebe3;
+        font-size: 18px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .daily-cal-selected-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 11px 14px;
+        border-radius: 14px;
+        border: 1px solid rgb(255 255 255 / 9%);
+        background: #141d19;
+        font-size: 13px;
+        color: #cde0d5;
+      }
+      .daily-cal-selected-date { font-weight: 850; color: #eef7f2; white-space: nowrap; }
+      .daily-cal-selected-summary { color: #9db7a9; font-size: 12.5px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .cal-analytics-btn {
+        width: 100%;
+        min-height: 48px;
+        padding: 0 18px;
+        border-radius: 14px;
+        border: 1px solid rgb(88 201 150 / 45%);
+        background: linear-gradient(180deg, rgb(47 168 122 / 24%) 0%, rgb(31 124 88 / 18%) 100%);
+        color: #d6fbe8;
+        font-size: 14.5px;
+        font-weight: 850;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: transform 120ms ease, background 140ms ease;
+      }
+      .cal-analytics-btn:active { transform: scale(.98); }
+      .cal-analytics-btn .icon { width: 18px; height: 18px; }
+      .calendar-analytics-dialog {
+        width: min(460px, calc(100vw - 24px));
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        touch-action: pan-y;
+      }
+      .calendar-analytics-body {
+        display: grid;
+        gap: 12px;
+        margin: 12px 0 14px;
+      }
+      .daily-cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 6px; text-align: center; font-size: 11px; font-weight: 800; color: #7e9689; }
+      .daily-cal-weekdays span:first-child { color: #f095a3; }
+      .daily-cal-weekdays span:last-child { color: #7ccce8; }
+      .daily-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+      .daily-cal-grid .daily-cal-cell {
+        position: relative;
+        min-height: 54px;
+        margin: 0;
+        padding: 5px 2px 4px;
+        border-radius: 11px;
+        border: 1px solid rgb(255 255 255 / 5%);
+        background: rgb(255 255 255 / 3%);
+        color: #9cb3a6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2px;
+        font-size: 12.5px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition: transform 110ms ease, background 130ms ease, border-color 130ms ease;
+      }
+      .daily-cal-grid .daily-cal-cell:active { transform: scale(.92); }
+      .daily-cal-grid .daily-cal-cell.is-selected { transition: transform 220ms cubic-bezier(.34, 1.4, .64, 1), background 160ms ease, outline-color 160ms ease; }
+      .panel-body, .drawer, .card-editor, .shelf-row { -webkit-overflow-scrolling: touch; }
+      .card-editor button { transition: background 180ms ease, border-color 180ms ease, transform 200ms cubic-bezier(.22, 1, .36, 1); }
+      .card-editor button:active { transform: scale(.96); }
+      .panel-close { transition: background 180ms ease, transform 200ms cubic-bezier(.22, 1, .36, 1); border-radius: 50%; }
+      .panel-close:active { transform: scale(.88); background: rgb(255 255 255 / 12%); }
+      .daily-cal-grid .daily-cal-cell.is-empty { visibility: hidden; pointer-events: none; }
+      .daily-cal-grid .daily-cal-cell.is-sun .daily-cal-num { color: #e796a4; }
+      .daily-cal-grid .daily-cal-cell.is-sat .daily-cal-num { color: #82cbe6; }
+      .daily-cal-grid .daily-cal-cell.is-dimmed { opacity: .35; }
+      .daily-cal-grid .daily-cal-cell.is-achieved {
+        background: linear-gradient(180deg, rgb(47 168 122 / 24%) 0%, rgb(25 78 58 / 28%) 100%);
+        border-color: rgb(88 201 150 / 48%);
+        color: #eefbf4;
+      }
+      .daily-cal-grid .daily-cal-cell.is-achieved.has-gold {
+        background: linear-gradient(165deg, rgb(250 204 21 / 24%) 0%, rgb(47 168 122 / 20%) 100%);
+        border-color: rgb(250 204 21 / 58%);
+      }
+      .daily-cal-grid .daily-cal-cell.is-achieved .daily-cal-num { color: #f4fdf8; }
+      .daily-cal-grid .daily-cal-cell.is-today { box-shadow: inset 0 0 0 1.5px #6ee7b7; }
+      .daily-cal-grid .daily-cal-cell.is-selected { outline: 2px solid #f0fdf4; outline-offset: -1px; background: #264538; color: #fff; }
+      .daily-cal-num { line-height: 1.1; }
+      .daily-cal-tag {
+        font-size: 9.5px;
+        font-weight: 800;
+        line-height: 1.1;
+        color: #b7ebd3;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .daily-cal-cell.has-gold .daily-cal-tag { color: #fef08a; }
+      .daily-cal-dots { display: flex; gap: 3px; height: 6px; align-items: center; }
+      .daily-cal-dot { width: 5.5px; height: 5.5px; border-radius: 50%; display: block; }
+      .daily-cal-dot.dot-bronze { background: #e69c65; }
+      .daily-cal-dot.dot-silver { background: #d0e1ee; }
+      .daily-cal-dot.dot-gold { background: #facc15; }
+      .daily-cal-dot.dot-time { background: #4fd19d; }
+      .daily-cal-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 11px; color: #8aa396; justify-content: center; }
+      .daily-cal-legend span { display: inline-flex; align-items: center; gap: 4px; }
+      .daily-detail-card {
+        padding: 14px;
+        border-radius: 15px;
+        border: 1px solid rgb(255 255 255 / 10%);
+        background: #15201b;
+        display: grid;
+        gap: 8px;
+      }
+      .daily-detail-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+      .daily-detail-date { font-size: 14.5px; font-weight: 850; color: #eff7f3; white-space: nowrap; }
+      .daily-detail-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+      .daily-detail-chip {
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        background: rgb(47 168 122 / 22%);
+        color: #8bf0c3;
+      }
+      .daily-detail-chip.is-trophy { background: rgb(250 204 21 / 18%); color: #fde047; }
+      .daily-detail-body { font-size: 13px; line-height: 1.7; color: #b7ccc0; }
+      .daily-today-card {
+        display: grid;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 15px;
+        border: 1px solid rgb(88 201 150 / 22%);
+        background: linear-gradient(180deg, rgb(47 168 122 / 10%) 0%, rgb(19 27 24 / 92%) 100%);
+      }
+      .daily-today-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .daily-today-title { font-size: 13px; font-weight: 850; color: #d6ede1; }
+      .daily-today-badge {
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 850;
+        background: rgb(255 255 255 / 8%);
+        color: #9db4a7;
+      }
+      .daily-today-badge.achieved { background: rgb(47 168 122 / 28%); color: #7ef0bd; }
+      .daily-today-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-variant-numeric: tabular-nums; }
+      .daily-today-metric { padding: 9px 11px; border-radius: 11px; background: rgb(0 0 0 / 24%); border: 1px solid rgb(255 255 255 / 7%); }
+      .daily-today-metric small { display: block; font-size: 11px; color: #8da598; margin-bottom: 3px; }
+      .daily-today-metric strong { font-size: 13.5px; color: #edf6f1; }
+      .daily-goal-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid rgb(255 255 255 / 8%); }
+      .daily-goal-row label { margin: 0; font-size: 12px; font-weight: 750; color: #a7bdb0; }
+      .daily-goal-row select { max-width: 185px; min-height: 34px; font-size: 12.5px; padding: 0 10px; }
+      .daily-goal-custom { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
+      .daily-goal-custom input { min-height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid #415549; background: #0e1612; color: #eef6f1; font-size: 13px; }
+      .daily-goal-custom button { min-height: 36px; margin: 0; padding: 0 14px; border-radius: 9px; border: 0; background: #2fa87a; color: #052014; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+      .daily-recent-head { font-size: 12px; font-weight: 800; color: #8da598; margin: 2px 0 -4px; }
+      .daily-recent-list { display: grid; gap: 6px; }
+      .daily-recent-list .daily-recent-row {
+        width: 100%;
+        margin: 0;
+        padding: 10px 12px;
+        border-radius: 11px;
+        border: 1px solid rgb(255 255 255 / 8%);
+        background: #141d19;
+        color: #e6f1eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12.5px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .daily-recent-date { font-weight: 800; font-variant-numeric: tabular-nums; color: #d9ebe1; }
+      .daily-recent-meta { color: #9db5a8; font-size: 12px; font-variant-numeric: tabular-nums; }
+      .status-card.is-clickable { cursor: pointer; transition: border-color 140ms ease, background 140ms ease; }
+      .status-card.is-clickable:hover { border-color: rgb(88 201 150 / 48%); background: rgb(47 168 122 / 12%); }
       .card-table-dialog { width: min(920px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); touch-action: pan-y; }
       .card-table-controls { display: grid; gap: 8px; margin-top: 10px; }
       .card-table-search {
@@ -2860,6 +3350,20 @@
         <button class="filter-chip" id="activeFilterChip" type="button" hidden aria-label="絞り込みを解除してすべて表示"></button>
       </div>
       <button class="trophy-launch" id="trophyCollectionButton" type="button" aria-label="トロフィーコレクション"><span class="trophy-launch-icon" id="trophyLaunchIcon" aria-hidden="true"></span><span id="trophyCollectionCount">0 / 3</span></button>
+      <div class="study-quick-bar" id="studyQuickBar" hidden aria-label="クイック操作">
+        <button class="study-quick-btn" id="quickTimerSettingBtn" type="button" hidden aria-label="学習タイマーの秒数設定">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
+          <span id="quickTimerSettingLabel">25分</span>
+        </button>
+        <button class="study-quick-btn" id="quickTimerToggleBtn" type="button" hidden aria-label="学習タイマーを開始・停止">
+          <svg id="quickTimerToggleIcon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          <span id="quickTimerToggleLabel">開始</span>
+        </button>
+        <button class="study-quick-btn" id="quickSpeechPlayBtn" type="button" hidden aria-label="カードを読み上げ再生">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+          <span id="quickSpeechPlayLabel">再生</span>
+        </button>
+      </div>
       <div class="top-bar">
         <button class="icon-button" id="backButton" aria-label="本棚に戻る" type="button" tabindex="0">
           <svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
@@ -2890,122 +3394,203 @@
           <h2 id="settingsTitle">設定</h2>
           <button class="settings-close" id="settingsClose" type="button" aria-label="設定を閉じる">×</button>
         </div>
-        <div class="drawer-section">
-          <button class="tool" id="addCardFromSettings" type="button" style="width:100%">＋ カードを追加（画像も可）</button>
-          <button class="tool" id="tutorialFromSettings" type="button" style="width:100%;margin-top:8px">使い方を見る</button>
+        <div class="settings-quick-row">
+          <button class="tool" id="addCardFromSettings" type="button">＋ カード追加</button>
+          <button class="tool" id="editCurrentCard" type="button">このカードを編集</button>
         </div>
-        <div class="drawer-section">
-          <p class="drawer-label">表示・操作</p>
-          <div class="settings-row">
-            <div><strong id="backgroundSwitchLabel">背景を表示</strong><small>カードの背景画像を表示します</small></div>
-            <button class="settings-switch" id="toggleBackground" type="button" role="switch" aria-checked="true" aria-labelledby="backgroundSwitchLabel"></button>
-          </div>
-          <div class="settings-row">
-            <div><strong id="leftHandSwitchLabel">左手モード</strong><small>操作ボタンを左側に配置します</small></div>
-            <button class="settings-switch" id="toggleLeftHandMode" type="button" role="switch" aria-checked="false" aria-labelledby="leftHandSwitchLabel"></button>
-          </div>
-          <div class="settings-row">
-            <div><strong id="reverseSwitchLabel">表裏を逆にする</strong><small>答えを表にして学習します</small></div>
-            <button class="settings-switch" id="toggleReverse" type="button" role="switch" aria-checked="false" aria-labelledby="reverseSwitchLabel"></button>
-          </div>
-        </div>
-        <div class="drawer-section">
-          <p class="drawer-label">再生・読み上げ</p>
-          <div class="settings-row" id="speechRow">
-            <div><strong id="speechSwitchLabel">音声読み上げ</strong><small>表示中の問題・答えを読み上げます</small></div>
-            <button class="settings-switch" id="toggleSpeech" type="button" role="switch" aria-checked="false" aria-labelledby="speechSwitchLabel"></button>
-          </div>
-          <div class="settings-row" id="autoScrollRow">
-            <div><strong id="autoSwitchLabel">オートスクロール</strong><small>表 → 裏 → 次のカードの順に進みます</small></div>
-            <button class="settings-switch" id="toggleAutoScroll" type="button" role="switch" aria-checked="false" aria-labelledby="autoSwitchLabel"></button>
-          </div>
-          <div class="settings-row" id="autoScrollIntervalRow">
-            <label for="autoScrollInterval"><strong>表・裏それぞれの表示時間</strong><small>読み上げ終了後も、この時間だけ表示します</small></label>
-            <select class="settings-select" id="autoScrollInterval">
-              <option value="0">0秒</option><option value="1000">1秒</option><option value="3000">3秒</option><option value="5000" selected>5秒</option><option value="8000">8秒</option><option value="10000">10秒</option>
-            </select>
-          </div>
-          <div class="settings-row" id="speechRateRow">
-            <label for="speechRate"><strong>読み上げ速度</strong><small>カードを読み上げる速さ</small></label>
-            <select class="settings-select" id="speechRate">
-              <option value="0.5">ゆっくり</option><option value="0.82" selected>標準</option><option value="1">速め</option><option value="1.3">かなり速い</option>
-            </select>
-          </div>
-          <div class="settings-row" id="reminderRow" hidden>
-            <label for="reminderTime"><strong>学習リマインダー</strong><small>毎日この時刻に通知します（Androidアプリ）</small></label>
-            <select class="settings-select" id="reminderTime">
-              <option value="">なし</option><option value="07:00">7:00</option><option value="09:00">9:00</option><option value="12:00">12:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option><option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option>
-            </select>
-          </div>
-        </div>
-        <div class="drawer-section">
-          <p class="drawer-label">学習タイマー</p>
-          <div class="settings-row">
-            <label for="studyTimerPreset"><strong>タイマー</strong><small>時間が来たら自動でタイトル画面に戻ります</small></label>
-            <select class="settings-select" id="studyTimerPreset">
-              <option value="10">10秒</option>
-              <option value="30">30秒</option>
-              <option value="60">1分</option>
-              <option value="180">3分</option>
-              <option value="300">5分</option>
-              <option value="600">10分</option>
-              <option value="900">15分</option>
-              <option value="1500" selected>25分</option>
-              <option value="1800">30分</option>
-              <option value="2700">45分</option>
-              <option value="3600">60分</option>
-              <option value="5400">90分</option>
-              <option value="7200">120分</option>
-              <option value="custom">カスタム</option>
-            </select>
-          </div>
-          <div class="settings-row" id="studyTimerCustomRow" hidden>
-            <div><strong>カスタム</strong><small>10秒〜24時間の範囲で設定</small></div>
-            <div class="timer-custom-inputs">
-              <input id="studyTimerHours" type="number" min="0" max="24" step="1" value="0" inputmode="numeric" aria-label="時間">
-              <span>時間</span>
-              <input id="studyTimerMinutes" type="number" min="0" max="59" step="1" value="25" inputmode="numeric" aria-label="分">
-              <span>分</span>
-              <input id="studyTimerSeconds" type="number" min="0" max="59" step="1" value="0" inputmode="numeric" aria-label="秒">
-              <span>秒</span>
+        <div class="settings-acc-list" id="drawerAccList">
+          <details class="settings-acc" id="settingsAccDisplay">
+            <summary class="settings-acc-head">
+              <div class="settings-acc-meta">
+                <span class="settings-acc-title">表示・操作</span>
+                <span class="settings-acc-hint">背景画像・左手モード・表裏の反転</span>
+              </div>
+              <div class="settings-acc-right">
+                <span class="settings-acc-badge" id="accBadgeDisplay">背景ON</span>
+                <svg class="settings-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </summary>
+            <div class="settings-acc-body">
+              <div class="settings-row">
+                <div><strong id="backgroundSwitchLabel">背景を表示</strong><small>カードの背景画像を表示します</small></div>
+                <button class="settings-switch" id="toggleBackground" type="button" role="switch" aria-checked="true" aria-labelledby="backgroundSwitchLabel"></button>
+              </div>
+              <div class="settings-row">
+                <div><strong id="leftHandSwitchLabel">左手モード</strong><small>操作ボタンを左側に配置します</small></div>
+                <button class="settings-switch" id="toggleLeftHandMode" type="button" role="switch" aria-checked="false" aria-labelledby="leftHandSwitchLabel"></button>
+              </div>
+              <div class="settings-row">
+                <div><strong id="reverseSwitchLabel">表裏を逆にする</strong><small>答えを表にして学習します</small></div>
+                <button class="settings-switch" id="toggleReverse" type="button" role="switch" aria-checked="false" aria-labelledby="reverseSwitchLabel"></button>
+              </div>
             </div>
-          </div>
-          <div class="drawer-grid settings-two-columns" style="margin-top:8px">
-            <button class="tool" id="studyTimerStart" type="button">タイマーを開始</button>
-            <button class="tool delete-tool" id="studyTimerStop" type="button" hidden>タイマーを停止</button>
-          </div>
-          <p class="settings-note" id="studyTimerStatus">未設定（10秒〜24時間）</p>
+          </details>
+
+          <details class="settings-acc" id="settingsAccPlayback">
+            <summary class="settings-acc-head">
+              <div class="settings-acc-meta">
+                <span class="settings-acc-title">再生・読み上げ</span>
+                <span class="settings-acc-hint">音声読み上げ・オートスクロール・通知</span>
+              </div>
+              <div class="settings-acc-right">
+                <span class="settings-acc-badge" id="accBadgePlayback">OFF</span>
+                <svg class="settings-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </summary>
+            <div class="settings-acc-body">
+              <div class="settings-row" id="speechRow">
+                <div><strong id="speechSwitchLabel">音声読み上げ</strong><small>表示中の問題・答えを読み上げます</small></div>
+                <button class="settings-switch" id="toggleSpeech" type="button" role="switch" aria-checked="false" aria-labelledby="speechSwitchLabel"></button>
+              </div>
+              <div class="settings-row" id="autoScrollRow">
+                <div><strong id="autoSwitchLabel">オートスクロール</strong><small>表 → 裏 → 次のカードの順に進みます</small></div>
+                <button class="settings-switch" id="toggleAutoScroll" type="button" role="switch" aria-checked="false" aria-labelledby="autoSwitchLabel"></button>
+              </div>
+              <div class="settings-row" id="autoScrollIntervalRow">
+                <label for="autoScrollInterval"><strong>表・裏それぞれの表示時間</strong><small>読み上げ終了後も、この時間だけ表示します</small></label>
+                <select class="settings-select" id="autoScrollInterval">
+                  <option value="0">0秒</option><option value="1000">1秒</option><option value="3000">3秒</option><option value="5000" selected>5秒</option><option value="8000">8秒</option><option value="10000">10秒</option>
+                </select>
+              </div>
+              <div class="settings-row" id="speechRateRow">
+                <label for="speechRate"><strong>読み上げ速度</strong><small>カードを読み上げる速さ</small></label>
+                <select class="settings-select" id="speechRate">
+                  <option value="0.5">ゆっくり</option><option value="0.82" selected>標準</option><option value="1">速め</option><option value="1.3">かなり速い</option>
+                </select>
+              </div>
+              <div class="settings-row" id="reminderRow" hidden>
+                <label for="reminderTime"><strong>学習リマインダー</strong><small>毎日この時刻に通知します（Androidアプリ）</small></label>
+                <select class="settings-select" id="reminderTime">
+                  <option value="">なし</option><option value="07:00">7:00</option><option value="09:00">9:00</option><option value="12:00">12:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option><option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option>
+                </select>
+              </div>
+            </div>
+          </details>
+
+          <details class="settings-acc" id="settingsAccTimer">
+            <summary class="settings-acc-head">
+              <div class="settings-acc-meta">
+                <span class="settings-acc-title">学習タイマー・毎日記録</span>
+                <span class="settings-acc-hint">終了でタイトル復帰・秒数目標の記録</span>
+              </div>
+              <div class="settings-acc-right">
+                <span class="settings-acc-badge" id="accBadgeTimer">目標 5分</span>
+                <svg class="settings-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </summary>
+            <div class="settings-acc-body">
+              <div class="settings-row">
+                <label for="studyTimerPreset"><strong>学習タイマー</strong><small>時間が来たら自動でタイトル画面に戻ります</small></label>
+                <select class="settings-select" id="studyTimerPreset">
+                  <option value="10">10秒</option>
+                  <option value="30">30秒</option>
+                  <option value="60">1分</option>
+                  <option value="180">3分</option>
+                  <option value="300">5分</option>
+                  <option value="600">10分</option>
+                  <option value="900">15分</option>
+                  <option value="1500" selected>25分</option>
+                  <option value="1800">30分</option>
+                  <option value="2700">45分</option>
+                  <option value="3600">60分</option>
+                  <option value="5400">90分</option>
+                  <option value="7200">120分</option>
+                  <option value="custom">カスタム</option>
+                </select>
+              </div>
+              <div class="settings-row" id="studyTimerCustomRow" hidden>
+                <div><strong>カスタム</strong><small>10秒〜24時間の範囲で設定</small></div>
+                <div class="timer-custom-inputs">
+                  <input id="studyTimerHours" type="number" min="0" max="24" step="1" value="0" inputmode="numeric" aria-label="時間">
+                  <span>時間</span>
+                  <input id="studyTimerMinutes" type="number" min="0" max="59" step="1" value="25" inputmode="numeric" aria-label="分">
+                  <span>分</span>
+                  <input id="studyTimerSeconds" type="number" min="0" max="59" step="1" value="0" inputmode="numeric" aria-label="秒">
+                  <span>秒</span>
+                </div>
+              </div>
+              <div class="timer-btn-grid" style="margin-top:8px">
+                <button class="tool" id="studyTimerStart" type="button">タイマーを開始</button>
+                <button class="tool delete-tool" id="studyTimerStop" type="button" hidden>タイマーを停止</button>
+              </div>
+              <p class="settings-note" id="studyTimerStatus">未設定（10秒〜24時間）</p>
+              <div class="settings-row" style="margin-top:10px;padding-top:10px;border-top:1px solid rgb(255 255 255 / 8%)">
+                <div><strong id="dailySecondsGoalLabel">秒数指定で毎日記録</strong><small>目標の学習秒数を突破するとカレンダーに記録します</small></div>
+                <button class="settings-switch" id="toggleDailySecondsGoal" type="button" role="switch" aria-checked="true" aria-labelledby="dailySecondsGoalLabel"></button>
+              </div>
+              <div class="settings-row" id="dailyGoalSelectRow">
+                <label for="dailyGoalSelect"><strong>目標秒数</strong><small>10秒〜24時間で設定できます</small></label>
+                <select class="settings-select" id="dailyGoalSelect">
+                  <option value="10">10秒</option>
+                  <option value="30">30秒</option>
+                  <option value="60">1分</option>
+                  <option value="180">3分</option>
+                  <option value="300" selected>5分</option>
+                  <option value="600">10分</option>
+                  <option value="900">15分</option>
+                  <option value="1800">30分</option>
+                  <option value="3600">60分</option>
+                  <option value="custom">カスタム（秒）</option>
+                </select>
+              </div>
+              <div class="daily-goal-custom" id="dailyGoalCustomRow" hidden style="margin-top:6px">
+                <input id="dailyGoalCustomInput" type="number" min="10" max="86400" step="10" value="300" inputmode="numeric" placeholder="10〜86400秒">
+                <button id="dailyGoalApplyBtn" type="button">設定</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="settings-acc" id="settingsAccRank">
+            <summary class="settings-acc-head">
+              <div class="settings-acc-meta">
+                <span class="settings-acc-title">ランク絞り込み・一括変更</span>
+                <span class="settings-acc-hint">出題ランクの絞り込みとリセット</span>
+              </div>
+              <div class="settings-acc-right">
+                <span class="settings-acc-badge" id="accBadgeRank">すべて</span>
+                <svg class="settings-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </summary>
+            <div class="settings-acc-body">
+              <p class="settings-acc-sublabel">ランクで絞り込み</p>
+              <div class="drawer-grid">
+                <button class="tool rank-filter-preset" data-rank-filters="C" type="button">Cランクのみ</button>
+                <button class="tool rank-filter-preset" data-rank-filters="A,B" type="button">A・Bランク</button>
+                <button class="tool rank-filter-tool" data-rank-filter="all" type="button">絞り込み解除</button>
+              </div>
+              <button class="tool" id="lastSessionFilterBtn" type="button" hidden style="width:100%;margin-top:8px">前回やったカードのみ復習</button>
+              <p class="settings-acc-sublabel">ランクをまとめて変更（選択中の教材すべて）</p>
+              <div class="drawer-grid settings-two-columns">
+                <button class="tool set-all-grade" data-grade="A" type="button">全カードをAに</button>
+                <button class="tool set-all-grade" data-grade="C" type="button">全カードをCに</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="settings-acc danger" id="settingsAccDanger">
+            <summary class="settings-acc-head">
+              <div class="settings-acc-meta">
+                <span class="settings-acc-title">削除</span>
+                <span class="settings-acc-hint">カード・背景・Aランク全消去</span>
+              </div>
+              <div class="settings-acc-right">
+                <svg class="settings-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </summary>
+            <div class="settings-acc-body">
+              <p class="settings-note" style="margin-top:8px">削除する前に確認画面が表示されます</p>
+              <div class="drawer-grid settings-two-columns">
+                <button class="tool delete-tool" id="deleteCurrentCard" type="button">このカードを削除</button>
+                <button class="tool delete-tool" id="deleteCurrentBackground" type="button">この背景を削除</button>
+                <button class="tool delete-tool delete-all" id="deleteMasteredCards" type="button">選択中の教材のAランクを全消去</button>
+              </div>
+            </div>
+          </details>
         </div>
-        <div class="drawer-section">
-          <p class="drawer-label">ランクをまとめて変更</p>
-          <p class="settings-note">選択中の教材すべてに適用されます</p>
-          <div class="drawer-grid settings-two-columns">
-            <button class="tool set-all-grade" data-grade="A" type="button">全カードをAに</button>
-            <button class="tool set-all-grade" data-grade="C" type="button">全カードをCに</button>
-          </div>
+        <div class="settings-footer-row">
+          <button class="tool" id="tutorialFromSettings" type="button" style="width:100%">使い方を見る</button>
+          <p class="settings-note" id="appVersionLabel" style="margin:10px 0 0;text-align:center"></p>
         </div>
-        <div class="drawer-section">
-          <p class="drawer-label">ランクで絞り込み</p>
-          <div class="drawer-grid">
-            <button class="tool rank-filter-preset" data-rank-filters="C" type="button">Cランクのみ</button>
-            <button class="tool rank-filter-preset" data-rank-filters="A,B" type="button">A・Bランク</button>
-            <button class="tool rank-filter-tool" data-rank-filter="all" type="button">絞り込み解除</button>
-          </div>
-        </div>
-        <div class="drawer-section">
-          <p class="drawer-label">このカードを編集</p>
-          <button class="tool" id="editCurrentCard" type="button" style="width:100%">表・裏・コメントを編集</button>
-        </div>
-        <div class="drawer-section">
-          <p class="drawer-label">削除</p>
-          <p class="settings-note">削除する前に確認画面が表示されます</p>
-          <div class="drawer-grid settings-two-columns">
-            <button class="tool delete-tool" id="deleteCurrentCard" type="button">このカードを削除</button>
-            <button class="tool delete-tool" id="deleteCurrentBackground" type="button">この背景を削除</button>
-            <button class="tool delete-tool delete-all" id="deleteMasteredCards" type="button">選択中の教材のAランクを全消去</button>
-          </div>
-        </div>
-        <p class="settings-note" id="appVersionLabel" style="margin:14px 0 0;text-align:center"></p>
       </div>
 
       <dialog class="card-editor" id="cardEditor" aria-labelledby="cardEditorTitle">
@@ -3115,6 +3700,9 @@
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 10v10"/></svg>
               <span>一覧</span>
             </button>
+            <button class="book-sheet-btn" id="bookDailyRecordBtn" type="button" aria-label="毎日の記録" title="毎日の記録">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>
+            </button>
             <button class="book-sheet-btn" id="bookSheetSwitchBtn" type="button" aria-label="スプレッドシート・アカウント設定" title="スプレッドシート・アカウント設定">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
             </button>
@@ -3165,6 +3753,71 @@
         </div>
       </section>
 
+      <section class="sheet-panel page-panel" id="calendarPanel" aria-label="学習カレンダー">
+        <div class="panel-header">
+          <button class="panel-close" id="calendarClose" type="button" aria-label="閉じる">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M20 12H4"/><path d="m10 18-6-6 6-6"/></svg>
+          </button>
+          <span id="calendarTitle">学習カレンダー</span>
+          <button class="cal-header-today" id="calendarTodayBtn" type="button">今日</button>
+        </div>
+        <div class="panel-body">
+          <div class="daily-cal-box" id="dailyCalBox">
+            <div class="daily-cal-head">
+              <button id="dailyCalPrev" type="button" aria-label="前の月">‹</button>
+              <span class="daily-cal-label" id="dailyCalLabel"></span>
+              <button id="dailyCalNext" type="button" aria-label="次の月">›</button>
+            </div>
+            <div class="daily-cal-weekdays" aria-hidden="true">
+              <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+            </div>
+            <div class="daily-cal-grid" id="dailyCalGrid"></div>
+            <div class="daily-cal-legend" aria-hidden="true">
+              <span><i class="daily-cal-dot dot-gold"></i>トロフィー突破</span>
+              <span><i class="daily-cal-dot dot-time"></i>秒数・タイマー突破</span>
+            </div>
+          </div>
+          <div class="daily-cal-selected-bar" id="dailySelectedBar">
+            <span class="daily-cal-selected-date" id="dailySelectedDateText"></span>
+            <span class="daily-cal-selected-summary" id="dailySelectedSummaryText"></span>
+          </div>
+          <button class="cal-analytics-btn" id="calendarAnalyticsBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v-4"/><path d="M12 15V7"/><path d="M17 15v-6"/></svg>
+            <span>分析</span>
+          </button>
+        </div>
+      </section>
+
+      <dialog class="card-editor calendar-analytics-dialog" id="calendarAnalyticsDialog" aria-labelledby="calendarAnalyticsTitle">
+        <h2 id="calendarAnalyticsTitle">学習分析・記録詳細</h2>
+        <div class="calendar-analytics-body">
+          <div class="daily-summary-grid" id="dailySummaryGrid"></div>
+          <div class="daily-month-bar-wrap" aria-hidden="true">
+            <div class="daily-month-bar-fill" id="dailyMonthBarFill" style="width:0%"></div>
+          </div>
+          <div class="daily-detail-card" id="dailyDetailCard"></div>
+          <div class="daily-today-card">
+            <div class="daily-today-head">
+              <span class="daily-today-title">今日の突破状況</span>
+              <span class="daily-today-badge" id="dailyTodayBadge">未記録</span>
+            </div>
+            <div class="daily-today-metrics">
+              <div class="daily-today-metric">
+                <small>トロフィー</small>
+                <strong id="dailyTodayTrophyVal">0 / 3</strong>
+              </div>
+              <div class="daily-today-metric">
+                <small>学習時間 / 目標</small>
+                <strong id="dailyTodayTimeVal">0秒 / 5分</strong>
+              </div>
+            </div>
+          </div>
+          <p class="daily-recent-head" id="dailyRecentHead" hidden>最近の達成記録</p>
+          <div class="daily-recent-list" id="dailyRecentList"></div>
+        </div>
+        <div class="editor-actions"><button type="button" id="calendarAnalyticsClose">閉じる</button></div>
+      </dialog>
+
       <dialog class="card-editor" id="trophyCollection" aria-labelledby="trophyCollectionTitle">
         <h2 id="trophyCollectionTitle">トロフィーコレクション</h2>
         <p class="settings-note">全教材の今日の合計回数で獲得（毎日0時リセット）</p>
@@ -3179,6 +3832,10 @@
         </div>
         <div class="trophy-grid" id="trophyGrid"></div>
         <div class="trophy-lifetime" id="trophyLifetime"></div>
+        <button class="trophy-open-cal-btn" id="trophyOpenCalendarBtn" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>
+          <span>学習カレンダーを見る</span>
+        </button>
         <button type="button" id="trophyCollectionClose">閉じる</button>
       </dialog>
       <dialog class="card-editor card-table-dialog" id="cardTableDialog" aria-labelledby="cardTableTitle">
@@ -3300,21 +3957,121 @@
         <div class="editor-actions"><button type="button" id="bgManageClose">閉じる</button></div>
         <input id="bgAddFileInput" type="file" accept="image/*" multiple hidden>
       </dialog>
+      <dialog class="card-editor" id="quickTimerDialog" aria-labelledby="quickTimerDialogTitle">
+        <h2 id="quickTimerDialogTitle">学習タイマー設定</h2>
+        <p class="settings-note" id="quickTimerDialogStatus">時間が来たら自動でタイトル画面に戻ります（10秒〜24時間）</p>
+        <div class="quick-timer-presets" id="quickTimerPresets">
+          <button class="quick-timer-chip" type="button" data-sec="10">10秒</button>
+          <button class="quick-timer-chip" type="button" data-sec="30">30秒</button>
+          <button class="quick-timer-chip" type="button" data-sec="60">1分</button>
+          <button class="quick-timer-chip" type="button" data-sec="180">3分</button>
+          <button class="quick-timer-chip" type="button" data-sec="300">5分</button>
+          <button class="quick-timer-chip" type="button" data-sec="600">10分</button>
+          <button class="quick-timer-chip" type="button" data-sec="900">15分</button>
+          <button class="quick-timer-chip" type="button" data-sec="1500">25分</button>
+          <button class="quick-timer-chip" type="button" data-sec="1800">30分</button>
+          <button class="quick-timer-chip" type="button" data-sec="2700">45分</button>
+          <button class="quick-timer-chip" type="button" data-sec="3600">60分</button>
+          <button class="quick-timer-chip" type="button" data-sec="7200">120分</button>
+        </div>
+        <div class="settings-row" style="margin-top:12px;padding-top:10px;border-top:1px solid rgb(255 255 255 / 8%)">
+          <div><strong>カスタム</strong><small>時 / 分 / 秒</small></div>
+          <div class="timer-custom-inputs">
+            <input id="quickTimerHours" type="number" min="0" max="24" step="1" value="0" inputmode="numeric" aria-label="時間">
+            <span>時間</span>
+            <input id="quickTimerMinutes" type="number" min="0" max="59" step="1" value="25" inputmode="numeric" aria-label="分">
+            <span>分</span>
+            <input id="quickTimerSeconds" type="number" min="0" max="59" step="1" value="0" inputmode="numeric" aria-label="秒">
+            <span>秒</span>
+          </div>
+        </div>
+        <div class="editor-actions" style="flex-wrap:wrap">
+          <button type="button" id="quickTimerDialogClose">閉じる</button>
+          <button type="button" id="quickTimerDialogStop" class="delete-tool" hidden>停止</button>
+          <button type="button" id="quickTimerDialogApply" class="editor-save">設定する</button>
+        </div>
+      </dialog>
       <dialog class="card-editor" id="titleSettingsDialog" aria-labelledby="titleSettingsTitle">
         <h2 id="titleSettingsTitle">設定</h2>
-        <div class="settings-row">
-          <div><strong id="featureSpeechLabel">音声読み上げ</strong><small>設定メニューに読み上げ項目を表示します</small></div>
-          <button class="settings-switch" id="toggleFeatureSpeech" type="button" role="switch" aria-checked="true" aria-labelledby="featureSpeechLabel"></button>
+        <div class="settings-acc-list" id="titleSettingsAccList" style="margin-top:10px">
+          <details class="settings-acc" id="titleAccFeatures">
+            <summary class="settings-acc-head">
+              <div class="settings-acc-meta">
+                <span class="settings-acc-title">表示ボタン・メニュー</span>
+                <span class="settings-acc-hint">タイマー操作・再生ボタン・読み上げ・オート</span>
+              </div>
+              <div class="settings-acc-right">
+                <span class="settings-acc-badge" id="accBadgeTitleFeatures">0/5表示</span>
+                <svg class="settings-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </summary>
+            <div class="settings-acc-body">
+              <div class="settings-row">
+                <div><strong id="quickTimerToggleLabelOpt">タイマー開始/停止ボタン</strong><small>スクロール画面に学習タイマーの開始・停止ボタンを表示します</small></div>
+                <button class="settings-switch" id="toggleQuickTimerToggle" type="button" role="switch" aria-checked="false" aria-labelledby="quickTimerToggleLabelOpt"></button>
+              </div>
+              <div class="settings-row">
+                <div><strong id="quickTimerSettingLabelOpt">タイマー秒数設定ボタン</strong><small>スクロール画面にタイマーの秒数設定ボタンを表示します</small></div>
+                <button class="settings-switch" id="toggleQuickTimerSetting" type="button" role="switch" aria-checked="false" aria-labelledby="quickTimerSettingLabelOpt"></button>
+              </div>
+              <div class="settings-row">
+                <div><strong id="quickSpeechBtnLabelOpt">再生ボタン（読み上げ）</strong><small>スクロール画面にカードの音声読み上げ再生ボタンを表示します</small></div>
+                <button class="settings-switch" id="toggleQuickSpeechBtn" type="button" role="switch" aria-checked="false" aria-labelledby="quickSpeechBtnLabelOpt"></button>
+              </div>
+              <div class="settings-row">
+                <div><strong id="featureSpeechLabel">音声読み上げ（設定メニュー）</strong><small>学習設定メニューに自動読み上げ項目を表示します</small></div>
+                <button class="settings-switch" id="toggleFeatureSpeech" type="button" role="switch" aria-checked="false" aria-labelledby="featureSpeechLabel"></button>
+              </div>
+              <div class="settings-row">
+                <div><strong id="featureAutoScrollLabel">オートスクロール（設定メニュー）</strong><small>学習設定メニューにオートスクロール項目を表示します</small></div>
+                <button class="settings-switch" id="toggleFeatureAutoScroll" type="button" role="switch" aria-checked="false" aria-labelledby="featureAutoScrollLabel"></button>
+              </div>
+            </div>
+          </details>
+
+          <details class="settings-acc" id="titleAccDailyGoal">
+            <summary class="settings-acc-head">
+              <div class="settings-acc-meta">
+                <span class="settings-acc-title">毎日記録（秒数目標）</span>
+                <span class="settings-acc-hint">目標秒数のオン/オフと時間設定</span>
+              </div>
+              <div class="settings-acc-right">
+                <span class="settings-acc-badge" id="accBadgeTitleGoal">5分</span>
+                <svg class="settings-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </summary>
+            <div class="settings-acc-body">
+              <div class="settings-row">
+                <div><strong id="titleDailySecondsGoalLabel">秒数指定で毎日記録</strong><small>指定秒数を突破するとカレンダーに自動記録します</small></div>
+                <button class="settings-switch" id="titleToggleDailySecondsGoal" type="button" role="switch" aria-checked="true" aria-labelledby="titleDailySecondsGoalLabel"></button>
+              </div>
+              <div class="settings-row" id="titleDailyGoalSelectRow">
+                <label for="titleDailyGoalSelect"><strong>目標秒数</strong><small>10秒〜24時間</small></label>
+                <select class="settings-select" id="titleDailyGoalSelect">
+                  <option value="10">10秒</option>
+                  <option value="30">30秒</option>
+                  <option value="60">1分</option>
+                  <option value="180">3分</option>
+                  <option value="300" selected>5分</option>
+                  <option value="600">10分</option>
+                  <option value="900">15分</option>
+                  <option value="1800">30分</option>
+                  <option value="3600">60分</option>
+                  <option value="custom">カスタム（秒）</option>
+                </select>
+              </div>
+              <div class="daily-goal-custom" id="titleDailyGoalCustomRow" hidden style="margin-top:6px">
+                <input id="titleDailyGoalCustomInput" type="number" min="10" max="86400" step="10" value="300" inputmode="numeric" placeholder="10〜86400秒">
+                <button id="titleDailyGoalApplyBtn" type="button">設定</button>
+              </div>
+            </div>
+          </details>
         </div>
-        <div class="settings-row">
-          <div><strong id="featureAutoScrollLabel">オートスクロール</strong><small>設定メニューにオートスクロール項目を表示します</small></div>
-          <button class="settings-switch" id="toggleFeatureAutoScroll" type="button" role="switch" aria-checked="true" aria-labelledby="featureAutoScrollLabel"></button>
-        </div>
-        <div class="settings-row" id="analyticsRow" hidden>
+        <div class="settings-row" id="analyticsRow" hidden style="margin-top:10px">
           <div><strong id="analyticsLabel">匿名の利用統計</strong><small>アプリ改善のため、カード内容を含まない匿名の操作記録だけを送信します</small></div>
           <button class="settings-switch" id="toggleAnalytics" type="button" role="switch" aria-checked="true" aria-labelledby="analyticsLabel"></button>
         </div>
-        <button class="tool" id="titleTutorialBtn" type="button" style="width:100%;margin-top:14px">使い方を見る</button>
+        <button class="tool" id="titleTutorialBtn" type="button" style="width:100%;margin-top:12px">使い方を見る</button>
         <div class="editor-actions"><button type="button" id="titleSettingsClose">閉じる</button></div>
       </dialog>
       <dialog class="card-editor tutorial-dialog" id="tutorialDialog" aria-labelledby="tutorialTitle">
@@ -3371,10 +4128,22 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
         </button>
         <button class="title-start" id="titleStart" type="button">始める</button>
-        <button class="title-bg-btn" id="titleBgManageBtn" type="button">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5" fill="currentColor" stroke="none"/><path d="m21 15-5-5L5 19"/></svg>
-          背景画像
+        <button class="title-review-btn" id="titleLastReviewBtn" type="button" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+          <span id="titleLastReviewLabel">前回の復習</span>
+          <span class="title-review-meta" id="titleLastReviewMeta"></span>
         </button>
+        <div class="title-sub-actions">
+          <button class="title-bg-btn" id="titleCalendarBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>
+            <span>学習カレンダー</span>
+            <span class="title-cal-badge" id="titleCalendarStreak" hidden></span>
+          </button>
+          <button class="title-bg-btn" id="titleBgManageBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5" fill="currentColor" stroke="none"/><path d="m21 15-5-5L5 19"/></svg>
+            背景画像
+          </button>
+        </div>
       </section>
 
       <div class="empty" id="empty">
@@ -3396,6 +4165,7 @@
         </div>
       </div>
 
+      <div class="fidget-layer" id="fidgetLayer" aria-hidden="true"></div>
       <div class="double-effect" id="doubleEffect"></div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </main>
@@ -3628,7 +4398,7 @@
           const books = surface === bookPanel;
           if (event.target.closest(books ? 'input, textarea, select, [role="checkbox"], .shelf-grid' : 'button, input, textarea, select, [role="checkbox"]')) return;
           if (books && state.bookEditMode) return;
-          if (!books && (!state.items.length || bookPanel.classList.contains('visible'))) return;
+          if (!books && (!state.items.length || bookPanel.classList.contains('visible') || drawer.classList.contains('visible') || masteryPanel.classList.contains('visible') || commentsPanel.classList.contains('visible') || calendarPanel?.classList.contains('visible'))) return;
           if (state.settleCallback) finishSlideSettle();
           stopMotionWork();
           window.clearTimeout(state.singleTapTimer);
@@ -3929,9 +4699,13 @@
         fixedBackground: true,
         globalBackgrounds: [],
         globalBackgroundsUpdatedAt: 0,
-        featureSpeech: true,
-        featureAutoScroll: true,
+        featureSpeech: false,
+        featureAutoScroll: false,
+        showQuickTimerToggle: false,
+        showQuickTimerSetting: false,
+        showQuickSpeechButton: false,
         reviewOnly: false,
+        lastSessionOnly: false,
         rankFilters: ['all'],
         progress: {},
         autoTimer: 0,
@@ -3957,6 +4731,8 @@
         lastRankChange: '',
         lastRankChangeItemId: '',
         lastTapAt: 0,
+        fidgetBurstAt: 0,
+        fidgetCombo: 0,
         lastWheelAt: 0,
         startX: 0,
         currentX: 0,
@@ -4148,13 +4924,22 @@
 
       function applyUiPrefsObject(prefs) {
         state.leftHandMode = Boolean(prefs.leftHandMode);
-        state.featureSpeech = prefs.featureSpeech !== false;
-        state.featureAutoScroll = prefs.featureAutoScroll !== false;
+        state.reverse = Boolean(prefs.reverse);
+        state.boostMode = prefs.boostMode === 'auto' ? 'auto' : 'manual';
+        state.featureSpeech = Boolean(prefs.featureSpeech);
+        state.featureAutoScroll = Boolean(prefs.featureAutoScroll);
+        state.showQuickTimerToggle = Boolean(prefs.showQuickTimerToggle);
+        state.showQuickTimerSetting = Boolean(prefs.showQuickTimerSetting);
+        state.showQuickSpeechButton = Boolean(prefs.showQuickSpeechButton);
         state.speechEnabled = Boolean(prefs.speechEnabled) && state.featureSpeech && Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
         state.auto = Boolean(prefs.auto) && state.featureAutoScroll;
         state.autoScrollInterval = [0, 1000, 3000, 5000, 8000, 10000].includes(Number(prefs.autoScrollInterval)) ? Number(prefs.autoScrollInterval) : 5000;
         state.speechRate = [0.5, 0.82, 1, 1.3].includes(Number(prefs.speechRate)) ? Number(prefs.speechRate) : 0.82;
         state.reminderTime = /^\d{1,2}:\d{2}$/.test(String(prefs.reminderTime || '')) ? String(prefs.reminderTime) : '';
+        if (prefs.backgroundProbability !== undefined && prefs.backgroundProbability !== null && prefs.backgroundProbability !== '') {
+          const p = Number(prefs.backgroundProbability);
+          if (Number.isFinite(p)) state.backgroundProbability = Math.min(1, Math.max(0, p));
+        }
       }
 
       function loadUiPreferences() {
@@ -4176,7 +4961,10 @@
       function uiPrefsPayload() {
         return {
           updatedAt: Date.now(),
+          backgroundProbability: state.backgroundProbability === null ? 1 : state.backgroundProbability,
           leftHandMode: state.leftHandMode,
+          reverse: state.reverse,
+          boostMode: state.boostMode,
           speechEnabled: state.speechEnabled,
           auto: state.auto,
           autoScrollInterval: state.autoScrollInterval,
@@ -4184,6 +4972,9 @@
           reminderTime: state.reminderTime,
           featureSpeech: state.featureSpeech,
           featureAutoScroll: state.featureAutoScroll,
+          showQuickTimerToggle: state.showQuickTimerToggle,
+          showQuickTimerSetting: state.showQuickTimerSetting,
+          showQuickSpeechButton: state.showQuickSpeechButton,
         };
       }
 
@@ -4194,8 +4985,11 @@
       }
 
       // ------------------------------------------------------------------
-      // Cloud sync (spreadsheet config sheet) — last-write-wins on updatedAt
+      // Cloud sync:
+      //   - Hidden sheet `studyshorts_config`: internal JSON payloads & flags
+      //   - Visible sheet `詳細設定シート`: human-readable settings & summaries
       // ------------------------------------------------------------------
+      const DETAIL_SNAP_KEY = 'study-shorts-detail-snap-v1';
       let cloudSyncReady = false;
       const cloudPushTimers = {};
 
@@ -4205,14 +4999,310 @@
           && typeof google.script.run.saveAppCloudState === 'function');
       }
 
+      function readDetailSnapshot() {
+        try { return JSON.parse(localStorage.getItem(DETAIL_SNAP_KEY) || '{}') || {}; } catch (_) { return {}; }
+      }
+
+      function mergeDetailSnapshot(updates) {
+        if (!updates || typeof updates !== 'object') return;
+        try {
+          const cur = readDetailSnapshot();
+          Object.entries(updates).forEach(([k, v]) => { cur[k] = String(v == null ? '' : v); });
+          localStorage.setItem(DETAIL_SNAP_KEY, JSON.stringify(cur));
+        } catch (_) {}
+      }
+
+      function detailUpdatesForCloudKey(key, payload) {
+        if (!payload || typeof payload !== 'object') return null;
+        if (key === 'uiPrefs') {
+          return {
+            '背景表示確率': String(payload.backgroundProbability ?? 1),
+            '左手モード': payload.leftHandMode ? 'ON' : 'OFF',
+            '表裏を逆にする': payload.reverse ? 'ON' : 'OFF',
+            '音声読み上げ': payload.speechEnabled ? 'ON' : 'OFF',
+            '読み上げ速度': String(payload.speechRate ?? 0.82),
+            'オートスクロール': payload.auto ? 'ON' : 'OFF',
+            'オートスクロール表示時間(秒)': String(Math.round((Number(payload.autoScrollInterval) || 0) / 1000)),
+            '学習リマインダー': String(payload.reminderTime || ''),
+            'ブースト方法': payload.boostMode === 'auto' ? '自動' : '手動',
+            '読み上げ項目を表示': payload.featureSpeech ? 'ON' : 'OFF',
+            'オートスクロール項目を表示': payload.featureAutoScroll ? 'ON' : 'OFF',
+            'タイマー開始停止ボタン表示': payload.showQuickTimerToggle ? 'ON' : 'OFF',
+            'タイマー秒数設定ボタン表示': payload.showQuickTimerSetting ? 'ON' : 'OFF',
+            '読み上げ再生ボタン表示': payload.showQuickSpeechButton ? 'ON' : 'OFF',
+          };
+        }
+        if (key === 'backgrounds') {
+          const urls = Array.isArray(payload.urls) ? payload.urls : [];
+          return { '背景画像URL一覧': urls.join('\n') };
+        }
+        if (key === 'trophies') {
+          const earned = Array.isArray(payload.earned) ? payload.earned : [];
+          const total = Number(payload.totalEarned) || 0;
+          const streak = Number(payload.streakDays) || 0;
+          const todayPart = earned.length ? `${earned.length}個獲得(${earned.join('/')}回)` : '未獲得';
+          return { 'トロフィー状況': `通算${total}個 / 連続${streak}日 / 今日(${payload.date || ''}): ${todayPart}` };
+        }
+        if (key === 'dailyRecords') {
+          const goal = Number(payload.secondsGoal) || 0;
+          const days = payload.days && typeof payload.days === 'object' ? Object.keys(payload.days).sort() : [];
+          const last = days.length ? days[days.length - 1] : 'なし';
+          const streak = typeof currentDailyRecordStreak === 'function' ? currentDailyRecordStreak() : 0;
+          return {
+            '秒数指定で毎日記録': goal > 0 ? 'ON' : 'OFF',
+            '毎日の目標秒数': String(goal > 0 ? goal : (typeof lastNonZeroSecondsGoal === 'number' ? lastNonZeroSecondsGoal : 300)),
+            '毎日の記録サマリー': `連続${streak}日 / 累計${days.length}日 / 最終記録: ${last}`,
+          };
+        }
+        if (key === 'localExtras') {
+          return {
+            'チュートリアル完了': payload.tutorialSeen ? '済' : '未',
+            '棚の並び順': Array.isArray(payload.shelfOrder) ? payload.shelfOrder.join(',') : '',
+            '今日の学習経過秒数': payload.dailyActiveDate ? `${payload.dailyActiveDate}:${Math.max(0, Math.floor(Number(payload.dailyActiveSeconds) || 0))}` : '',
+          };
+        }
+        return null;
+      }
+
       function pushCloudState(key, payload) {
         if (!cloudSyncReady || !cloudApiReady()) return;
+        const detailUpdates = detailUpdatesForCloudKey(key, payload);
+        if (detailUpdates) mergeDetailSnapshot(detailUpdates);
         if (cloudPushTimers[key]) window.clearTimeout(cloudPushTimers[key]);
         cloudPushTimers[key] = window.setTimeout(() => {
           google.script.run
             .withFailureHandler(() => {})
-            .saveAppCloudState(key, JSON.stringify(payload));
+            .saveAppCloudState(key, JSON.stringify(payload), detailUpdates);
         }, 900);
+      }
+
+      function localExtrasPayload() {
+        let shelfOrder = [];
+        try {
+          const v = JSON.parse(localStorage.getItem(SHELF_ORDER_KEY) || '[]');
+          if (Array.isArray(v)) shelfOrder = v.map(String).filter(Boolean);
+        } catch (_) {}
+        return {
+          updatedAt: Date.now(),
+          tutorialSeen: typeof tutorialSeen === 'function' ? tutorialSeen() : Boolean(localStorage.getItem('study-shorts-tutorial-v1')),
+          shelfOrder,
+          dailyActiveDate: typeof dailyActiveDate === 'string' ? dailyActiveDate : '',
+          dailyActiveSeconds: typeof dailyActiveSeconds === 'number' ? dailyActiveSeconds : 0,
+          lastSession: typeof exportLastSessionForCloud === 'function' ? exportLastSessionForCloud() : null,
+        };
+      }
+
+      function syncLocalExtrasToCloud() {
+        pushCloudState('localExtras', localExtrasPayload());
+      }
+
+      function applyCloudLocalExtras(raw) {
+        let remote = null;
+        try { remote = raw ? JSON.parse(raw) : null; } catch (_) { remote = null; }
+        const local = localExtrasPayload();
+        if (!remote || typeof remote !== 'object') {
+          if (local.tutorialSeen || local.shelfOrder.length || local.dailyActiveSeconds > 0 || (local.lastSession && local.lastSession.keys && local.lastSession.keys.length)) {
+            pushCloudState('localExtras', local);
+          }
+          return;
+        }
+        if (remote.tutorialSeen && !local.tutorialSeen) {
+          try { localStorage.setItem(TUTORIAL_SEEN_KEY, '1'); } catch (_) {}
+          if (typeof stopTutorial === 'function') stopTutorial();
+        }
+        if (Array.isArray(remote.shelfOrder) && remote.shelfOrder.length && !local.shelfOrder.length) {
+          try { localStorage.setItem(SHELF_ORDER_KEY, JSON.stringify(remote.shelfOrder)); } catch (_) {}
+        }
+        if (typeof dailyActiveDate === 'string' && remote.dailyActiveDate === dailyActiveDate) {
+          const remSec = Math.max(0, Math.floor(Number(remote.dailyActiveSeconds) || 0));
+          if (remSec > dailyActiveSeconds) {
+            dailyActiveSeconds = remSec;
+            if (typeof saveDailyActiveLocal === 'function') saveDailyActiveLocal();
+          }
+        }
+        if (remote.lastSession && typeof mergeCloudLastSession === 'function') {
+          mergeCloudLastSession(remote.lastSession);
+        }
+      }
+
+      function parseSheetBool(val) {
+        const s = String(val == null ? '' : val).trim().toLowerCase();
+        if (['on', 'true', '1', 'yes', 'はい', '済', '有効'].includes(s)) return true;
+        if (['off', 'false', '0', 'no', 'いいえ', '未', '無効'].includes(s)) return false;
+        return null;
+      }
+
+      // If the user directly edited values in visible `詳細設定シート` on Google Sheets,
+      // detect cells that changed since our last synced snapshot and apply them.
+      // When the sheet was just created with defaults (justCreated=true), NEVER overwrite
+      // existing cloud/local settings; instead backfill the new sheet with current values.
+      function applyDetailSettingsOverrides(ds, justCreated = false) {
+        if (!ds || typeof ds !== 'object') return;
+        if (justCreated) {
+          pushCloudState('uiPrefs', uiPrefsPayload());
+          pushCloudState('dailyRecords', dailyRecordsState);
+          pushCloudState('trophies', {
+            updatedAt: Date.now(),
+            date: trophyDate,
+            earned: [...earnedTrophies],
+            bySheet: trophyBySheet,
+            totalEarned: trophyTotalEarned,
+            streakDays: trophyStreakDays,
+            lastAchievedDate: trophyLastAchievedDate,
+          });
+          pushCloudState('backgrounds', { updatedAt: state.globalBackgroundsUpdatedAt, urls: state.globalBackgrounds });
+          pushCloudState('localExtras', localExtrasPayload());
+          return;
+        }
+        const snap = readDetailSnapshot();
+        const hasSnap = Object.keys(snap).length > 0;
+        const changed = (k) => Object.prototype.hasOwnProperty.call(ds, k)
+          && (!hasSnap || String(ds[k] ?? '').trim() !== String(snap[k] ?? '').trim());
+        let uiDirty = false;
+        let dailyDirty = false;
+        let bgDirty = false;
+        let extrasDirty = false;
+
+        if (changed('背景表示確率')) {
+          const raw = String(ds['背景表示確率'] || '').trim();
+          const p = raw === '' ? 1 : Number(raw);
+          if (Number.isFinite(p)) {
+            const clamped = Math.min(1, Math.max(0, p));
+            if (state.backgroundProbability !== clamped) {
+              state.backgroundProbability = clamped;
+              syncBackgroundProbabilityControl();
+              resetBackgroundChoices();
+              uiDirty = true;
+            }
+          }
+        }
+        if (changed('左手モード')) {
+          const b = parseSheetBool(ds['左手モード']);
+          if (b !== null && state.leftHandMode !== b) { state.leftHandMode = b; uiDirty = true; }
+        }
+        if (changed('表裏を逆にする')) {
+          const b = parseSheetBool(ds['表裏を逆にする']);
+          if (b !== null && state.reverse !== b) { state.reverse = b; uiDirty = true; }
+        }
+        if (changed('音声読み上げ')) {
+          const b = parseSheetBool(ds['音声読み上げ']);
+          if (b !== null && state.speechEnabled !== b) { state.speechEnabled = b; uiDirty = true; }
+        }
+        if (changed('読み上げ速度')) {
+          const r = Number(ds['読み上げ速度']);
+          if ([0.5, 0.82, 1, 1.3].includes(r) && state.speechRate !== r) { state.speechRate = r; uiDirty = true; }
+        }
+        if (changed('オートスクロール')) {
+          const b = parseSheetBool(ds['オートスクロール']);
+          if (b !== null && state.auto !== b) { state.auto = b; uiDirty = true; }
+        }
+        if (changed('オートスクロール表示時間(秒)')) {
+          const sec = Number(ds['オートスクロール表示時間(秒)']);
+          const ms = Math.round(sec * 1000);
+          if ([0, 1000, 3000, 5000, 8000, 10000].includes(ms) && state.autoScrollInterval !== ms) {
+            state.autoScrollInterval = ms; uiDirty = true;
+          }
+        }
+        if (changed('学習リマインダー')) {
+          const t = String(ds['学習リマインダー'] || '').trim();
+          const valid = t === '' || /^\d{1,2}:\d{2}$/.test(t);
+          if (valid && state.reminderTime !== t) {
+            state.reminderTime = t;
+            if (window.AndroidBridge && typeof AndroidBridge.setReminder === 'function') {
+              try { AndroidBridge.setReminder(t); } catch (_) {}
+            }
+            uiDirty = true;
+          }
+        }
+        if (changed('ブースト方法')) {
+          const s = String(ds['ブースト方法'] || '').trim();
+          const mode = (s === '自動' || s.toLowerCase() === 'auto') ? 'auto' : 'manual';
+          if (state.boostMode !== mode) { state.boostMode = mode; uiDirty = true; }
+        }
+        if (changed('読み上げ項目を表示')) {
+          const b = parseSheetBool(ds['読み上げ項目を表示']);
+          if (b !== null && state.featureSpeech !== b) { state.featureSpeech = b; uiDirty = true; }
+        }
+        if (changed('オートスクロール項目を表示')) {
+          const b = parseSheetBool(ds['オートスクロール項目を表示']);
+          if (b !== null && state.featureAutoScroll !== b) { state.featureAutoScroll = b; uiDirty = true; }
+        }
+        if (changed('タイマー開始停止ボタン表示')) {
+          const b = parseSheetBool(ds['タイマー開始停止ボタン表示']);
+          if (b !== null && state.showQuickTimerToggle !== b) { state.showQuickTimerToggle = b; uiDirty = true; }
+        }
+        if (changed('タイマー秒数設定ボタン表示')) {
+          const b = parseSheetBool(ds['タイマー秒数設定ボタン表示']);
+          if (b !== null && state.showQuickTimerSetting !== b) { state.showQuickTimerSetting = b; uiDirty = true; }
+        }
+        if (changed('読み上げ再生ボタン表示')) {
+          const b = parseSheetBool(ds['読み上げ再生ボタン表示']);
+          if (b !== null && state.showQuickSpeechButton !== b) { state.showQuickSpeechButton = b; uiDirty = true; }
+        }
+        if (changed('秒数指定で毎日記録') || changed('毎日の目標秒数')) {
+          const enabled = parseSheetBool(ds['秒数指定で毎日記録']);
+          const secRaw = Number(ds['毎日の目標秒数']);
+          if (Number.isFinite(secRaw) && secRaw >= STUDY_TIMER_MIN_SECONDS) {
+            lastNonZeroSecondsGoal = Math.min(STUDY_TIMER_MAX_SECONDS, Math.round(secRaw));
+          }
+          const nextGoal = enabled === false ? 0 : (Number.isFinite(secRaw) && secRaw > 0 ? normalizeDailySecondsGoal(secRaw) : lastNonZeroSecondsGoal);
+          if (dailyRecordsState.secondsGoal !== nextGoal) {
+            dailyRecordsState.secondsGoal = nextGoal;
+            dailyDirty = true;
+          }
+        }
+        if (changed('チュートリアル完了')) {
+          const b = parseSheetBool(ds['チュートリアル完了']);
+          if (b === true && !tutorialSeen()) {
+            try { localStorage.setItem(TUTORIAL_SEEN_KEY, '1'); } catch (_) {}
+            stopTutorial();
+            extrasDirty = true;
+          } else if (b === false && tutorialSeen()) {
+            try { localStorage.removeItem(TUTORIAL_SEEN_KEY); } catch (_) {}
+            extrasDirty = true;
+          }
+        }
+        if (changed('棚の並び順')) {
+          const ids = String(ds['棚の並び順'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+          try { localStorage.setItem(SHELF_ORDER_KEY, JSON.stringify(ids)); } catch (_) {}
+          extrasDirty = true;
+        }
+        if (changed('背景画像URL一覧')) {
+          const urls = normalizeBackgroundUrls(String(ds['背景画像URL一覧'] || '').split(/\r?\n/));
+          if (JSON.stringify(urls) !== JSON.stringify(state.globalBackgrounds)) {
+            state.globalBackgrounds = urls;
+            state.globalBackgroundsUpdatedAt = Date.now();
+            try { localStorage.setItem(BG_PREFS_KEY, JSON.stringify({ updatedAt: state.globalBackgroundsUpdatedAt, urls })); } catch (_) {}
+            renderTitleBackgrounds();
+            bgDirty = true;
+          }
+        }
+
+        if (uiDirty) {
+          const p = uiPrefsPayload();
+          localStorage.setItem(UI_PREFS_KEY, JSON.stringify(p));
+          syncLeftHandMode();
+          syncPlaybackSettings();
+          updateSlides();
+          pushCloudState('uiPrefs', p);
+        }
+        if (dailyDirty) {
+          syncDailyGoalControls();
+          saveDailyRecords(true);
+        }
+        if (bgDirty) {
+          pushCloudState('backgrounds', { updatedAt: state.globalBackgroundsUpdatedAt, urls: state.globalBackgrounds });
+        }
+        if (extrasDirty) {
+          syncLocalExtrasToCloud();
+        }
+        // Always refresh visible `詳細設定シート` with current values if this is first sync
+        if (!hasSnap) {
+          pushCloudState('uiPrefs', uiPrefsPayload());
+          pushCloudState('dailyRecords', dailyRecordsState);
+          pushCloudState('localExtras', localExtrasPayload());
+        }
+        mergeDetailSnapshot(ds);
       }
 
       function applyCloudUiPrefs(raw) {
@@ -4335,23 +5425,30 @@
         try { remote = raw ? JSON.parse(raw) : null; } catch (e) { remote = null; }
         if (Array.isArray(remote)) remote = { updatedAt: 0, urls: remote };
         const remoteAt = Number(remote?.updatedAt) || 0;
+        const remoteUrls = normalizeBackgroundUrls(remote?.urls);
         const localAt = state.globalBackgroundsUpdatedAt;
-        if (remote && remoteAt > localAt && Array.isArray(remote.urls)) {
-          state.globalBackgroundsUpdatedAt = remoteAt;
-          state.globalBackgrounds = normalizeBackgroundUrls(remote.urls);
-          try { localStorage.setItem(BG_PREFS_KEY, JSON.stringify(remote)); } catch (e) {}
-        } else if (!state.globalBackgrounds.length && remote && Array.isArray(remote.urls) && remote.urls.length) {
-          state.globalBackgrounds = normalizeBackgroundUrls(remote.urls);
+        const hasLocal = state.globalBackgrounds.length > 0;
+        if (remoteUrls.length === 0 && hasLocal) {
+          // 空のリモートで手元の背景を消さない（別端末の空データで全部消える事故を防ぐ）
+          pushCloudState('backgrounds', { updatedAt: localAt, urls: state.globalBackgrounds });
+        } else if (remoteUrls.length > 0 && (remoteAt > localAt || !hasLocal)) {
+          state.globalBackgrounds = remoteUrls;
+          state.globalBackgroundsUpdatedAt = Date.now();
           try {
             localStorage.setItem(BG_PREFS_KEY, JSON.stringify({
               updatedAt: state.globalBackgroundsUpdatedAt,
               urls: state.globalBackgrounds,
             }));
           } catch (e) {}
+          pushCloudState('backgrounds', {
+            updatedAt: state.globalBackgroundsUpdatedAt,
+            urls: state.globalBackgrounds,
+          });
         } else if (localAt > remoteAt) {
           pushCloudState('backgrounds', { updatedAt: localAt, urls: state.globalBackgrounds });
         }
         renderTitleBackgrounds();
+        applyGlobalBackgroundsToDeck();
       }
 
       function loadGlobalBackgrounds() {
@@ -4365,6 +5462,35 @@
         renderTitleBackgrounds();
       }
 
+      function applyGlobalBackgroundsToDeck() {
+        if (!state.globalBackgrounds.length) return;
+        state.backgroundUrls = [...state.globalBackgrounds];
+        state.fixedBackground = false;
+        resetBackgroundChoices();
+        renderWindowSlides();
+      }
+
+      let bgFolderSeedTried = false;
+
+      // 背景が1枚も設定されていないときは「背景画像」フォルダの画像を使う。
+      // （端末から追加した画像がフォルダに溜まっているのに未適用、という状態を救う）
+      function maybeSeedBackgroundsFromFolder() {
+        if (bgFolderSeedTried) return;
+        if (state.globalBackgrounds.length > 0) return;
+        if (!cloudApiReady() || typeof google.script.run.listBackgroundImages !== 'function') return;
+        bgFolderSeedTried = true;
+        google.script.run
+          .withSuccessHandler((res) => {
+            const urls = normalizeBackgroundUrls((res && res.files || []).map((file) => file && file.url));
+            if (!urls.length || state.globalBackgrounds.length > 0) return;
+            setGlobalBackgrounds(urls);
+            applyGlobalBackgroundsToDeck();
+            showToast(`背景画像 ${urls.length}件を読み込みました`);
+          })
+          .withFailureHandler(() => {})
+          .listBackgroundImages();
+      }
+
       function initCloudSync() {
         if (!cloudApiReady()) return;
         google.script.run
@@ -4373,6 +5499,11 @@
             applyCloudUiPrefs(res && res.uiPrefs);
             applyCloudTrophies(res && res.trophies);
             applyCloudBackgrounds(res && res.backgrounds);
+            if (typeof applyCloudDailyRecords === 'function') applyCloudDailyRecords(res && res.dailyRecords);
+            if (typeof applyCloudLocalExtras === 'function') applyCloudLocalExtras(res && res.localExtras);
+            if (typeof applyDetailSettingsOverrides === 'function') {
+              applyDetailSettingsOverrides(res && res.detailSettings, Boolean(res && res.detailSettingsCreated));
+            }
           })
           .withFailureHandler(() => {})
           .getAppCloudState();
@@ -4455,6 +5586,10 @@
       }
 
       function activePool() {
+        if (state.lastSessionOnly) {
+          const pool = state.sourceItems.filter((item) => matchesLastSessionItem(item));
+          return pool;
+        }
         if (!rankFilterIsAll()) {
           const pool = state.sourceItems.filter((item) => matchesRankFilter(item));
           return pool.length > 0 ? pool : [];
@@ -4469,7 +5604,7 @@
       }
 
       function pruneMasteredFromDeck(keepActive = true) {
-        if (!rankFilterIsAll() || !state.items.length) return false;
+        if (state.lastSessionOnly || !rankFilterIsAll() || !state.items.length) return false;
         const activeIdx = state.index;
         let removedBefore = 0;
         let removedAny = false;
@@ -4663,7 +5798,7 @@
           if (!item) continue;
           urls.push(item.questionImageUrl);
           if (position === center) urls.push(item.answerImageUrl);
-          const backgroundUrl = state.fixedBackground
+          const backgroundUrl = (state.fixedBackground && item.backgroundUrl)
             ? item.backgroundUrl
             : state.backgroundAssignments[backgroundKeyForPosition(position)] || '';
           if (backgroundUrl) urls.push(backgroundUrl);
@@ -4756,7 +5891,12 @@
         state.lastBackgroundUrl = '';
         state.fixedBackground = state.globalBackgrounds.length === 0;
         const rawProbability = payload.backgroundProbability;
-        state.backgroundProbability = rawProbability === 0 || rawProbability === '0' ? 0 : 1;
+        state.backgroundProbability =
+          rawProbability === null || rawProbability === undefined || rawProbability === ''
+            ? 1
+            : Number.isFinite(Number(rawProbability))
+              ? Math.min(1, Math.max(0, Number(rawProbability)))
+              : 1;
         const rawMasteredProbability = payload.masteredProbability;
         state.masteredProbability =
           rawMasteredProbability === null ||
@@ -4778,12 +5918,17 @@
         recordDailyLoginOnce();
         if (state.backgroundUrls.length > 0) {
           showToast(`背景画像 ${state.backgroundUrls.length}件`);
+        } else {
+          maybeSeedBackgroundsFromFolder();
         }
         hideLoading();
         maybeStartTutorial();
       }
 
       function emptyMessage() {
+        if (state.lastSessionOnly) {
+          return '前回学習したカードが見つかりませんでした';
+        }
         if (!rankFilterIsAll()) {
           return 'このランクのカードがありません';
         }
@@ -4884,6 +6029,7 @@
         }
 
         state.backgroundProbability = nextProbability;
+        saveUiPreferences();
         resetBackgroundChoices();
         syncBackgroundProbabilityControl();
         renderWindowSlides();
@@ -4914,8 +6060,11 @@
           const item = state.items[position];
           const source = sourceItemFor(item);
           const url = source?.backgroundUrl || '';
-          state.backgroundAssignments[key] = url;
-          return url;
+          if (url) {
+            state.backgroundAssignments[key] = url;
+            return url;
+          }
+          // Fall through to the I-column background pool when this card row has no own I-column URL.
         }
 
         if (state.backgroundUrls.length === 0) return '';
@@ -5129,7 +6278,7 @@
           confirmText: '追加',
           validate: (val) => {
             if (!val) return '本の名前を入力してください';
-            if (val === 'studyshorts_config') return 'この名前は使用できません';
+            if (val === 'studyshorts_config' || val === '詳細設定シート') return 'この名前は使用できません';
             if (state.sheetNames.includes(val)) return '同じ名前の本がすでにあります';
             return '';
           },
@@ -5186,7 +6335,7 @@
           confirmText: '変更',
           validate: (val) => {
             if (!val) return '本の名前を入力してください';
-            if (val === 'studyshorts_config') return 'この名前は使用できません';
+            if (val === 'studyshorts_config' || val === '詳細設定シート') return 'この名前は使用できません';
             if (val !== oldName && state.sheetNames.includes(val)) return '同じ名前の本がすでにあります';
             return '';
           },
@@ -5653,6 +6802,10 @@
             return;
           }
           const fragment = document.createDocumentFragment();
+          if (!isSearching && typeof createLastSessionBanner === 'function') {
+            const reviewBanner = createLastSessionBanner();
+            if (reviewBanner) fragment.appendChild(reviewBanner);
+          }
           const orderedShelves = orderedShelfEntries(remoteShelves);
           const shelfLabel = spreadsheetInfoCache?.title || 'この棚';
           orderedShelves.forEach((entry) => {
@@ -5833,6 +6986,7 @@
 
       function openBooks(instant = false) {
         stopSpeech();
+        if (tutorialLive) tutorialLive.hidden = true;
         closeAllPanels();
         window.clearTimeout(state.autoTimer);
         renderBooks();
@@ -5854,6 +7008,7 @@
 
       function showTitleScreen() {
         stopSpeech();
+        if (tutorialLive) tutorialLive.hidden = true;
         if (state.bookEditMode) {
           state.bookEditMode = false;
           renderBooks();
@@ -5861,6 +7016,7 @@
         drawer.classList.remove('visible');
         commentsPanel.classList.remove('visible');
         masteryPanel.classList.remove('visible');
+        calendarPanel?.classList.remove('visible');
         app.classList.add('page-dragging');
         setBooksReveal(0);
         bookPanel.classList.remove('visible');
@@ -5870,6 +7026,7 @@
         hideLoading();
         titleScreen.classList.remove('hidden');
         titleScreen.removeAttribute('aria-hidden');
+        if (typeof updateLastSessionUi === 'function') updateLastSessionUi();
         scheduleAuto();
         pushSessionStats();
         titleStart.focus();
@@ -5884,6 +7041,7 @@
       });
 
       function selectBook(name) {
+        state.lastSessionOnly = false;
         state.currentSheet = name;
         state.selectedSheetNames = [name];
         showToast(`本：${name}`);
@@ -5897,6 +7055,7 @@
           showToast('学習する本を選んでください');
           return;
         }
+        state.lastSessionOnly = false;
         state.currentSheet = names[0];
         state.selectedSheetNames = names;
         showToast(names.length === 1 ? `本：${names[0]}` : `${names.length}冊で学習`);
@@ -6059,6 +7218,14 @@
       function updateFilterChip() {
         if (!activeFilterChip) return;
         activeFilterChip.classList.remove('rank-a', 'rank-b', 'rank-c');
+        if (state.lastSessionOnly) {
+          activeFilterChip.classList.add('rank-b');
+          activeFilterChip.hidden = false;
+          const cnt = state.items.length;
+          activeFilterChip.innerHTML = `<span>前回の復習${cnt ? ` ${cnt}枚` : ''}</span><span class="filter-chip-x" aria-hidden="true">×</span>`;
+          activeFilterChip.setAttribute('aria-label', '前回の復習を解除して全カードを表示');
+          return;
+        }
         if (state.reviewOnly) {
           activeFilterChip.hidden = false;
           activeFilterChip.innerHTML = '<span>要復習</span><span class="filter-chip-x" aria-hidden="true">×</span>';
@@ -6080,6 +7247,14 @@
 
       if (activeFilterChip) {
         activeFilterChip.addEventListener('click', () => {
+          if (state.lastSessionOnly) {
+            state.lastSessionOnly = false;
+            rebuildDeck();
+            updateFilterChip();
+            if (typeof syncSettingsAccSummaries === 'function') syncSettingsAccSummaries();
+            showToast('前回の復習を解除しました');
+            return;
+          }
           applyRankFilters(['all'], 'すべて');
         });
       }
@@ -6125,7 +7300,7 @@
             photo.decoding = 'async';
             if (photo.getAttribute('src') !== backgroundUrl) photo.src = backgroundUrl;
             photo.onerror = () => {
-              if (state.fixedBackground) return;
+              if (state.fixedBackground && source?.backgroundUrl === backgroundUrl) return;
               markBackgroundFailed(backgroundUrl);
               if (Number(node.dataset.position) === position) {
                 renderWindowSlides();
@@ -6310,7 +7485,7 @@
       function afterSlideSettle(targetIndex, callback) {
         window.clearTimeout(state.settleTimer);
         state.settleCallback = { targetIndex, callback };
-        state.settleTimer = window.setTimeout(finishSlideSettle, 680);
+        state.settleTimer = window.setTimeout(finishSlideSettle, 500);
       }
 
       function finishSlideSettle() {
@@ -6553,6 +7728,7 @@
         const item = activeItem();
         if (!item) return;
         const itemSheetName = sheetNameForItem(item);
+        if (typeof recordSessionStudiedCard === 'function') recordSessionStudiedCard(item);
         const progress = getProgress(item);
         progress.seen += 1;
         state.todayPlayCount += 1;
@@ -6703,7 +7879,10 @@
 
         if (!slide) return;
         flashAction('reveal-action', 'feedback-answer');
-        if (item && visible) state.revealedIds.add(item.id);
+        if (item && visible) {
+          state.revealedIds.add(item.id);
+          if (typeof recordSessionStudiedCard === 'function') recordSessionStudiedCard(item);
+        }
         if (item && !visible) state.revealedIds.delete(item.id);
         slide.classList.toggle('revealed', visible || state.alwaysShowAnswer);
         if (item) {
@@ -6892,25 +8071,36 @@
             toggleAnalytics.setAttribute('aria-checked', String(AndroidBridge.isAnalyticsEnabled()));
           } catch (e) {}
         }
+        const playbackAcc = document.getElementById('settingsAccPlayback');
+        if (playbackAcc) {
+          const hasAny = Boolean(state.featureSpeech || state.featureAutoScroll || (reminderRow && !reminderRow.hidden));
+          playbackAcc.hidden = !hasAny;
+        }
+        if (typeof syncQuickStudyBar === 'function') syncQuickStudyBar();
+        if (typeof syncSettingsAccSummaries === 'function') syncSettingsAccSummaries();
       }
 
       function stopSpeech() {
         window.clearTimeout(state.speechWatchdog);
         state.speechWatchdog = 0;
         state.speechKey = '';
-        if (!state.speechUtterance) return;
+        if (!state.speechUtterance) {
+          if (typeof syncQuickSpeechState === 'function') syncQuickSpeechState(false);
+          return;
+        }
         state.speechUtterance = null;
         window.speechSynthesis?.cancel();
+        if (typeof syncQuickSpeechState === 'function') syncQuickSpeechState(false);
       }
 
-      function speakActive() {
+      function speakActive(forceReplay = false) {
         const item = activeItem();
         if (!item || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
         const parts = displayParts(item);
         const revealed = state.alwaysShowAnswer || state.revealedIds.has(item.id);
         const text = String(revealed ? parts.back : parts.front).trim();
         const key = JSON.stringify([item.id, revealed, text]);
-        if (key === state.speechKey) return;
+        if (!forceReplay && key === state.speechKey) return;
         stopSpeech();
         state.speechKey = key;
         if (!text) return;
@@ -6924,11 +8114,13 @@
         if (voice) utterance.voice = voice;
         utterance.rate = state.speechRate;
         state.speechUtterance = utterance;
+        if (typeof syncQuickSpeechState === 'function') syncQuickSpeechState(true);
         const finish = (failed = false) => {
           if (state.speechUtterance !== utterance) return;
           window.clearTimeout(state.speechWatchdog);
           state.speechWatchdog = 0;
           state.speechUtterance = null;
+          if (typeof syncQuickSpeechState === 'function') syncQuickSpeechState(false);
           if (failed) {
             window.speechSynthesis.cancel();
           }
@@ -7165,12 +8357,25 @@
           ? `次の🏆まであと${formatStatusNumber(nextMilestone - dailyAll)}回`
           : '🏆 今日の目標達成！';
         const trophySubClass = nextMilestone ? 'is-trophy' : 'is-achieved';
-        const activeStreak = currentTrophyStreak();
+        const activeStreak = Math.max(currentTrophyStreak(), typeof currentDailyRecordStreak === 'function' ? currentDailyRecordStreak() : 0);
         const lifetimeSub = activeStreak > 0
           ? `通算 🏆${formatStatusNumber(trophyTotalEarned)} ・ 連続${activeStreak}日`
           : `今日 🏆 ${earnedTrophies.size} / ${trophyMilestones.length}`;
+        const todayCard = statusCardNode('今日の学習', formatStatusNumber(summary.todayPlayCount), '回', `${trophySub} ›`, trophySubClass);
+        todayCard.classList.add('is-clickable');
+        todayCard.tabIndex = 0;
+        todayCard.setAttribute('role', 'button');
+        todayCard.setAttribute('aria-label', '毎日の記録を開く');
+        const openDailyFromMastery = () => {
+          masteryPanel.classList.remove('visible');
+          if (typeof openCalendarPanel === 'function') openCalendarPanel();
+        };
+        todayCard.addEventListener('click', openDailyFromMastery);
+        todayCard.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDailyFromMastery(); }
+        });
         grid.append(
-          statusCardNode('今日の学習', formatStatusNumber(summary.todayPlayCount), '回', trophySub, trophySubClass),
+          todayCard,
           statusCardNode('累計学習', formatStatusNumber(summary.totalPlayCount), '回', lifetimeSub),
         );
         masterySummary.appendChild(grid);
@@ -7310,6 +8515,7 @@
         drawer.classList.remove('visible');
         commentsPanel.classList.remove('visible');
         masteryPanel.classList.remove('visible');
+        calendarPanel?.classList.remove('visible');
         settleBooks(false);
       }
 
@@ -7438,17 +8644,112 @@
         }, state.autoScrollInterval);
       }
 
+      const FIDGET_COLORS = ['#4ade80', '#67e8f9', '#facc15', '#fb7185'];
+      const FIDGET_GLYPHS = [
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22c4.4 0 7.5-3.1 7.5-7.2 0-2.7-1.6-5.1-3.8-7.2.2 3-1.2 4.1-2.1 4.5.1-3.7-1.9-6.4-4.7-9.1.2 4.1-1.5 5.9-3.3 8.3C3.5 12.6 4.5 16.5 6 18.7 7.4 20.8 9.4 22 12 22Z"/></svg>',
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 6.8L21.5 12l-6.9 3.2L12 22l-2.6-6.8L2.5 12l6.9-3.2L12 2z"/></svg>',
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 3z"/></svg>',
+      ];
+
+      function spawnFidgetBurst(x, y) {
+        const layer = document.getElementById('fidgetLayer');
+        if (!layer) return;
+        const cx = Number.isFinite(x) && x > 0 ? x : window.innerWidth / 2;
+        const cy = Number.isFinite(y) && y > 0 ? y : window.innerHeight / 2;
+        const color = FIDGET_COLORS[state.fidgetCombo % FIDGET_COLORS.length];
+        const glyphSvg = FIDGET_GLYPHS[state.fidgetCombo % FIDGET_GLYPHS.length];
+        state.fidgetCombo = (state.fidgetCombo + 1) % 1000;
+        try { navigator.vibrate?.(10); } catch (_) {}
+
+        // Keep DOM light even during rapid fidget tapping
+        while (layer.children.length > 44) {
+          layer.firstElementChild?.remove();
+        }
+
+        const reduced = typeof prefersReducedMotion === 'function' && prefersReducedMotion();
+        const ring = document.createElement('div');
+        ring.className = 'fidget-ring';
+        ring.style.left = `${cx}px`;
+        ring.style.top = `${cy}px`;
+        ring.style.color = color;
+        layer.appendChild(ring);
+        if (typeof ring.animate === 'function') {
+          const anim = ring.animate(
+            reduced
+              ? [{ opacity: 0.65, transform: 'scale(0.85)' }, { opacity: 0, transform: 'scale(1.15)' }]
+              : [{ opacity: 0.78, transform: 'scale(0.25)' }, { opacity: 0, transform: 'scale(2.35)' }],
+            { duration: reduced ? 280 : 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+          anim.onfinish = () => ring.remove();
+          anim.oncancel = () => ring.remove();
+        } else {
+          window.setTimeout(() => ring.remove(), 460);
+        }
+
+        const glyph = document.createElement('div');
+        glyph.className = 'fidget-glyph';
+        glyph.style.left = `${cx}px`;
+        glyph.style.top = `${cy}px`;
+        glyph.style.color = color;
+        glyph.innerHTML = glyphSvg;
+        layer.appendChild(glyph);
+        if (typeof glyph.animate === 'function') {
+          const tilt = (Math.random() * 28 - 14).toFixed(1);
+          const anim = glyph.animate(
+            reduced
+              ? [{ opacity: 0.9, transform: 'scale(0.9)' }, { opacity: 0, transform: 'scale(1.05)' }]
+              : [
+                  { opacity: 0, transform: `translate3d(0, 4px, 0) scale(0.35) rotate(${tilt}deg)` },
+                  { opacity: 1, transform: `translate3d(0, -14px, 0) scale(1.18) rotate(${tilt}deg)`, offset: 0.34 },
+                  { opacity: 0, transform: `translate3d(0, -44px, 0) scale(0.8) rotate(${Number(tilt) * 1.4}deg)` },
+                ],
+            { duration: reduced ? 320 : 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+          anim.onfinish = () => glyph.remove();
+          anim.oncancel = () => glyph.remove();
+        } else {
+          window.setTimeout(() => glyph.remove(), 540);
+        }
+
+        if (reduced || typeof HTMLElement.prototype.animate !== 'function') return;
+        const sparkCount = 6;
+        const baseAngle = Math.random() * Math.PI * 2;
+        for (let i = 0; i < sparkCount; i += 1) {
+          const spark = document.createElement('div');
+          spark.className = 'fidget-spark';
+          spark.style.left = `${cx}px`;
+          spark.style.top = `${cy}px`;
+          spark.style.color = color;
+          layer.appendChild(spark);
+          const angle = baseAngle + (Math.PI * 2 * i) / sparkCount + (Math.random() * 0.45 - 0.225);
+          const dist = 34 + Math.random() * 34;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist - 10;
+          const anim = spark.animate(
+            [
+              { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+              { opacity: 0, transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.2)` },
+            ],
+            { duration: 380 + Math.round(Math.random() * 140), easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          );
+          anim.onfinish = () => spark.remove();
+          anim.oncancel = () => spark.remove();
+        }
+      }
+
       function handleTap(event) {
         if (state.justDragged) return;
         const target = event.target instanceof Element ? event.target : null;
         if (target?.closest('button, select')) return;
 
         const now = Date.now();
+        const isFollowUpFidget = state.fidgetBurstAt > 0 && (now - state.fidgetBurstAt < 420);
 
-        if (now - state.lastTapAt < 280) {
+        if (now - state.lastTapAt < 300 || isFollowUpFidget) {
           state.lastTapAt = 0;
+          state.fidgetBurstAt = now;
           window.clearTimeout(state.singleTapTimer);
-          improveRankTiny(true);
+          spawnFidgetBurst(event.clientX, event.clientY);
           return;
         }
 
@@ -7457,7 +8758,7 @@
         state.singleTapTimer = window.setTimeout(() => {
           state.lastTapAt = 0;
           toggleAnswerVisible();
-        }, 260);
+        }, 240);
       }
 
       viewport.addEventListener('wheel', (event) => {
@@ -7465,7 +8766,7 @@
         event.preventDefault();
         if (Math.abs(event.deltaY) < 18) return;
         const now = Date.now();
-        if (state.settleCallback || now - state.lastWheelAt < 560) return;
+        if (state.settleCallback || now - state.lastWheelAt < 380) return;
         state.lastWheelAt = now;
         event.deltaY > 0 ? loopForward() : loopBackward();
       }, { passive: false });
@@ -7532,6 +8833,9 @@
         masteryPanel.classList.remove('visible');
         settleBooks(false);
         drawer.classList.toggle('visible');
+        if (drawer.classList.contains('visible') && typeof syncSettingsAccSummaries === 'function') {
+          syncSettingsAccSummaries();
+        }
         scheduleAuto();
       });
       backButton.addEventListener('click', openBooks);
@@ -7566,6 +8870,7 @@
       });
       toggleReverse.addEventListener('click', () => {
         state.reverse = !state.reverse;
+        saveUiPreferences();
         updateSlides();
         scheduleAuto();
       });
@@ -8248,11 +9553,14 @@
         state.studyTimerTotal = 0;
         saveStudyTimer();
         renderStudyTimer(Date.now());
+        if (typeof recordDailyTimerCompletion === 'function') {
+          recordDailyTimerCompletion(total);
+        }
         document.querySelectorAll('dialog[open]').forEach((dialog) => {
           try { dialog.close(); } catch (error) { }
         });
         showTitleScreen();
-        showToast(`学習タイマー（${formatTimerDuration(total)}）が終了しました`);
+        showToast(`学習タイマー（${formatTimerDuration(total)}）達成！毎日の記録に保存しました`);
       }
 
       function tickStudyTimer(nowMs) {
@@ -8281,6 +9589,8 @@
             ? `残り ${formatTimerClock(remaining)} ／ ${formatTimerDuration(state.studyTimerTotal)}`
             : `未設定（${formatTimerDuration(STUDY_TIMER_MIN_SECONDS)}〜${formatTimerDuration(STUDY_TIMER_MAX_SECONDS)}）`;
         }
+        if (typeof syncQuickStudyBar === 'function') syncQuickStudyBar();
+        if (typeof syncSettingsAccSummaries === 'function') syncSettingsAccSummaries();
       }
 
       function customTimerSeconds() {
@@ -8315,8 +9625,161 @@
         });
       });
       syncStudyTimerCustomRow();
+
+      function syncSettingsAccSummaries() {
+        const setBadge = (id, text, isActive) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = text;
+          el.classList.toggle('active', Boolean(isActive));
+        };
+        // 1. 表示・操作
+        const dispTags = [];
+        if (state.backgroundProbability !== 0) dispTags.push('背景ON');
+        if (state.leftHandMode) dispTags.push('左手');
+        if (state.reverse) dispTags.push('表裏逆');
+        setBadge('accBadgeDisplay', dispTags.length ? dispTags.join('・') : 'すべてOFF', dispTags.length > 0);
+
+        // 2. 再生・読み上げ
+        const playTags = [];
+        if (state.featureSpeech && state.speechEnabled) playTags.push('音声ON');
+        if (state.featureAutoScroll && state.auto) playTags.push('オートON');
+        if (reminderRow && !reminderRow.hidden && state.reminderTime) playTags.push(state.reminderTime);
+        setBadge('accBadgePlayback', playTags.length ? playTags.join('・') : 'OFF', playTags.length > 0);
+
+        // 3. 学習タイマー・毎日記録
+        let dailyGoalSec = 0;
+        try { dailyGoalSec = Number(dailyRecordsState?.secondsGoal) || 0; } catch (_) {}
+        const goalLabel = dailyGoalSec > 0 ? formatTimerDuration(dailyGoalSec) : '';
+        const timerActive = Boolean(state.studyTimerEndsAt && state.studyTimerEndsAt > Date.now());
+        if (timerActive) {
+          const rem = Math.max(0, Math.ceil((state.studyTimerEndsAt - Date.now()) / 1000));
+          setBadge('accBadgeTimer', `残り ${formatTimerClock(rem)}`, true);
+        } else if (dailyGoalSec > 0) {
+          setBadge('accBadgeTimer', `目標 ${goalLabel}`, true);
+        } else {
+          setBadge('accBadgeTimer', '未設定', false);
+        }
+
+        // 4. ランク絞り込み・一括変更
+        if (state.lastSessionOnly) {
+          setBadge('accBadgeRank', '前回の復習', true);
+        } else {
+          const rf = Array.isArray(state.rankFilters) ? state.rankFilters.filter((v) => v && v !== 'all') : [];
+          if (rf.length > 0 && rf.length < 3) {
+            const names = rf.map((r) => (r === '1' || r === 1 || r === 'A' ? 'A' : (r === '2' || r === 2 || r === 'B' ? 'B' : 'C'))).sort().join('・');
+            setBadge('accBadgeRank', `${names}のみ`, true);
+          } else {
+            setBadge('accBadgeRank', 'すべて', false);
+          }
+        }
+
+        // Title settings badges
+        const featCount = (state.showQuickTimerToggle ? 1 : 0)
+          + (state.showQuickTimerSetting ? 1 : 0)
+          + (state.showQuickSpeechButton ? 1 : 0)
+          + (state.featureSpeech ? 1 : 0)
+          + (state.featureAutoScroll ? 1 : 0);
+        setBadge('accBadgeTitleFeatures', `${featCount}/5表示`, featCount > 0);
+        if (dailyGoalSec > 0) {
+          setBadge('accBadgeTitleGoal', goalLabel, true);
+        } else {
+          setBadge('accBadgeTitleGoal', 'OFF', false);
+        }
+      }
+
+      const prefersReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function animateSettingsAccordion(acc, shouldOpen) {
+        const summary = acc.querySelector(':scope > summary.settings-acc-head');
+        const body = acc.querySelector(':scope > .settings-acc-body');
+        if (!summary || !body) { acc.open = shouldOpen; return; }
+        if (acc._accAnim) { acc._accAnim.cancel(); acc._accAnim = null; }
+        if (acc._bodyAnim) { acc._bodyAnim.cancel(); acc._bodyAnim = null; }
+        acc.style.overflow = '';
+        if (prefersReducedMotion() || typeof acc.animate !== 'function') {
+          acc.classList.remove('is-opening', 'is-closing');
+          acc.open = shouldOpen;
+          return;
+        }
+        const startH = acc.offsetHeight;
+        acc.classList.toggle('is-opening', shouldOpen);
+        acc.classList.toggle('is-closing', !shouldOpen);
+        acc.style.overflow = 'hidden';
+        if (shouldOpen) {
+          acc.open = true;
+          const endH = acc.scrollHeight;
+          acc._accAnim = acc.animate(
+            [{ height: `${startH}px` }, { height: `${endH}px` }],
+            { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+          acc._bodyAnim = body.animate(
+            [{ opacity: 0, transform: 'translate3d(0, -6px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }],
+            { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+          const done = () => {
+            acc._accAnim = null;
+            acc._bodyAnim = null;
+            acc.classList.remove('is-opening', 'is-closing');
+            acc.style.overflow = '';
+          };
+          acc._accAnim.onfinish = done;
+          acc._accAnim.oncancel = done;
+        } else {
+          const endH = summary.offsetHeight + 2;
+          acc._accAnim = acc.animate(
+            [{ height: `${startH}px` }, { height: `${endH}px` }],
+            { duration: 230, easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)' }
+          );
+          acc._bodyAnim = body.animate(
+            [{ opacity: 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: 'translate3d(0, -4px, 0)' }],
+            { duration: 170, easing: 'ease-out' }
+          );
+          acc._accAnim.onfinish = () => {
+            acc.open = false;
+            acc._accAnim = null;
+            acc._bodyAnim = null;
+            acc.classList.remove('is-opening', 'is-closing');
+            acc.style.overflow = '';
+          };
+          acc._accAnim.oncancel = () => {
+            acc._accAnim = null;
+            acc._bodyAnim = null;
+            acc.classList.remove('is-opening', 'is-closing');
+            acc.style.overflow = '';
+          };
+        }
+      }
+
+      // Smoothly expand/collapse pull-downs and glide sibling pull-downs shut simultaneously
+      document.querySelectorAll('.settings-acc-list').forEach((list) => {
+        list.querySelectorAll(':scope > details.settings-acc').forEach((acc) => {
+          const summary = acc.querySelector(':scope > summary.settings-acc-head');
+          if (!summary) return;
+          summary.addEventListener('click', (event) => {
+            event.preventDefault();
+            const wantOpen = !acc.open || acc.classList.contains('is-closing');
+            if (wantOpen) {
+              list.querySelectorAll(':scope > details.settings-acc').forEach((other) => {
+                if (other !== acc && other.open && !other.classList.contains('is-closing')) {
+                  animateSettingsAccordion(other, false);
+                }
+              });
+            }
+            animateSettingsAccordion(acc, wantOpen);
+          });
+        });
+      });
+
+      [drawer, titleSettingsDialog].forEach((container) => {
+        if (!container) return;
+        container.addEventListener('click', () => window.setTimeout(syncSettingsAccSummaries, 0));
+        container.addEventListener('change', () => window.setTimeout(syncSettingsAccSummaries, 0));
+      });
+
       titleSettingsBtn?.addEventListener('click', () => {
         syncPlaybackSettings();
+        syncSettingsAccSummaries();
         titleSettingsDialog?.showModal();
       });
       titleSettingsClose?.addEventListener('click', () => titleSettingsDialog?.close());
@@ -8347,6 +9810,7 @@
       }
       function markTutorialSeen() {
         try { localStorage.setItem(TUTORIAL_SEEN_KEY, '1'); } catch (_) {}
+        if (typeof syncLocalExtrasToCloud === 'function') syncLocalExtrasToCloud();
       }
       function stopTutorial() {
         window.clearInterval(state.tutorialTimer);
@@ -8409,6 +9873,499 @@
         saveUiPreferences();
         syncPlaybackSettings();
       });
+
+      const studyQuickBar = document.getElementById('studyQuickBar');
+      const quickTimerToggleBtn = document.getElementById('quickTimerToggleBtn');
+      const quickTimerToggleIcon = document.getElementById('quickTimerToggleIcon');
+      const quickTimerToggleLabel = document.getElementById('quickTimerToggleLabel');
+      const quickTimerSettingBtn = document.getElementById('quickTimerSettingBtn');
+      const quickTimerSettingLabel = document.getElementById('quickTimerSettingLabel');
+      const quickSpeechPlayBtn = document.getElementById('quickSpeechPlayBtn');
+      const quickSpeechPlayLabel = document.getElementById('quickSpeechPlayLabel');
+      const toggleQuickTimerToggle = document.getElementById('toggleQuickTimerToggle');
+      const toggleQuickTimerSetting = document.getElementById('toggleQuickTimerSetting');
+      const toggleQuickSpeechBtn = document.getElementById('toggleQuickSpeechBtn');
+      const quickTimerDialog = document.getElementById('quickTimerDialog');
+      const quickTimerDialogStatus = document.getElementById('quickTimerDialogStatus');
+      const quickTimerPresets = document.getElementById('quickTimerPresets');
+      const quickTimerHours = document.getElementById('quickTimerHours');
+      const quickTimerMinutes = document.getElementById('quickTimerMinutes');
+      const quickTimerSeconds = document.getElementById('quickTimerSeconds');
+      const quickTimerDialogClose = document.getElementById('quickTimerDialogClose');
+      const quickTimerDialogStop = document.getElementById('quickTimerDialogStop');
+      const quickTimerDialogApply = document.getElementById('quickTimerDialogApply');
+
+      function syncQuickSpeechState(speaking) {
+        const btn = document.getElementById('quickSpeechPlayBtn');
+        const label = document.getElementById('quickSpeechPlayLabel');
+        if (!btn) return;
+        btn.classList.toggle('is-speaking', Boolean(speaking));
+        if (label) label.textContent = speaking ? '停止' : '再生';
+      }
+
+      function syncQuickStudyBar() {
+        const bar = document.getElementById('studyQuickBar');
+        const tBtn = document.getElementById('quickTimerToggleBtn');
+        const tIcon = document.getElementById('quickTimerToggleIcon');
+        const tLabel = document.getElementById('quickTimerToggleLabel');
+        const sBtn = document.getElementById('quickTimerSettingBtn');
+        const sLabel = document.getElementById('quickTimerSettingLabel');
+        const pBtn = document.getElementById('quickSpeechPlayBtn');
+        const dlgStop = document.getElementById('quickTimerDialogStop');
+        document.getElementById('toggleQuickTimerToggle')?.setAttribute('aria-checked', String(state.showQuickTimerToggle));
+        document.getElementById('toggleQuickTimerSetting')?.setAttribute('aria-checked', String(state.showQuickTimerSetting));
+        document.getElementById('toggleQuickSpeechBtn')?.setAttribute('aria-checked', String(state.showQuickSpeechButton));
+        if (tBtn) tBtn.hidden = !state.showQuickTimerToggle;
+        if (sBtn) sBtn.hidden = !state.showQuickTimerSetting;
+        if (pBtn) pBtn.hidden = !state.showQuickSpeechButton;
+        if (bar) {
+          bar.hidden = !(state.showQuickTimerToggle || state.showQuickTimerSetting || state.showQuickSpeechButton);
+        }
+        const active = Boolean(state.studyTimerEndsAt && state.studyTimerEndsAt > Date.now());
+        let rawSec = 1500;
+        try { rawSec = selectedTimerSeconds() || 1500; } catch (_) {}
+        const selSec = Math.max(10, Math.min(86400, rawSec));
+        if (sLabel) {
+          sLabel.textContent = formatTimerDuration(selSec);
+        }
+        if (tBtn) {
+          tBtn.classList.toggle('is-running', active);
+          tBtn.setAttribute('aria-label', active ? '学習タイマーを停止' : '学習タイマーを開始');
+        }
+        if (tLabel) {
+          tLabel.textContent = active ? '停止' : '開始';
+        }
+        if (tIcon) {
+          tIcon.innerHTML = active
+            ? '<rect x="6" y="6" width="12" height="12" rx="2"/>'
+            : '<path d="M8 5.5v13l11-6.5z"/>';
+        }
+        if (dlgStop) dlgStop.hidden = !active;
+        syncQuickSpeechState(Boolean(state.speechUtterance));
+      }
+
+      function applyTimerSecondsToControls(sec) {
+        const clamped = Math.min(STUDY_TIMER_MAX_SECONDS, Math.max(STUDY_TIMER_MIN_SECONDS, Math.round(Number(sec) || 1500)));
+        const presetOpt = studyTimerPreset && [...studyTimerPreset.options].find((o) => o.value === String(clamped));
+        if (studyTimerPreset) {
+          studyTimerPreset.value = presetOpt ? String(clamped) : 'custom';
+        }
+        const h = Math.floor(clamped / 3600);
+        const m = Math.floor((clamped % 3600) / 60);
+        const s = clamped % 60;
+        if (studyTimerHours) studyTimerHours.value = String(h);
+        if (studyTimerMinutes) studyTimerMinutes.value = String(m);
+        if (studyTimerSeconds) studyTimerSeconds.value = String(s);
+        syncStudyTimerCustomRow();
+        syncQuickStudyBar();
+      }
+
+      function quickTimerDialogSeconds() {
+        const clamp = (v, max) => Math.min(max, Math.max(0, Math.round(Number(v) || 0)));
+        const total = clamp(quickTimerHours?.value, 24) * 3600
+          + clamp(quickTimerMinutes?.value, 59) * 60
+          + clamp(quickTimerSeconds?.value, 59);
+        return Math.min(STUDY_TIMER_MAX_SECONDS, total);
+      }
+
+      function syncQuickTimerChips(sec) {
+        quickTimerPresets?.querySelectorAll('.quick-timer-chip').forEach((chip) => {
+          chip.classList.toggle('active', Number(chip.dataset.sec) === sec);
+        });
+      }
+
+      function openQuickTimerDialog() {
+        if (!quickTimerDialog) return;
+        const curSec = Math.max(STUDY_TIMER_MIN_SECONDS, Math.min(STUDY_TIMER_MAX_SECONDS, selectedTimerSeconds() || 1500));
+        const h = Math.floor(curSec / 3600);
+        const m = Math.floor((curSec % 3600) / 60);
+        const s = curSec % 60;
+        if (quickTimerHours) quickTimerHours.value = String(h);
+        if (quickTimerMinutes) quickTimerMinutes.value = String(m);
+        if (quickTimerSeconds) quickTimerSeconds.value = String(s);
+        syncQuickTimerChips(curSec);
+        const active = Boolean(state.studyTimerEndsAt && state.studyTimerEndsAt > Date.now());
+        if (quickTimerDialogStop) quickTimerDialogStop.hidden = !active;
+        if (quickTimerDialogStatus) {
+          quickTimerDialogStatus.textContent = active
+            ? `タイマー稼働中（残り ${formatTimerClock(Math.max(0, Math.ceil((state.studyTimerEndsAt - Date.now()) / 1000)))}）`
+            : '時間が来たら自動でタイトル画面に戻ります（10秒〜24時間）';
+        }
+        quickTimerDialog.showModal();
+      }
+
+      quickTimerPresets?.addEventListener('click', (event) => {
+        const chip = event.target.closest('.quick-timer-chip');
+        if (!chip) return;
+        const sec = Number(chip.dataset.sec) || 300;
+        if (quickTimerHours) quickTimerHours.value = String(Math.floor(sec / 3600));
+        if (quickTimerMinutes) quickTimerMinutes.value = String(Math.floor((sec % 3600) / 60));
+        if (quickTimerSeconds) quickTimerSeconds.value = String(sec % 60);
+        syncQuickTimerChips(sec);
+      });
+      [quickTimerHours, quickTimerMinutes, quickTimerSeconds].forEach((input) => {
+        input?.addEventListener('input', () => syncQuickTimerChips(quickTimerDialogSeconds()));
+      });
+      quickTimerDialogClose?.addEventListener('click', () => quickTimerDialog?.close());
+      quickTimerDialog?.addEventListener('click', (event) => {
+        if (event.target === quickTimerDialog) quickTimerDialog.close();
+      });
+      quickTimerDialogStop?.addEventListener('click', () => {
+        stopStudyTimer();
+        quickTimerDialog?.close();
+      });
+      quickTimerDialogApply?.addEventListener('click', () => {
+        const sec = quickTimerDialogSeconds();
+        if (sec < STUDY_TIMER_MIN_SECONDS) {
+          showToast('10秒〜24時間で設定してください');
+          return;
+        }
+        applyTimerSecondsToControls(sec);
+        quickTimerDialog?.close();
+        showToast(`タイマー時間を ${formatTimerDuration(sec)} に設定しました`);
+      });
+
+      quickTimerSettingBtn?.addEventListener('click', openQuickTimerDialog);
+      quickTimerToggleBtn?.addEventListener('click', () => {
+        const active = Boolean(state.studyTimerEndsAt && state.studyTimerEndsAt > Date.now());
+        if (active) stopStudyTimer();
+        else startStudyTimer(selectedTimerSeconds());
+      });
+      quickSpeechPlayBtn?.addEventListener('click', () => {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+          showToast('この環境は音声読み上げに対応していません');
+          return;
+        }
+        if (state.speechUtterance) {
+          stopSpeech();
+        } else {
+          speakActive(true);
+        }
+      });
+
+      studyTimerPreset?.addEventListener('change', syncQuickStudyBar);
+      [studyTimerHours, studyTimerMinutes, studyTimerSeconds].forEach((input) => {
+        input?.addEventListener('change', syncQuickStudyBar);
+      });
+
+      toggleQuickTimerToggle?.addEventListener('click', () => {
+        state.showQuickTimerToggle = !state.showQuickTimerToggle;
+        saveUiPreferences();
+        syncPlaybackSettings();
+      });
+      toggleQuickTimerSetting?.addEventListener('click', () => {
+        state.showQuickTimerSetting = !state.showQuickTimerSetting;
+        saveUiPreferences();
+        syncPlaybackSettings();
+      });
+      toggleQuickSpeechBtn?.addEventListener('click', () => {
+        state.showQuickSpeechButton = !state.showQuickSpeechButton;
+        saveUiPreferences();
+        syncPlaybackSettings();
+      });
+      syncQuickStudyBar();
+
+      // ------------------------------------------------------------------
+      // Last-session review ("前回の復習"):
+      //   Records cards studied during a visit and rolls them over into
+      //   `previous` on the next launch or after >= 30 min idle so returning
+      //   users can review ONLY the cards they studied last time.
+      // ------------------------------------------------------------------
+      const LAST_SESSION_KEY = 'study-shorts-last-session-v1';
+      const LAST_SESSION_IDLE_MS = 30 * 60 * 1000;
+      const LAST_SESSION_MAX_CARDS = 150;
+      const titleLastReviewBtn = document.getElementById('titleLastReviewBtn');
+      const titleLastReviewLabel = document.getElementById('titleLastReviewLabel');
+      const titleLastReviewMeta = document.getElementById('titleLastReviewMeta');
+      const lastSessionFilterBtn = document.getElementById('lastSessionFilterBtn');
+
+      function emptySessionBucket() {
+        return { startedAt: Date.now(), updatedAt: 0, sheetNames: [], keys: [], words: [] };
+      }
+
+      function normalizeSessionBucket(raw) {
+        if (!raw || typeof raw !== 'object') return emptySessionBucket();
+        const sheetNames = Array.isArray(raw.sheetNames)
+          ? [...new Set(raw.sheetNames.map((s) => String(s || '').trim()).filter(Boolean))].slice(0, 30)
+          : [];
+        const keys = Array.isArray(raw.keys)
+          ? [...new Set(raw.keys.map((s) => String(s || '').trim()).filter(Boolean))].slice(-LAST_SESSION_MAX_CARDS)
+          : [];
+        const words = Array.isArray(raw.words)
+          ? [...new Set(raw.words.map((s) => String(s || '').trim()).filter(Boolean))].slice(-LAST_SESSION_MAX_CARDS)
+          : [];
+        return {
+          startedAt: Number(raw.startedAt) || Date.now(),
+          updatedAt: Number(raw.updatedAt) || 0,
+          sheetNames,
+          keys,
+          words,
+        };
+      }
+
+      function loadLastSessionStore() {
+        let store = { previous: emptySessionBucket(), current: emptySessionBucket() };
+        try {
+          const parsed = JSON.parse(localStorage.getItem(LAST_SESSION_KEY) || 'null');
+          if (parsed && typeof parsed === 'object') {
+            store.previous = normalizeSessionBucket(parsed.previous);
+            store.current = normalizeSessionBucket(parsed.current);
+          }
+        } catch (_) {}
+        // On a fresh launch, promote last visit's studied cards into `previous`
+        if (store.current.keys.length > 0) {
+          store.previous = store.current;
+          store.current = emptySessionBucket();
+          try { localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(store)); } catch (_) {}
+        }
+        return store;
+      }
+
+      let lastSessionStore = loadLastSessionStore();
+      let lastSessionCloudTimer = 0;
+
+      function saveLastSessionStore(syncCloud = false) {
+        try { localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(lastSessionStore)); } catch (_) {}
+        if (syncCloud) {
+          window.clearTimeout(lastSessionCloudTimer);
+          lastSessionCloudTimer = window.setTimeout(() => {
+            if (typeof syncLocalExtrasToCloud === 'function') syncLocalExtrasToCloud();
+          }, 2500);
+        }
+      }
+
+      function sessionKeyForItem(item) {
+        const source = sourceItemFor(item);
+        if (!source) return '';
+        const sheet = sheetNameForItem(source);
+        const row = Number(source.row) || 0;
+        if (row > 0) return `${sheet}#r${row}`;
+        const w = String(source.word || '').trim().slice(0, 80);
+        return w ? `${sheet}#w:${w}` : '';
+      }
+
+      function sessionWordKeyForItem(item) {
+        const source = sourceItemFor(item);
+        if (!source) return '';
+        const sheet = sheetNameForItem(source);
+        const w = String(source.word || '').trim().slice(0, 80);
+        return w ? `${sheet}#w:${w}` : '';
+      }
+
+      function recordSessionStudiedCard(item) {
+        if (!item || state.lastSessionOnly) return;
+        const source = sourceItemFor(item);
+        if (!source) return;
+        const now = Date.now();
+        // Roll over if user resumed after >= 30 minutes away
+        if (lastSessionStore.current.keys.length > 0 && lastSessionStore.current.updatedAt > 0
+          && (now - lastSessionStore.current.updatedAt >= LAST_SESSION_IDLE_MS)) {
+          lastSessionStore.previous = lastSessionStore.current;
+          lastSessionStore.current = emptySessionBucket();
+        }
+        const key = sessionKeyForItem(source);
+        const wordKey = sessionWordKeyForItem(source);
+        const sheet = sheetNameForItem(source);
+        if (!key && !wordKey) return;
+        const cur = lastSessionStore.current;
+        if (!cur.startedAt) cur.startedAt = now;
+        cur.updatedAt = now;
+        if (sheet && !cur.sheetNames.includes(sheet)) cur.sheetNames.push(sheet);
+        if (key && !cur.keys.includes(key)) {
+          cur.keys.push(key);
+          if (cur.keys.length > LAST_SESSION_MAX_CARDS) cur.keys.shift();
+        }
+        if (wordKey && !cur.words.includes(wordKey)) {
+          cur.words.push(wordKey);
+          if (cur.words.length > LAST_SESSION_MAX_CARDS) cur.words.shift();
+        }
+        saveLastSessionStore(true);
+        updateLastSessionUi();
+      }
+
+      function getLastSessionReviewData() {
+        const prev = lastSessionStore.previous;
+        if (prev && prev.keys.length > 0) {
+          return { bucket: prev, isCurrentFallback: false };
+        }
+        const cur = lastSessionStore.current;
+        if (cur && cur.keys.length > 0) {
+          return { bucket: cur, isCurrentFallback: true };
+        }
+        return null;
+      }
+
+      function formatRelativeSessionTime(ts) {
+        const t = Number(ts) || 0;
+        if (!t) return '';
+        const diffMs = Math.max(0, Date.now() - t);
+        const mins = Math.floor(diffMs / 60000);
+        if (mins < 5) return 'さっき';
+        if (mins < 60) return `${mins}分前`;
+        const hours = Math.floor(mins / 60);
+        if (hours < 24) return `${hours}時間前`;
+        const days = Math.floor(hours / 24);
+        if (days === 1) return '昨日';
+        if (days < 14) return `${days}日前`;
+        const d = new Date(t);
+        return `${d.getMonth() + 1}/${d.getDate()}`;
+      }
+
+      function matchesLastSessionItem(item) {
+        const data = getLastSessionReviewData();
+        if (!data || !item) return false;
+        const { bucket } = data;
+        const key = sessionKeyForItem(item);
+        if (key && bucket.keys.includes(key)) return true;
+        const wKey = sessionWordKeyForItem(item);
+        return Boolean(wKey && bucket.words.includes(wKey));
+      }
+
+      function exportLastSessionForCloud() {
+        let store = null;
+        try { store = lastSessionStore; } catch (_) { return null; }
+        const cur = store?.current;
+        const prev = store?.previous;
+        const active = (cur && cur.keys.length > 0) ? cur : (prev && prev.keys.length > 0 ? prev : null);
+        if (!active) return null;
+        return {
+          updatedAt: active.updatedAt || Date.now(),
+          sheetNames: active.sheetNames.slice(0, 20),
+          keys: active.keys.slice(-LAST_SESSION_MAX_CARDS),
+          words: active.words.slice(-LAST_SESSION_MAX_CARDS),
+        };
+      }
+
+      function mergeCloudLastSession(remote) {
+        const norm = normalizeSessionBucket(remote);
+        if (!norm.keys.length) return;
+        const localLatest = Math.max(lastSessionStore.previous.updatedAt || 0, lastSessionStore.current.updatedAt || 0);
+        if (norm.updatedAt > localLatest) {
+          lastSessionStore.previous = norm;
+          saveLastSessionStore(false);
+          updateLastSessionUi();
+          if (bookPanel.classList.contains('visible')) renderBooks();
+        }
+      }
+
+      function startLastSessionReview() {
+        const data = getLastSessionReviewData();
+        if (!data) {
+          showToast('前回学習したカードがまだありません');
+          return;
+        }
+        const { bucket } = data;
+        let targetSheets = bucket.sheetNames.slice();
+        if (state.sheetNames.length > 0) {
+          const available = targetSheets.filter((n) => state.sheetNames.includes(n));
+          if (available.length > 0) targetSheets = available;
+          else if (!targetSheets.length) targetSheets = [state.sheetNames[0]];
+        }
+        if (!targetSheets.length) {
+          targetSheets = state.selectedSheetNames.length ? [...state.selectedSheetNames] : (state.currentSheet ? [state.currentSheet] : []);
+        }
+        if (!targetSheets.length) {
+          showToast('対象の本が見つかりませんでした');
+          return;
+        }
+        titleScreen.classList.add('hidden');
+        titleScreen.setAttribute('aria-hidden', 'true');
+        state.reviewOnly = false;
+        state.rankFilters = ['all'];
+        state.lastSessionOnly = true;
+        state.currentSheet = targetSheets[0];
+        state.selectedSheetNames = targetSheets;
+        closeAllPanels();
+        const sameDeck = state.sourceItems.length > 0
+          && targetSheets.every((s) => state.sourceItems.some((it) => sheetNameForItem(it) === s))
+          && new Set(state.sourceItems.map((it) => sheetNameForItem(it))).size === targetSheets.length;
+        if (sameDeck) {
+          rebuildDeck();
+          updateFilterChip();
+          if (typeof syncSettingsAccSummaries === 'function') syncSettingsAccSummaries();
+          showToast(`前回の復習（${state.items.length}枚）`);
+        } else {
+          showToast(`前回の復習を読み込み中…`);
+          loadItems(targetSheets);
+        }
+      }
+
+      function createLastSessionBanner() {
+        const data = getLastSessionReviewData();
+        if (!data) return null;
+        const { bucket, isCurrentFallback } = data;
+        const availableSheets = state.sheetNames.length
+          ? bucket.sheetNames.filter((n) => state.sheetNames.includes(n))
+          : bucket.sheetNames;
+        if (state.sheetNames.length > 0 && bucket.sheetNames.length > 0 && availableSheets.length === 0) {
+          return null;
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'last-review-banner';
+        const timeStr = formatRelativeSessionTime(bucket.updatedAt);
+        const sheetLabel = availableSheets.length <= 2
+          ? availableSheets.join('・')
+          : `${availableSheets.slice(0, 2).join('・')} ほか${availableSheets.length - 2}冊`;
+        const subParts = [`${bucket.keys.length}枚`];
+        if (timeStr) subParts.push(timeStr);
+        if (sheetLabel) subParts.push(sheetLabel);
+        btn.innerHTML = `<div class="last-review-banner-info"><span class="last-review-banner-title"><svg class="icon" style="width:16px;height:16px;color:#67e8f9" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>${isCurrentFallback ? '直前にやったカード' : '前回の復習'}</span></span><span class="last-review-banner-sub">${escapeHtml(subParts.join(' ／ '))}</span></div><span class="last-review-banner-cta">復習する</span>`;
+        btn.addEventListener('click', startLastSessionReview);
+        return btn;
+      }
+
+      function updateLastSessionUi() {
+        const data = getLastSessionReviewData();
+        if (titleLastReviewBtn) {
+          if (!data) {
+            titleLastReviewBtn.hidden = true;
+          } else {
+            const { bucket, isCurrentFallback } = data;
+            const timeStr = formatRelativeSessionTime(bucket.updatedAt);
+            titleLastReviewBtn.hidden = false;
+            if (titleLastReviewLabel) {
+              titleLastReviewLabel.textContent = isCurrentFallback ? '直前の復習' : '前回の復習';
+            }
+            if (titleLastReviewMeta) {
+              titleLastReviewMeta.textContent = timeStr ? `${timeStr}・${bucket.keys.length}枚` : `${bucket.keys.length}枚`;
+            }
+          }
+        }
+        if (lastSessionFilterBtn) {
+          lastSessionFilterBtn.hidden = !data;
+          lastSessionFilterBtn.classList.toggle('active', Boolean(state.lastSessionOnly));
+        }
+      }
+
+      titleLastReviewBtn?.addEventListener('click', startLastSessionReview);
+      lastSessionFilterBtn?.addEventListener('click', () => {
+        if (state.lastSessionOnly) {
+          state.lastSessionOnly = false;
+          rebuildDeck();
+          updateFilterChip();
+          updateLastSessionUi();
+          if (typeof syncSettingsAccSummaries === 'function') syncSettingsAccSummaries();
+          showToast('前回の復習を解除しました');
+          return;
+        }
+        drawer.classList.remove('visible');
+        startLastSessionReview();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        const cur = lastSessionStore.current;
+        if (cur.keys.length > 0 && cur.updatedAt > 0 && (Date.now() - cur.updatedAt >= LAST_SESSION_IDLE_MS)) {
+          lastSessionStore.previous = cur;
+          lastSessionStore.current = emptySessionBucket();
+          saveLastSessionStore(false);
+          updateLastSessionUi();
+          if (bookPanel.classList.contains('visible')) renderBooks();
+        }
+      });
+
+      updateLastSessionUi();
       toggleAnalytics?.addEventListener('click', () => {
         const next = toggleAnalytics.getAttribute('aria-checked') !== 'true';
         toggleAnalytics.setAttribute('aria-checked', String(next));
@@ -8431,7 +10388,9 @@
       });
       deleteMasteredCards.addEventListener('click', deleteMasteredCardsFromSettings);
       function applyRankFilters(filters, label) {
-        const unchanged = !state.reviewOnly && filters.length === state.rankFilters.length
+        const hadLastSession = state.lastSessionOnly;
+        state.lastSessionOnly = false;
+        const unchanged = !hadLastSession && !state.reviewOnly && filters.length === state.rankFilters.length
           && filters.every((filter) => state.rankFilters.includes(filter));
         if (!unchanged) {
           stopMotionWork();
@@ -9163,6 +11122,7 @@
       }
       function saveShelfOrder(ids) {
         try { localStorage.setItem(SHELF_ORDER_KEY, JSON.stringify(ids)); } catch (_) {}
+        if (typeof syncLocalExtrasToCloud === 'function') syncLocalExtrasToCloud();
       }
       function orderedShelfEntries(remoteShelves) {
         const curId = spreadsheetInfoCache?.id ? String(spreadsheetInfoCache.id) : '';
@@ -9468,8 +11428,810 @@
         }
       }
       const trophyCollection = document.getElementById('trophyCollection');
+      const trophyOpenCalendarBtn = document.getElementById('trophyOpenCalendarBtn');
+      const calendarPanel = document.getElementById('calendarPanel');
+      const calendarClose = document.getElementById('calendarClose');
+      const calendarTodayBtn = document.getElementById('calendarTodayBtn');
+      const calendarAnalyticsBtn = document.getElementById('calendarAnalyticsBtn');
+      const calendarAnalyticsDialog = document.getElementById('calendarAnalyticsDialog');
+      const calendarAnalyticsClose = document.getElementById('calendarAnalyticsClose');
+      const dailyCalBox = document.getElementById('dailyCalBox');
+      const bookDailyRecordBtn = document.getElementById('bookDailyRecordBtn');
+      const titleCalendarBtn = document.getElementById('titleCalendarBtn');
+      const titleCalendarStreak = document.getElementById('titleCalendarStreak');
+
+      // ------------------------------------------------------------------
+      // Daily Records & Full-Screen Study Calendar
+      // (recorded when daily trophy OR timer/seconds goal is broken)
+      // ------------------------------------------------------------------
+      const DAILY_RECORDS_KEY = 'study-shorts-daily-records-v1';
+      const DAILY_ACTIVE_KEY = 'study-shorts-daily-active-v1';
+      const DAILY_GOAL_DEFAULT_SECONDS = 300; // 5 minutes
+      const DAILY_GOAL_PRESETS = new Set([10, 30, 60, 180, 300, 600, 900, 1800, 3600]);
+
+      let dailyRecordsState = {
+        updatedAt: 0,
+        secondsGoal: DAILY_GOAL_DEFAULT_SECONDS,
+        days: {},
+      };
+      let lastNonZeroSecondsGoal = DAILY_GOAL_DEFAULT_SECONDS;
+      let dailyActiveDate = studyDayKey();
+      let dailyActiveSeconds = 0;
+      let dailyActiveDirtyTicks = 0;
+      let dailyActiveSyncedSeconds = 0;
+      let dailySelectedDate = studyDayKey();
+      const [initCalY, initCalM] = dailySelectedDate.split('-').map(Number);
+      let dailyCalYear = initCalY || new Date().getFullYear();
+      let dailyCalMonth = (initCalM || (new Date().getMonth() + 1)) - 1;
+
+      function normalizeDailySecondsGoal(raw) {
+        const n = Math.round(Number(raw));
+        if (!Number.isFinite(n) || n <= 0) return 0;
+        return Math.min(STUDY_TIMER_MAX_SECONDS, Math.max(STUDY_TIMER_MIN_SECONDS, n));
+      }
+
+      function normalizeDailyRecordEntry(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const trophies = Array.isArray(raw.t)
+          ? [...new Set(raw.t.map(Number).filter((n) => trophyMilestones.includes(n)))].sort((a, b) => a - b)
+          : [];
+        const plays = Math.max(0, Math.floor(Number(raw.p) || 0));
+        const seconds = Math.max(0, Math.floor(Number(raw.s) || 0));
+        const timerCount = Math.max(0, Math.floor(Number(raw.tc) || 0));
+        const timerMax = Math.max(0, Math.floor(Number(raw.tm) || 0));
+        const goalCleared = raw.g ? 1 : 0;
+        const reasons = new Set(Array.isArray(raw.r) ? raw.r.filter((x) => x === 'trophy' || x === 'timer' || x === 'seconds') : []);
+        if (trophies.length) reasons.add('trophy');
+        if (timerCount > 0 || timerMax > 0) reasons.add('timer');
+        if (goalCleared) reasons.add('seconds');
+        if (!reasons.size) return null;
+        return {
+          t: trophies,
+          p: plays,
+          s: Math.max(seconds, timerMax),
+          tc: timerCount,
+          tm: timerMax,
+          g: goalCleared,
+          r: [...reasons],
+        };
+      }
+
+      function mergeDailyRecordEntry(a, b) {
+        const na = normalizeDailyRecordEntry(a);
+        const nb = normalizeDailyRecordEntry(b);
+        if (!na) return nb;
+        if (!nb) return na;
+        const t = [...new Set([...na.t, ...nb.t])].sort((x, y) => x - y);
+        const r = [...new Set([...na.r, ...nb.r])];
+        return {
+          t,
+          p: Math.max(na.p, nb.p),
+          s: Math.max(na.s, nb.s),
+          tc: Math.max(na.tc, nb.tc),
+          tm: Math.max(na.tm, nb.tm),
+          g: Math.max(na.g, nb.g),
+          r,
+        };
+      }
+
+      function trimDailyRecordsMap(daysMap) {
+        const keys = Object.keys(daysMap || {}).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+        const out = {};
+        keys.forEach((k) => {
+          const clean = normalizeDailyRecordEntry(daysMap[k]);
+          if (clean) out[k] = clean;
+        });
+        let trimmedKeys = Object.keys(out).sort();
+        while (trimmedKeys.length > 30 && JSON.stringify(out).length > 44000) {
+          delete out[trimmedKeys.shift()];
+        }
+        return out;
+      }
+
+      function loadDailyRecordsLocal() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(DAILY_RECORDS_KEY) || 'null');
+          if (saved && typeof saved === 'object') {
+            dailyRecordsState.updatedAt = Number(saved.updatedAt) || 0;
+            if (Object.prototype.hasOwnProperty.call(saved, 'secondsGoal')) {
+              dailyRecordsState.secondsGoal = normalizeDailySecondsGoal(saved.secondsGoal);
+              if (dailyRecordsState.secondsGoal > 0) lastNonZeroSecondsGoal = dailyRecordsState.secondsGoal;
+            }
+            dailyRecordsState.days = trimDailyRecordsMap(saved.days || {});
+          }
+        } catch (_) {}
+        try {
+          const active = JSON.parse(localStorage.getItem(DAILY_ACTIVE_KEY) || 'null');
+          if (active && active.date === studyDayKey()) {
+            dailyActiveDate = active.date;
+            dailyActiveSeconds = Math.max(0, Math.floor(Number(active.seconds) || 0));
+          } else {
+            dailyActiveDate = studyDayKey();
+            dailyActiveSeconds = 0;
+          }
+        } catch (_) {}
+      }
+
+      function saveDailyActiveLocal() {
+        try {
+          localStorage.setItem(DAILY_ACTIVE_KEY, JSON.stringify({
+            date: dailyActiveDate,
+            seconds: dailyActiveSeconds,
+          }));
+        } catch (_) {}
+      }
+
+      function saveDailyRecords(syncCloud = true) {
+        dailyRecordsState.updatedAt = Date.now();
+        dailyRecordsState.days = trimDailyRecordsMap(dailyRecordsState.days);
+        const payload = {
+          updatedAt: dailyRecordsState.updatedAt,
+          secondsGoal: dailyRecordsState.secondsGoal,
+          days: dailyRecordsState.days,
+        };
+        try {
+          localStorage.setItem(DAILY_RECORDS_KEY, JSON.stringify(payload));
+        } catch (_) {}
+        if (syncCloud) pushCloudState('dailyRecords', payload);
+      }
+
+      function applyCloudDailyRecords(raw) {
+        let remote = null;
+        try { remote = raw ? JSON.parse(raw) : null; } catch (_) { remote = null; }
+        const localHasAny = Object.keys(dailyRecordsState.days).length > 0 || dailyRecordsState.updatedAt > 0;
+        if (!remote || typeof remote !== 'object') {
+          if (localHasAny) pushCloudState('dailyRecords', dailyRecordsState);
+          return;
+        }
+        const remoteDays = trimDailyRecordsMap(remote.days || {});
+        const mergedDays = { ...dailyRecordsState.days };
+        let localChanged = false;
+        let remoteNeedsPush = false;
+        const allKeys = new Set([...Object.keys(mergedDays), ...Object.keys(remoteDays)]);
+        allKeys.forEach((k) => {
+          const prev = mergedDays[k];
+          const rem = remoteDays[k];
+          const next = mergeDailyRecordEntry(prev, rem);
+          if (!next) return;
+          if (JSON.stringify(prev) !== JSON.stringify(next)) {
+            mergedDays[k] = next;
+            localChanged = true;
+          }
+          if (JSON.stringify(rem) !== JSON.stringify(next)) {
+            remoteNeedsPush = true;
+          }
+        });
+        const remoteAt = Number(remote.updatedAt) || 0;
+        if (remoteAt > dailyRecordsState.updatedAt && Object.prototype.hasOwnProperty.call(remote, 'secondsGoal')) {
+          const nextGoal = normalizeDailySecondsGoal(remote.secondsGoal);
+          if (nextGoal > 0) lastNonZeroSecondsGoal = nextGoal;
+          if (nextGoal !== dailyRecordsState.secondsGoal) {
+            dailyRecordsState.secondsGoal = nextGoal;
+            localChanged = true;
+          }
+        } else if (dailyRecordsState.updatedAt > remoteAt) {
+          remoteNeedsPush = true;
+        }
+        if (localChanged) {
+          dailyRecordsState.days = trimDailyRecordsMap(mergedDays);
+          dailyRecordsState.updatedAt = Math.max(dailyRecordsState.updatedAt, remoteAt, Date.now());
+          try { localStorage.setItem(DAILY_RECORDS_KEY, JSON.stringify(dailyRecordsState)); } catch (_) {}
+          updateTitleCalendarBadge();
+          syncDailyGoalControls();
+          if (calendarPanel?.classList.contains('visible')) renderDailyRecords();
+        }
+        if (remoteNeedsPush) {
+          pushCloudState('dailyRecords', dailyRecordsState);
+        }
+      }
+
+      function recordDailyMilestone({
+        date = studyDayKey(),
+        reason = '',
+        trophies = null,
+        plays = 0,
+        addTimerSeconds = 0,
+        activeSeconds = 0,
+        goalCleared = false,
+      } = {}) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+        const prev = dailyRecordsState.days[date] || null;
+        if (!reason && !prev) return false;
+        const base = prev ? {
+          t: [...prev.t],
+          p: prev.p,
+          s: prev.s,
+          tc: prev.tc,
+          tm: prev.tm,
+          g: prev.g,
+          r: [...prev.r],
+        } : { t: [], p: 0, s: 0, tc: 0, tm: 0, g: 0, r: [] };
+        if (reason && !base.r.includes(reason)) base.r.push(reason);
+        if (Array.isArray(trophies) && trophies.length) {
+          base.t = [...new Set([...base.t, ...trophies.map(Number).filter((n) => trophyMilestones.includes(n))])].sort((a, b) => a - b);
+          if (base.t.length && !base.r.includes('trophy')) base.r.push('trophy');
+        }
+        if (plays > base.p) base.p = Math.floor(plays);
+        if (addTimerSeconds > 0) {
+          const sec = Math.max(1, Math.round(addTimerSeconds));
+          base.tc += 1;
+          base.tm = Math.max(base.tm, sec);
+          base.s = Math.max(base.s + sec, Math.floor(activeSeconds), base.tm);
+          if (!base.r.includes('timer')) base.r.push('timer');
+        } else if (activeSeconds > base.s) {
+          base.s = Math.floor(activeSeconds);
+        }
+        if (goalCleared) {
+          base.g = 1;
+          if (!base.r.includes('seconds')) base.r.push('seconds');
+        }
+        const normalized = normalizeDailyRecordEntry(base);
+        if (!normalized) return false;
+        const changed = JSON.stringify(prev) !== JSON.stringify(normalized);
+        if (!changed) return false;
+        dailyRecordsState.days[date] = normalized;
+        saveDailyRecords(true);
+        updateTitleCalendarBadge();
+        if (calendarPanel?.classList.contains('visible')) renderDailyRecords();
+        return true;
+      }
+
+      function recordDailyTimerCompletion(totalSeconds) {
+        const sec = Math.max(1, Math.round(Number(totalSeconds) || 0));
+        const today = studyDayKey();
+        if (dailyActiveDate !== today) {
+          dailyActiveDate = today;
+          dailyActiveSeconds = 0;
+        }
+        dailyActiveSeconds = Math.max(dailyActiveSeconds, sec);
+        saveDailyActiveLocal();
+        recordDailyMilestone({
+          date: today,
+          reason: 'timer',
+          addTimerSeconds: sec,
+          activeSeconds: dailyActiveSeconds,
+          plays: dailyTotalPlays(),
+          goalCleared: dailyRecordsState.secondsGoal > 0 && dailyActiveSeconds >= dailyRecordsState.secondsGoal,
+        });
+      }
+
+      function currentDailyRecordStreak() {
+        const today = studyDayKey();
+        let cursor = dailyRecordsState.days[today] ? today
+          : dailyRecordsState.days[previousDayKey(today)] ? previousDayKey(today)
+          : '';
+        let streak = 0;
+        while (cursor && dailyRecordsState.days[cursor]) {
+          streak += 1;
+          cursor = previousDayKey(cursor);
+        }
+        return streak;
+      }
+
+      function isActivelyStudyingNow() {
+        if (document.hidden) return false;
+        if (document.querySelector('dialog[open]')) return false;
+        if (calendarPanel?.classList.contains('visible')) return false;
+        if (state.studyTimerEndsAt > Date.now()) return true;
+        if (!titleScreen.classList.contains('hidden')) return false;
+        if (bookPanel.classList.contains('visible')) return false;
+        if (drawer.classList.contains('visible') || masteryPanel.classList.contains('visible')) return false;
+        return state.items.length > 0;
+      }
+
+      function updateTitleCalendarBadge() {
+        if (!titleCalendarStreak) return;
+        const streak = currentDailyRecordStreak();
+        titleCalendarStreak.hidden = streak <= 0;
+        if (streak > 0) titleCalendarStreak.textContent = `${streak}日連続`;
+      }
+
+      function compactCalTag(rec) {
+        if (!rec) return '';
+        const hasTime = rec.r.includes('timer') || rec.r.includes('seconds');
+        const hasTrophy = rec.r.includes('trophy');
+        if (hasTrophy) {
+          if (rec.p > 0) return `${rec.p}回`;
+          const ti = highestTrophyIndexForRecord(rec);
+          return ti >= 0 ? trophyTierMeta[ti].name.slice(0, 2) : '🏆';
+        }
+        if (hasTime) {
+          const sec = rec.s || rec.tm || 0;
+          if (sec >= 3600) return `${Math.floor(sec / 3600)}時間`;
+          if (sec >= 60) return `${Math.floor(sec / 60)}分`;
+          return sec > 0 ? `${sec}秒` : '完走';
+        }
+        return '達成';
+      }
+
+      function tickDailyStudySeconds() {
+        const today = studyDayKey();
+        if (dailyActiveDate !== today) {
+          dailyActiveDate = today;
+          dailyActiveSeconds = 0;
+          dailyActiveSyncedSeconds = 0;
+          saveDailyActiveLocal();
+        }
+        if (!isActivelyStudyingNow()) return;
+        dailyActiveSeconds += 1;
+        dailyActiveDirtyTicks += 1;
+        if (dailyActiveDirtyTicks >= 5) {
+          dailyActiveDirtyTicks = 0;
+          saveDailyActiveLocal();
+        }
+        const goal = dailyRecordsState.secondsGoal;
+        const todayRec = dailyRecordsState.days[today];
+        if (goal > 0 && dailyActiveSeconds >= goal && !(todayRec && todayRec.r.includes('seconds'))) {
+          saveDailyActiveLocal();
+          const created = recordDailyMilestone({
+            date: today,
+            reason: 'seconds',
+            activeSeconds: dailyActiveSeconds,
+            plays: dailyTotalPlays(),
+            goalCleared: true,
+          });
+          dailyActiveSyncedSeconds = dailyActiveSeconds;
+          if (created) {
+            showToast(`秒数目標（${formatTimerDuration(goal)}）を突破！毎日の記録に保存しました`);
+          }
+          return;
+        }
+        if (todayRec && dailyActiveSeconds - dailyActiveSyncedSeconds >= 15) {
+          dailyActiveSyncedSeconds = dailyActiveSeconds;
+          recordDailyMilestone({
+            date: today,
+            activeSeconds: dailyActiveSeconds,
+            plays: dailyTotalPlays(),
+          });
+        }
+      }
+
+      function formatDailyDateJP(ymd) {
+        const parts = String(ymd || '').split('-').map(Number);
+        if (parts.length !== 3) return ymd;
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        const wd = ['日', '月', '火', '水', '木', '金', '土'][dt.getDay()] || '';
+        return `${parts[0]}/${parts[1]}/${parts[2]}（${wd}）`;
+      }
+
+      function highestTrophyIndexForRecord(rec) {
+        if (!rec || !Array.isArray(rec.t) || !rec.t.length) return -1;
+        const topMilestone = rec.t[rec.t.length - 1];
+        return trophyMilestones.indexOf(topMilestone);
+      }
+
+      function syncDailyGoalControls() {
+        const goal = dailyRecordsState.secondsGoal;
+        const enabled = goal > 0;
+        const pairs = [
+          {
+            sw: document.getElementById('toggleDailySecondsGoal'),
+            selRow: document.getElementById('dailyGoalSelectRow'),
+            sel: document.getElementById('dailyGoalSelect'),
+            customRow: document.getElementById('dailyGoalCustomRow'),
+            customInput: document.getElementById('dailyGoalCustomInput'),
+          },
+          {
+            sw: document.getElementById('titleToggleDailySecondsGoal'),
+            selRow: document.getElementById('titleDailyGoalSelectRow'),
+            sel: document.getElementById('titleDailyGoalSelect'),
+            customRow: document.getElementById('titleDailyGoalCustomRow'),
+            customInput: document.getElementById('titleDailyGoalCustomInput'),
+          },
+        ];
+        pairs.forEach(({ sw, selRow, sel, customRow, customInput }) => {
+          if (sw) sw.setAttribute('aria-checked', String(enabled));
+          if (selRow) selRow.hidden = !enabled;
+          if (!enabled) {
+            if (customRow) customRow.hidden = true;
+            return;
+          }
+          if (sel) {
+            if (DAILY_GOAL_PRESETS.has(goal)) {
+              sel.value = String(goal);
+              if (customRow) customRow.hidden = true;
+            } else {
+              sel.value = 'custom';
+              if (customRow) customRow.hidden = false;
+              if (customInput) customInput.value = String(goal);
+            }
+          }
+        });
+      }
+
+      function updateDailySecondsGoalValue(nextSeconds, toastMsg) {
+        const normalized = normalizeDailySecondsGoal(nextSeconds);
+        if (normalized > 0) lastNonZeroSecondsGoal = normalized;
+        dailyRecordsState.secondsGoal = normalized;
+        saveDailyRecords(true);
+        if (normalized > 0 && dailyActiveSeconds >= normalized) {
+          recordDailyMilestone({
+            date: studyDayKey(),
+            reason: 'seconds',
+            activeSeconds: dailyActiveSeconds,
+            plays: dailyTotalPlays(),
+            goalCleared: true,
+          });
+        }
+        syncDailyGoalControls();
+        if (calendarPanel?.classList.contains('visible')) renderDailyRecords();
+        if (toastMsg) showToast(toastMsg);
+      }
+
+      function renderDailyDetailCard(dateKey) {
+        const card = document.getElementById('dailyDetailCard');
+        if (!card) return;
+        card.replaceChildren();
+        const rec = dailyRecordsState.days[dateKey] || null;
+        const head = document.createElement('div');
+        head.className = 'daily-detail-head';
+        const dTitle = document.createElement('span');
+        dTitle.className = 'daily-detail-date';
+        dTitle.textContent = formatDailyDateJP(dateKey);
+        const chips = document.createElement('div');
+        chips.className = 'daily-detail-chips';
+        if (rec) {
+          if (rec.r.includes('trophy')) {
+            const c = document.createElement('span');
+            c.className = 'daily-detail-chip is-trophy';
+            const ti = highestTrophyIndexForRecord(rec);
+            c.textContent = ti >= 0 ? `🏆 ${trophyTierMeta[ti].name}` : '🏆 トロフィー';
+            chips.appendChild(c);
+          }
+          if (rec.r.includes('timer')) {
+            const c = document.createElement('span');
+            c.className = 'daily-detail-chip';
+            c.textContent = '⏱ タイマー完走';
+            chips.appendChild(c);
+          }
+          if (rec.r.includes('seconds')) {
+            const c = document.createElement('span');
+            c.className = 'daily-detail-chip';
+            c.textContent = '⏱ 秒数目標突破';
+            chips.appendChild(c);
+          }
+        }
+        head.append(dTitle, chips);
+        const body = document.createElement('div');
+        body.className = 'daily-detail-body';
+        if (!rec) {
+          body.textContent = dateKey === studyDayKey()
+            ? '今日はまだ突破記録がありません。トロフィー獲得、タイマー完走、または秒数目標を超えると自動で記録されます。'
+            : 'この日の達成記録はありません。';
+        } else {
+          const lines = [];
+          if (rec.t.length) {
+            const names = rec.t.map((m) => {
+              const idx = trophyMilestones.indexOf(m);
+              return idx >= 0 ? `${trophyTierMeta[idx].name}(${m}回)` : `${m}回`;
+            });
+            lines.push(`トロフィー：${names.join('・')}${rec.p ? `（計 ${rec.p}回）` : ''}`);
+          } else if (rec.p > 0) {
+            lines.push(`学習回数：${rec.p}回`);
+          }
+          if (rec.s > 0 || rec.tc > 0) {
+            const parts = [];
+            if (rec.s > 0) parts.push(`学習時間 ${formatTimerDuration(rec.s)}`);
+            if (rec.tc > 0) parts.push(`タイマー完走 ${rec.tc}回${rec.tm ? `（最長 ${formatTimerDuration(rec.tm)}）` : ''}`);
+            lines.push(parts.join(' ／ '));
+          }
+          body.textContent = lines.join('\n') || '目標を突破して記録されました。';
+          body.style.whiteSpace = 'pre-line';
+        }
+        card.append(head, body);
+      }
+
+      function renderDailyRecords() {
+        const today = studyDayKey();
+        const days = dailyRecordsState.days;
+        const allDates = Object.keys(days).sort();
+        const monthPrefix = `${dailyCalYear}-${String(dailyCalMonth + 1).padStart(2, '0')}-`;
+        const daysInMonth = new Date(dailyCalYear, dailyCalMonth + 1, 0).getDate();
+        const monthDates = allDates.filter((d) => d.startsWith(monthPrefix));
+        const monthCount = monthDates.length;
+        const streak = currentDailyRecordStreak();
+        updateTitleCalendarBadge();
+
+        const summary = document.getElementById('dailySummaryGrid');
+        if (summary) {
+          summary.replaceChildren();
+          [
+            ['連続記録', `${streak} 日`],
+            ['累計日数', `${allDates.length} 日`],
+            ['表示月', `${monthCount} / ${daysInMonth}日`],
+          ].forEach(([lbl, val]) => {
+            const box = document.createElement('div');
+            box.className = 'trophy-stat-box';
+            const l = document.createElement('span');
+            l.className = 'trophy-stat-label';
+            l.textContent = lbl;
+            const v = document.createElement('span');
+            v.className = 'trophy-stat-val';
+            v.textContent = val;
+            box.append(l, v);
+            summary.appendChild(box);
+          });
+        }
+        const monthBarFill = document.getElementById('dailyMonthBarFill');
+        if (monthBarFill) {
+          monthBarFill.style.width = `${Math.min(100, Math.round((monthCount / Math.max(1, daysInMonth)) * 100))}%`;
+        }
+
+        const todayRec = days[today] || null;
+        const todayBadge = document.getElementById('dailyTodayBadge');
+        if (todayBadge) {
+          todayBadge.textContent = todayRec ? '記録済み ✓' : '未記録';
+          todayBadge.classList.toggle('achieved', Boolean(todayRec));
+        }
+        const todayTrophyVal = document.getElementById('dailyTodayTrophyVal');
+        if (todayTrophyVal) {
+          const tCount = Math.max(earnedTrophies.size, todayRec ? todayRec.t.length : 0);
+          const pCount = Math.max(dailyTotalPlays(), todayRec ? todayRec.p : 0);
+          todayTrophyVal.textContent = `${tCount} / ${trophyMilestones.length}（${pCount}回）`;
+        }
+        const todayTimeVal = document.getElementById('dailyTodayTimeVal');
+        if (todayTimeVal) {
+          const secs = Math.max(dailyActiveSeconds, todayRec ? todayRec.s : 0);
+          const goalText = dailyRecordsState.secondsGoal > 0
+            ? formatTimerDuration(dailyRecordsState.secondsGoal)
+            : 'タイマー完走';
+          const tcSuffix = todayRec && todayRec.tc > 0 ? `\nタイマー完走 ${todayRec.tc}回` : '';
+          todayTimeVal.style.whiteSpace = 'pre-line';
+          todayTimeVal.textContent = `${formatTimerDuration(secs)} / ${goalText}${tcSuffix}`;
+        }
+        syncDailyGoalControls();
+
+        const calLabel = document.getElementById('dailyCalLabel');
+        if (calLabel) calLabel.textContent = `${dailyCalYear}年 ${dailyCalMonth + 1}月`;
+        const grid = document.getElementById('dailyCalGrid');
+        if (grid) {
+          grid.replaceChildren();
+          const firstDay = new Date(dailyCalYear, dailyCalMonth, 1).getDay();
+          for (let i = 0; i < firstDay; i += 1) {
+            const empty = document.createElement('span');
+            empty.className = 'daily-cal-cell is-empty';
+            grid.appendChild(empty);
+          }
+          for (let d = 1; d <= daysInMonth; d += 1) {
+            const key = `${dailyCalYear}-${String(dailyCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const rec = days[key] || null;
+            const weekday = (firstDay + d - 1) % 7;
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'daily-cal-cell';
+            if (weekday === 0) cell.classList.add('is-sun');
+            if (weekday === 6) cell.classList.add('is-sat');
+            if (rec) cell.classList.add('is-achieved');
+            const topTier = highestTrophyIndexForRecord(rec);
+            if (topTier === 2) cell.classList.add('has-gold');
+            if (key === today) cell.classList.add('is-today');
+            if (key === dailySelectedDate) cell.classList.add('is-selected');
+            cell.setAttribute('aria-label', `${formatDailyDateJP(key)}${rec ? ' 記録あり' : ''}`);
+            const num = document.createElement('span');
+            num.className = 'daily-cal-num';
+            num.textContent = String(d);
+            const tag = document.createElement('span');
+            tag.className = 'daily-cal-tag';
+            tag.textContent = rec ? compactCalTag(rec) : '';
+            const dots = document.createElement('span');
+            dots.className = 'daily-cal-dots';
+            if (rec) {
+              if (rec.r.includes('trophy')) {
+                const dot = document.createElement('i');
+                dot.className = `daily-cal-dot ${topTier === 2 ? 'dot-gold' : topTier === 1 ? 'dot-silver' : 'dot-bronze'}`;
+                dots.appendChild(dot);
+              }
+              if (rec.r.includes('timer') || rec.r.includes('seconds')) {
+                const dot = document.createElement('i');
+                dot.className = 'daily-cal-dot dot-time';
+                dots.appendChild(dot);
+              }
+            }
+            cell.append(num, tag, dots);
+            cell.addEventListener('click', () => {
+              dailySelectedDate = key;
+              renderDailyRecords();
+            });
+            grid.appendChild(cell);
+          }
+        }
+
+        const selDateEl = document.getElementById('dailySelectedDateText');
+        const selSummaryEl = document.getElementById('dailySelectedSummaryText');
+        if (selDateEl) selDateEl.textContent = formatDailyDateJP(dailySelectedDate);
+        if (selSummaryEl) {
+          const selRec = days[dailySelectedDate] || null;
+          if (!selRec) {
+            selSummaryEl.textContent = '記録なし';
+          } else {
+            const parts = [];
+            const ti = highestTrophyIndexForRecord(selRec);
+            if (ti >= 0) parts.push(`🏆${trophyTierMeta[ti].name}`);
+            if (selRec.p > 0) parts.push(`${selRec.p}回`);
+            if (selRec.s > 0) parts.push(`⏱${formatTimerDuration(selRec.s)}`);
+            selSummaryEl.textContent = parts.join(' ・ ') || '達成';
+          }
+        }
+
+        renderDailyDetailCard(dailySelectedDate);
+
+        const recentHead = document.getElementById('dailyRecentHead');
+        const recentList = document.getElementById('dailyRecentList');
+        if (recentList) {
+          recentList.replaceChildren();
+          const recent = allDates.slice(-5).reverse();
+          if (recentHead) recentHead.hidden = recent.length === 0;
+          recent.forEach((dateKey) => {
+            const rec = days[dateKey];
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'daily-recent-row';
+            const left = document.createElement('span');
+            left.className = 'daily-recent-date';
+            left.textContent = formatDailyDateJP(dateKey);
+            const right = document.createElement('span');
+            right.className = 'daily-recent-meta';
+            const tags = [];
+            const ti = highestTrophyIndexForRecord(rec);
+            if (ti >= 0) tags.push(`🏆${trophyTierMeta[ti].name}`);
+            if (rec.s > 0) tags.push(`⏱${formatTimerDuration(rec.s)}`);
+            else if (rec.tc > 0) tags.push(`⏱完走${rec.tc}回`);
+            right.textContent = tags.join(' ');
+            row.append(left, right);
+            row.addEventListener('click', () => {
+              dailySelectedDate = dateKey;
+              const [y, m] = dateKey.split('-').map(Number);
+              if (y && m) { dailyCalYear = y; dailyCalMonth = m - 1; }
+              renderDailyRecords();
+            });
+            recentList.appendChild(row);
+          });
+        }
+      }
+
+      function shiftCalendarMonth(delta) {
+        dailyCalMonth += delta;
+        if (dailyCalMonth < 0) { dailyCalMonth = 11; dailyCalYear -= 1; }
+        else if (dailyCalMonth > 11) { dailyCalMonth = 0; dailyCalYear += 1; }
+        renderDailyRecords();
+        const calGrid = document.getElementById('dailyCalGrid');
+        if (calGrid && typeof calGrid.animate === 'function' && !prefersReducedMotion()) {
+          const offset = delta > 0 ? 22 : -22;
+          calGrid.animate(
+            [{ opacity: 0.35, transform: `translate3d(${offset}px, 0, 0)` }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }],
+            { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+        }
+      }
+
+      function jumpCalendarToToday() {
+        dailySelectedDate = studyDayKey();
+        const [y, m] = dailySelectedDate.split('-').map(Number);
+        if (y && m) { dailyCalYear = y; dailyCalMonth = m - 1; }
+        renderDailyRecords();
+      }
+
+      function openCalendarPanel() {
+        if (!calendarPanel) return;
+        stopMotionWork();
+        if (tutorialLive) tutorialLive.hidden = true;
+        if (trophyCollection?.open) trophyCollection.close();
+        jumpCalendarToToday();
+        calendarPanel.classList.add('visible');
+        calendarClose?.focus();
+      }
+
+      function closeCalendarPanel() {
+        if (!calendarPanel) return;
+        calendarPanel.classList.remove('visible');
+        if (tutorialLive && state.tutorialStep >= 0 && titleScreen.classList.contains('hidden') && !bookPanel.classList.contains('visible')) {
+          tutorialLive.hidden = false;
+        }
+        scheduleAuto();
+      }
+
+      function openTrophyDialog() {
+        stopMotionWork();
+        renderTrophies();
+        if (!trophyCollection.open) trophyCollection.showModal();
+      }
+
+      calendarClose?.addEventListener('click', closeCalendarPanel);
+      calendarTodayBtn?.addEventListener('click', jumpCalendarToToday);
+      trophyOpenCalendarBtn?.addEventListener('click', openCalendarPanel);
+      titleCalendarBtn?.addEventListener('click', openCalendarPanel);
+      calendarAnalyticsBtn?.addEventListener('click', () => {
+        renderDailyRecords();
+        calendarAnalyticsDialog?.showModal();
+      });
+      calendarAnalyticsClose?.addEventListener('click', () => calendarAnalyticsDialog?.close());
+      calendarAnalyticsDialog?.addEventListener('click', (event) => {
+        if (event.target === calendarAnalyticsDialog) calendarAnalyticsDialog.close();
+      });
+      if (dailyCalBox) {
+        let calSwipeX = 0;
+        let calSwipeY = 0;
+        dailyCalBox.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          calSwipeX = e.touches[0].clientX;
+          calSwipeY = e.touches[0].clientY;
+        }, { passive: true });
+        dailyCalBox.addEventListener('touchend', (e) => {
+          if (!calSwipeX || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - calSwipeX;
+          const dy = e.changedTouches[0].clientY - calSwipeY;
+          calSwipeX = 0;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            shiftCalendarMonth(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+      }
+      document.getElementById('dailyCalPrev')?.addEventListener('click', () => shiftCalendarMonth(-1));
+      document.getElementById('dailyCalNext')?.addEventListener('click', () => shiftCalendarMonth(1));
+      [
+        {
+          sw: document.getElementById('toggleDailySecondsGoal'),
+          sel: document.getElementById('dailyGoalSelect'),
+          customRow: document.getElementById('dailyGoalCustomRow'),
+          customInput: document.getElementById('dailyGoalCustomInput'),
+          applyBtn: document.getElementById('dailyGoalApplyBtn'),
+        },
+        {
+          sw: document.getElementById('titleToggleDailySecondsGoal'),
+          sel: document.getElementById('titleDailyGoalSelect'),
+          customRow: document.getElementById('titleDailyGoalCustomRow'),
+          customInput: document.getElementById('titleDailyGoalCustomInput'),
+          applyBtn: document.getElementById('titleDailyGoalApplyBtn'),
+        },
+      ].forEach(({ sw, sel, customRow, customInput, applyBtn }) => {
+        sw?.addEventListener('click', () => {
+          const nextEnabled = dailyRecordsState.secondsGoal <= 0;
+          if (nextEnabled) {
+            const target = lastNonZeroSecondsGoal >= STUDY_TIMER_MIN_SECONDS ? lastNonZeroSecondsGoal : DAILY_GOAL_DEFAULT_SECONDS;
+            updateDailySecondsGoalValue(target, `秒数指定で記録：オン（${formatTimerDuration(target)}）`);
+          } else {
+            updateDailySecondsGoalValue(0, '秒数指定で記録：オフ（トロフィー・タイマー完走のみ）');
+          }
+        });
+        sel?.addEventListener('change', (event) => {
+          const val = event.target.value;
+          if (val === 'custom') {
+            if (customRow) customRow.hidden = false;
+            customInput?.focus();
+            return;
+          }
+          if (customRow) customRow.hidden = true;
+          const sec = normalizeDailySecondsGoal(val);
+          updateDailySecondsGoalValue(sec, `目標秒数を${formatTimerDuration(sec)}に設定しました`);
+        });
+        applyBtn?.addEventListener('click', () => {
+          const raw = Math.round(Number(customInput?.value));
+          if (!Number.isFinite(raw) || raw < STUDY_TIMER_MIN_SECONDS || raw > STUDY_TIMER_MAX_SECONDS) {
+            showToast(`秒数目標は${STUDY_TIMER_MIN_SECONDS}秒〜${STUDY_TIMER_MAX_SECONDS}秒で入力してください`);
+            return;
+          }
+          updateDailySecondsGoalValue(raw, `目標秒数を${formatTimerDuration(raw)}に設定しました`);
+        });
+      });
+
+      loadDailyRecordsLocal();
+      syncDailyGoalControls();
+      if (earnedTrophies.size > 0) {
+        recordDailyMilestone({
+          date: trophyDate,
+          reason: 'trophy',
+          trophies: [...earnedTrophies],
+          plays: dailyTotalPlays(),
+          activeSeconds: dailyActiveSeconds,
+        });
+      }
+      updateTitleCalendarBadge();
+
       document.getElementById('trophyCollectionButton').addEventListener('click', () => {
-        stopMotionWork(); renderTrophies(); trophyCollection.showModal();
+        openTrophyDialog();
+      });
+      bookDailyRecordBtn?.addEventListener('click', () => {
+        openCalendarPanel();
       });
       document.getElementById('trophyCollectionClose').addEventListener('click', () => trophyCollection.close());
       trophyCollection.addEventListener('close', scheduleAuto);
@@ -9505,6 +12267,21 @@
             trophyLastAchievedDate = trophyDate;
           }
           saveTrophies();
+          recordDailyMilestone({
+            date: trophyDate,
+            reason: 'trophy',
+            trophies: [...earnedTrophies],
+            plays: totalToday,
+            activeSeconds: dailyActiveSeconds,
+          });
+        } else if (earnedTrophies.size > 0 || dailyRecordsState.days[trophyDate]) {
+          recordDailyMilestone({
+            date: trophyDate,
+            reason: earnedTrophies.size > 0 ? 'trophy' : '',
+            trophies: earnedTrophies.size > 0 ? [...earnedTrophies] : null,
+            plays: totalToday,
+            activeSeconds: dailyActiveSeconds,
+          });
         }
         renderTrophies();
         if (!celebrate || !newlyEarned.length || celebration.open) return;
@@ -9572,6 +12349,7 @@
       function updateClock() {
         const now = new Date();
         tickStudyTimer(now.getTime());
+        tickDailyStudySeconds();
         const minute = Math.floor(now.getTime() / 60000);
         if (document.hidden || minute === clockMinute) return;
         clockMinute = minute;
@@ -9584,7 +12362,18 @@
       updateClock();
       window.setInterval(updateClock, 1000);
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) flushProgress();
+        if (document.hidden) {
+          flushProgress();
+          saveDailyActiveLocal();
+          if (typeof syncLocalExtrasToCloud === 'function') syncLocalExtrasToCloud();
+          if (dailyRecordsState.days[dailyActiveDate]) {
+            recordDailyMilestone({
+              date: dailyActiveDate,
+              activeSeconds: dailyActiveSeconds,
+              plays: dailyTotalPlays(),
+            });
+          }
+        }
         updateClock();
         scheduleAuto();
       });
@@ -10380,6 +13169,10 @@
           bgManageDialog.close();
           return true;
         }
+        if (quickTimerDialog?.open) {
+          quickTimerDialog.close();
+          return true;
+        }
         if (titleSettingsDialog?.open) {
           titleSettingsDialog.close();
           return true;
@@ -10389,12 +13182,20 @@
           tutorialDialog.close();
           return true;
         }
+        if (calendarAnalyticsDialog?.open) {
+          calendarAnalyticsDialog.close();
+          return true;
+        }
         if (trophyCollection?.open) {
           trophyCollection.close();
           return true;
         }
         if (celebration?.open) {
           document.getElementById('celebrationClose')?.click();
+          return true;
+        }
+        if (calendarPanel?.classList.contains('visible')) {
+          closeCalendarPanel();
           return true;
         }
         if (drawer.classList.contains('visible')) {
