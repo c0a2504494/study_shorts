@@ -5383,6 +5383,7 @@
           img.loading = 'lazy';
           img.referrerPolicy = 'no-referrer';
           img.src = url;
+          img.onerror = () => applyBackgroundFallback(url, img);
           const del = document.createElement('button');
           del.className = 'title-bg-del';
           del.type = 'button';
@@ -6143,6 +6144,7 @@
             backgroundDataUrls.delete(pendingKey);
             if (!res || !res.ok || !res.dataUrl) return;
             backgroundDataUrls.set(url, res.dataUrl);
+            img.src = res.dataUrl;
             document.querySelectorAll('.short').forEach((slide) => {
               if (slide.dataset.backgroundUrl !== url) return;
               const target = slide.querySelector('.photo-bg img');
@@ -7339,6 +7341,16 @@
             photo.loading = position === state.index ? 'eager' : 'lazy';
             photo.decoding = 'async';
             if (photo.getAttribute('src') !== backgroundUrl) photo.src = backgroundUrl;
+            if (Math.abs(position - state.index) <= 1) {
+              // 直接読み込みが終わらない環境（iOS Safari の第三者Cookie制限など）では
+              // サーバー経由の data URL に切り替える。
+              const watchedUrl = backgroundUrl;
+              window.setTimeout(() => {
+                if (photo.getAttribute('src') !== watchedUrl) return;
+                if (photo.complete && photo.naturalWidth > 0) return;
+                applyBackgroundFallback(watchedUrl, photo);
+              }, 1500);
+            }
             photo.onerror = () => {
               if (applyBackgroundFallback(backgroundUrl, photo)) return;
               if (state.fixedBackground && source?.backgroundUrl === backgroundUrl) return;
@@ -9063,6 +9075,7 @@
           img.loading = 'lazy';
           img.referrerPolicy = 'no-referrer';
           img.src = f.url;
+          img.onerror = () => applyBackgroundFallback(f.url, img);
           item.appendChild(img);
           item.addEventListener('click', () => {
             setGlobalBackgrounds([...state.globalBackgrounds, f.url]);
