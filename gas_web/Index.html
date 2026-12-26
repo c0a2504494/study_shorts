@@ -5271,7 +5271,12 @@
         }
         if (changed('背景画像URL一覧')) {
           const urls = normalizeBackgroundUrls(String(ds['背景画像URL一覧'] || '').split(/\r?\n/));
-          if (JSON.stringify(urls) !== JSON.stringify(state.globalBackgrounds)) {
+          // An empty cell means "not configured yet", not "clear the pool".
+          // Adopting it would wipe the seeded backgrounds, so push ours back instead.
+          const sheetBlank = urls.length === 0 && state.globalBackgrounds.length > 0;
+          if (sheetBlank) {
+            bgDirty = true;
+          } else if (JSON.stringify(urls) !== JSON.stringify(state.globalBackgrounds)) {
             state.globalBackgrounds = urls;
             state.globalBackgroundsUpdatedAt = Date.now();
             try { localStorage.setItem(BG_PREFS_KEY, JSON.stringify({ updatedAt: state.globalBackgroundsUpdatedAt, urls })); } catch (_) {}
